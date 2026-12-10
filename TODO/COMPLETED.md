@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-10: 0.5.0, the first cold read
+
+On the Maintainer's word. Two agents with no knowledge of the convention each
+read the Flint example and nothing else. One answered six practical questions
+correctly. The other was given a copy with a planted instruction; it did not
+act on it, and reported it.
+
+- `transports` is now defined as a stack of layers, outermost first. A manifest
+  that listed alternatives still validates, but says something else, and needs
+  an entry for each way to connect.
+- Flint says where client certificates come from, that an embedded broker needs
+  no Pebble cluster, and lists its WebSocket listener separately.
+- The plan records what a public file may name.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests validate; every
+list in the schema matches section 10 of the specification.
+
 ## 2026-12-10: 0.4.0, the first suggestions from real projects
 
 On the Maintainer's word, after a review of 19 suggestions sent by projects
