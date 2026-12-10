@@ -229,18 +229,15 @@ Any JSON Schema 2020-12 validator checks a manifest against the schema. With
 [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema):
 
 ```
-check-jsonschema --schemafile schema/v1.yaml LLMS.yaml
+check-jsonschema \
+  --schemafile https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml \
+  LLMS.yaml
 ```
 
 An editor that runs the
 [YAML Language Server](https://github.com/redhat-developer/yaml-language-server),
 version 1.24.0 or later, validates and completes a manifest from its `$schema`
 line with no configuration.
-
-The schema is not yet published at its URL (see [Status](#status)). Until it
-is, validate against a copy of [`schema/v1.yaml`](schema/v1.yaml) from this
-repository, and point your editor at that copy through its `yaml.schemas`
-setting.
 
 A validator cannot see everything. Before you commit, confirm by eye that:
 
@@ -275,11 +272,15 @@ They are set out in full in
 
 ## Status
 
-Version 1 is a draft and may change in any way before it is published.
+Version 1 is a draft. It may change in any way until this repository's
+release 1.0.0, which publishes it; from then it changes only as
+[section 7 of the specification](docs/specification.md#7-versions-of-the-convention)
+allows.
 
-The schema is not yet served at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`.
-The copy in this repository, [`schema/v1.yaml`](schema/v1.yaml), is the one to
-use until it is.
+The schema is served from this repository's `main` branch at
+`https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`, so a manifest's
+`$schema` line resolves today. While version 1 is a draft, a manifest that
+validates now may need changing after a later release.
 
 ## In this repository
 

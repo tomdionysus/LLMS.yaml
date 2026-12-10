@@ -3,15 +3,17 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.1.0 released)
+## Resume here (2026-12-10: 0.1.1 released, the schema served from GitHub)
 
-**0.1.0 is cut**: the draft of version 1, committed on `develop`, merged to
-`main`, tagged `0.1.0` and pushed to `origin`. It holds the schema, the
-specification, the rationale, the README (the explanation and the adoption
-guide), two fictional examples and the repository's own manifest. Every
-manifest validates. Nothing is served at `https://tomdionysus.github.io/LLMS.yaml/`.
+**0.1.1 is cut**: the draft of version 1 with its schema at
+`https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. GitHub Pages serves
+the `main` branch as a website, deployed by `.github/workflows/pages.yml` on
+every push to `main`, so a manifest's `$schema` line resolves. `main` and
+`develop` are level; both and the tags `0.1.0` and `0.1.1` are on `origin`.
 
-Next is step 1 below, the Maintainer's review of the draft, and the CI of step 2.
+Next is step 1 below, the Maintainer's review of the draft, and the CI of step 2. Not
+yet done by anyone: opening a manifest in a real editor to see it validate
+from its `$schema` line.
 
 ## The aim
 
@@ -28,8 +30,8 @@ Each step has one gate. A step is done when its gate is met, and not before.
    Gate: the Flint example passes the reading test for the Maintainer, and each draft
    choice is confirmed or changed.
 2. **CI.** A workflow that runs `check-jsonschema` on the schema and on every
-   manifest in the repository. (The first commit, the other half of this
-   step, landed as 0.1.0.)
+   manifest in the repository, on `develop` and before the Pages deployment
+   on `main`, so that a broken schema cannot reach its URL.
    Gate: CI is green on `develop`.
 3. **Prove it on real projects.** A manifest for each of three projects of
    different kinds (a library, a service that implements an outside standard,
@@ -45,12 +47,12 @@ Each step has one gate. A step is done when its gate is met, and not before.
    the specification does not act on it.
    Gate: the answers are right from the manifest alone, and what was
    misunderstood has been fixed in the opening comment or the field names.
-5. **Publish.** The Maintainer's act, on their word: the specification and the schema
-   served at `https://tomdionysus.github.io/LLMS.yaml/`. Confirm in an editor that a
-   manifest validates from its `$schema` line with no configuration. Merge to
-   `main` and tag `1.0.0`.
-   Gate: the URL serves the schema. From then version 1 changes only as
-   section 7 of the specification allows.
+5. **Publish version 1.** The Maintainer's act, on their word: merge to `main` and tag
+   `1.0.0`. The draft is already served at the schema's URL; this step is
+   the promise that it stops changing. Before it, confirm in an editor that
+   a manifest validates from its `$schema` line with no configuration.
+   Gate: `1.0.0` is on `main` and the URL serves it. From then version 1
+   changes only as section 7 of the specification allows.
 6. **Adoption.** The stack's projects carry manifests that name one another
    through `manifest` URLs. Then SchemaStore, and asking agent developers to
    read `LLMS.yaml` natively.
@@ -80,8 +82,11 @@ The format:
 
 The project:
 
-- The canonical home is `https://tomdionysus.github.io/LLMS.yaml/`, and the schema is
-  `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`.
+- The canonical home is `https://tomdionysus.github.io/LLMS.yaml/`, and the
+  schema is `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`: GitHub
+  Pages serving this repository's `main`. No other domain is
+  used; the repository is the home.
+- Pages publishes the whole of `main`, the plan in `TODO/` included.
 - Licence: the specification and documentation are CC BY 4.0; the schema and
   the examples are MIT.
 - Checking is by the stock validator (`check-jsonschema`) and by eye. The

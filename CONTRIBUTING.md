@@ -67,6 +67,9 @@ optional fields and known values, and any other change is a new file,
 ## Branches, commits and tags
 
 - `main` is the last stable state and is reached only by merging `develop`.
+  The schema's URL serves the copy on `main`
+  (`.github/workflows/pages.yml` deploys it), so `main` moves only at a
+  release.
   Work happens on `develop`, or on `feature/<short-name>` branched from it.
 - Commit subjects are short imperative prose, under 72 characters, with a body
   saying why when that is not obvious. Unrelated changes are separate commits.

@@ -5,8 +5,8 @@ This is the normative definition of the LLMS.yaml convention. The schema in
 validator can check; where the two disagree, this document is right and the
 schema is wrong.
 
-Version 1 is a draft. Until it is published at its URL it may change in any
-way.
+Version 1 is a draft. It is served at its URL, and it is published by this
+repository's release 1.0.0; until then it may change in any way.
 
 ## 1. What a manifest is
 

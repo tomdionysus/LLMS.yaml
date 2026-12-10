@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-10: 0.1.1, the schema served from GitHub Pages
+
+On the Maintainer's word: the schema's address moved from another domain to GitHub
+Pages, Pages switched on for the repository, and the change committed and
+pushed as 0.1.1.
+
+- `$id` in the schema, the `$schema` line of every manifest, the opening
+  comments, the specification, the README and the plan carry the new address.
+  The root manifest gained `homepage`.
+- The README's status and checking steps no longer say the schema is not
+  live; the specification says the draft is served and that release 1.0.0
+  publishes it.
+- Pages is deployed by `.github/workflows/pages.yml`, which builds `main`
+  with Jekyll and deploys it. Serving the branch directly was the first
+  choice, but GitHub's API answered 500 to creating such a site and to
+  requesting a build of one, three times over, with no incident on its status
+  page; creating the site in workflow mode succeeded.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests and the two
+in the README validate against it; all paths in the root manifest exist.
+
 ## 2026-12-10: 0.1.0
 
 On the Maintainer's word ("commit and push it to the repos as 0.1.0"): the draft
