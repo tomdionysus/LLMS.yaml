@@ -21,7 +21,8 @@
 #
 # A manifest is at most 1 MB (1,000,000 bytes), and should be far smaller: it
 # points to detail and does not hold it. A schema cannot measure a file, so
-# validation does not check this.
+# validation against it does not check this. Section 3.6 of the specification
+# lists what else is checked, and how.
 #
 # The specification in docs/specification.md is the normative text. Where it
 # and this schema disagree, the specification wins and this file is wrong.
@@ -114,6 +115,14 @@ properties:
       homepage:
         description: The URL of the project's home page, where it has one.
         $ref: "#/$defs/url"
+      checked_against:
+        description: >-
+          The release of the project that the whole manifest was last checked
+          against, as a string, for example "0.5.2". It is not the project's
+          current version, so an old value is still true: it says how far
+          behind the description may be.
+        type: string
+        minLength: 1
       intent:
         description: >-
           What the project is trying to achieve and what it deliberately is
@@ -746,7 +755,9 @@ properties:
                   - development
               - type: string
         version:
-          description: The version or range required, as a string.
+          description: >-
+            The version or range required, as a string, for example ">=2.1". A
+            number or range here tells a reader which versions work together.
           type: string
         url:
           description: The URL of the thing's home, repository or defining document.
@@ -817,7 +828,8 @@ properties:
       The evidence that the project does what it says: tests, test vectors,
       conformance suites, formal models, benchmarks, audits. A reader uses it
       to check an integration, or another implementation, against the
-      project's own.
+      project's own. Evidence for a limit or a guarantee is listed here, and
+      its description names what it shows.
     type: array
     items:
       $ref: "#/$defs/reference"

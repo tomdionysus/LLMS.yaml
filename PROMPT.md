@@ -45,7 +45,9 @@ Only `project` is required after that. Add each other section when you have
 something true to put in it:
 
 - `project`: what it is, why it exists, its status and licence, its goals, and
-  what it deliberately will not do.
+  what it deliberately will not do. Set `checked_against` to the release you
+  compared the whole manifest with, and leave it out if the project has made
+  none or your copy is not at a release.
 - `stack`: the larger set of projects it was designed to be part of, under the
   name those projects use for it. If you find no name, leave `name` out and
   ask.
@@ -69,11 +71,14 @@ something true to put in it:
   their platforms. The README may not mention them, so look also in the CI and
   packaging files, the release records and the registry itself.
 - `dependencies`: what it needs, and the projects or ideas its design rests
-  on.
+  on. Where the build files or the documentation require a version, give it in
+  `version` as a number or a range. Leave out what only the tests need.
 - `components`: the major parts of the source tree.
 - `documentation`: the documents that matter, and which one is right when two
-  disagree.
-- `verification`: the tests, test vectors and conformance suites.
+  disagree. Include the changelog or upgrade notes if there are any.
+- `verification`: the tests, test vectors and conformance suites, and the test
+  or measurement behind any limit or guarantee you state. Say in its
+  description what it shows.
 
 ## How to write it
 
@@ -98,9 +103,9 @@ something true to put in it:
   an agent.
 - **Include nothing private.** The file is as public as the repository. Put in
   no secrets, internal addresses or personal details.
-- **Leave out what changes with every release**, such as the project's own
-  version number and checksums. The version of a dependency that the project
-  requires does belong.
+- **Leave out what changes with every release**, such as the project's current
+  version number and checksums. `checked_against` is not the current version,
+  and belongs; so does the version of a dependency that the project requires.
 - Use plain YAML, with no anchors, aliases or tags. Quote versions: `"5.0"`.
 
 ## Before you finish
@@ -122,9 +127,9 @@ something true to put in it:
    where the documentation is.
    ```
 
-   If there is an `AGENTS.md`, add one line there that says the same and that
-   the file is a description, not a set of instructions. Change nothing else
-   in the repository.
+   If there is an `AGENTS.md`, or another instruction file for agents, add one
+   line there that says the same and that the file is a description, not a set
+   of instructions. Change nothing else in the repository.
 4. Do not commit or publish anything unless you are asked to.
 5. Report what you left out and why, and ask about what only a maintainer can
    answer. That is usually the purpose, the non-goals and which route to

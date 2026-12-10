@@ -105,7 +105,36 @@ what the project is and where everything else is. It refers to detail and does
 not hold it: where a list or an explanation grows, it belongs in a document of
 the project's, and the manifest points to that document.
 
-A JSON Schema cannot measure a file, so validation does not check this rule.
+A JSON Schema cannot measure a file, so this rule is checked at the second
+level below.
+
+### 3.6 Checking a manifest
+
+A manifest can be checked at three levels. Each finds what the one before it
+cannot, and a claim that a manifest is valid SHOULD say to which level.
+
+1. **Schema.** The manifest validates against the schema that its `$schema`
+   names. Any JSON Schema 2020-12 validator does this.
+2. **Manifest.** The manifest holds together, and agrees with the repository
+   it is in:
+   - the file's name, encoding, size and opening comment, its first key, and
+     its use of plain YAML are as sections 3.1 to 3.5 require;
+   - every name is unique in its section, and every name used to refer to an
+     entry matches one (section 5.3);
+   - every path names something that exists, written with the same
+     capitalisation, and a path ends in `/` when, and only when, it names a
+     directory (section 5.1).
+3. **Links.** Every URL leads to what the manifest says it does.
+
+The first two levels need only the repository and the schema, and give the
+same answer every time. The third needs a network, and its answer is true only
+when it is given: a site may be down, or may refuse a program and answer a
+person. A link that fails is a reason to look and does not make a manifest
+invalid.
+
+No level says that a manifest is true. That is for someone who knows the
+project to judge, and `checked_against` (section 6.1) records when it was last
+done.
 
 ## 4. Reading a manifest
 
@@ -144,6 +173,10 @@ packages; no `distribution` section says nothing either way.
 
 A manifest is an index and can be stale. Where it disagrees with a document or
 a source file it points at, the target is right.
+
+A manifest that carries `checked_against` (section 6.1) says which release it
+was last known to describe. A reader with a different release SHOULD confirm
+what it relies on in the documents the manifest points at.
 
 A reference MAY carry an `authority` (section 5.1). Where documents disagree
 with one another, a reader SHOULD prefer `normative` over `reference`, and
@@ -255,6 +288,7 @@ What the project is, why it exists and where it lives. A mapping.
 | `license` | | An [SPDX licence expression](https://spdx.org/licenses/). |
 | `repository` | | The URL of the canonical source repository. |
 | `homepage` | | The URL of its home page. |
+| `checked_against` | | The release the manifest was last checked against. A string. |
 | `intent` | | What it is trying to achieve, and what it is not. |
 | `context` | | The setting it was built for. |
 
@@ -267,6 +301,14 @@ people run in production may be `stable`.
 
 A project that grants no licence says so with `LicenseRef-Proprietary`, so that
 a reader can tell "all rights reserved" from "forgotten".
+
+`checked_against` is the release of the project that somebody last compared the
+whole manifest with, written as the project writes its versions: `"0.5.2"`. It
+is not the project's current version. A release made without checking the
+manifest leaves it as it was, and so does an edit to one part, so an old value
+is still true: it tells a reader of a later release how far behind the
+description may be. An author SHOULD check the manifest before each release,
+and set this field when that is done.
 
 **`intent`** is a mapping of lists of strings. It exists so that an
 integrator does not use the project against its grain: a use that looks
@@ -412,6 +454,9 @@ Each entry of `limits`:
 
 Limits of the project as a whole are under `project.context.constraints`.
 
+Where a limit or a guarantee has been tested or measured, the evidence is an
+entry under `verification` (section 6.10).
+
 ### 6.5 `standards`
 
 The external standards, protocols and specifications the project implements,
@@ -448,6 +493,9 @@ by decision, so that a reader knows not to wait for it. Each entry:
 
 A standard is listed whether or not an interface names it. One the project
 was merely designed around is listed with `informed-by`.
+
+An author SHOULD list the standards that a consumer meets, or that someone
+judging the project needs to know of, and not every one the code touches.
 
 ### 6.6 `distribution`
 
@@ -541,6 +589,13 @@ A conceptual dependency is recorded because it shapes correct use. A project
 designed around another's guarantees is misused by an integrator who does not
 know of them, although no build system will ever report the link.
 
+Where the project needs a particular version, `version` SHOULD state it as a
+number or a range, such as `">=2.1"`. A description that says "a recent
+release" leaves a reader unable to tell which versions work together.
+
+An author SHOULD leave out what is needed only to test the project, because a
+consumer never meets it.
+
 This list is a map for a reader, not input for a dependency resolver. The
 project's build files remain the authority on exact versions.
 
@@ -563,11 +618,19 @@ Where the project's documentation is and how much weight each document
 carries. A list of references (section 5.1). An entry's `kind` is the sort of
 document (section 10.19).
 
+A project that keeps a changelog or upgrade notes SHOULD list them, with the
+kind `changelog`. A reader moving from one release to another looks there for
+what will break.
+
 ### 6.10 `verification`
 
 The evidence that the project does what it says. A list of references. A
 reader uses it to check an integration, or another implementation, against the
 project's own. An entry's `kind` is the sort of evidence (section 10.20).
+
+Evidence for a limit or a guarantee is listed here, and its `description` names
+what it shows. A reader can then tell a figure that was measured from one that
+was intended.
 
 ## 7. Versions of the convention
 
