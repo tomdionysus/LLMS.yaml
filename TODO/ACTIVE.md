@@ -3,28 +3,25 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.7.1 is out)
+## Resume here (2026-12-10: 0.7.2 is out)
 
-**0.7.1 is the latest release**, on `origin` and `forge`, and served by GitHub
+**0.7.2 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. This session, when the Maintainer agrees: try `PROMPT.md` on a real project
-   or two. The README now sends most people to it, and its wording since 0.6.0
-   has not been tried.
-2. The visualiser, which is paused until the Maintainer says to go on. The design, their decisions and where it stands are in
+1. This session: the visualiser, resumed on the Maintainer's word. The scene
+   comes next. The design, their decisions and where it stands are in
    `visualiser.md`. The parts that need no engine are written, and stay
-   uncommitted until there is a drawing to look at. The engine's 3D camera is
-   written, and its release waits for the Maintainer; nothing that needs the
-   engine is pushed before that. Its repository is private, so it is not named
-   here until that changes.
-3. Two real projects, for step 5's gate: refer to each other by the new fields.
+   uncommitted until there is a drawing to look at. It is drawn with Tenkai
+   (https://github.com/tomdionysus/tenkai), whose 3D camera is on its public
+   `main`. There is no npm release, so it is built from a clone.
+2. Two real projects, for step 5's gate: refer to each other by the new fields.
    The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
    and `transports` on 2026-12-10, to relay. Each project updates its manifest
    in its own time.
-4. The Maintainer: the review of step 1, and the next review of the
+3. The Maintainer: the review of step 1, and the next review of the
    suggestions.
-5. This session, on the Maintainer's word: the CI of step 2, which runs the
+4. This session, on the Maintainer's word: the CI of step 2, which runs the
    checker too.
 
 Running beside this, step 3: real projects are writing manifests, each in its
@@ -205,6 +202,10 @@ The project:
     file could claim to be another project.
   - No field is removed on the survey's evidence, because its readers already
     know the projects they read about.
+- The file an agent writes is short by default: about 150 lines, with a reason
+  given past 300. The prompt reminds the agent that a manifest points to other
+  documents. The reason: the README promises one short file, and without a
+  length two agents wrote 496 and 968 lines.
 - The README is short and sells the idea: the one line that has an agent write
   the file comes first, because that is what most people will do, and then the
   smallest example. Everything else is in four guides in `docs/`. This replaces
@@ -265,3 +266,8 @@ Expected to be answered by step 3, except where the Maintainer is named.
 - Is `status` worth keeping, given that it goes stale?
 - How does a reader with only an installed package, and no checkout, find the
   project's manifest?
+- What should `availability` say of something in a tagged release that the
+  package registry does not serve yet? Neither `released` nor `unreleased`
+  fits. Both trials on Lugh met this.
+- How is a connection that starts in plaintext and upgrades, such as StartTLS,
+  written in `transports`? The two trials on Lugh wrote it differently.

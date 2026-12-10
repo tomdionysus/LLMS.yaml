@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-10: 0.7.2, a prompt that keeps the file short
+
+`PROMPT.md` was tried for the first time since 0.6.0, by fresh agents on clones
+of two public projects. The manifests were valid and far too long.
+
+- The prompt aims for about 150 lines and asks for a reason past 300. It says
+  what to write first, reminds the agent that a manifest points to other
+  documents, and has an update cut as well as add.
+- It says what to do when a sister's manifest does not state its own URL, that
+  the project's own `manifest` URL does not open at first, and to link a
+  finished edition of a standard.
+
+Gate: Dannan, from nothing, 496 lines with the old prompt and 267 with the new;
+Lugh, from 751, 968 with the old and 300 with the new, run before the last
+change to the rule on standards. All five files the trials wrote pass the
+checker, and its 25 tests pass. No trial reached 150 lines.
+
 ## 2026-12-10: 0.7.1, a README that sells the idea
 
 On the Maintainer's word: the old one was dense and made the idea look like one
