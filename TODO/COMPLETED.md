@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-10: 0.7.1, a README that sells the idea
+
+On the Maintainer's word: the old one was dense and made the idea look like one
+more headache.
+
+- The README opens with the line that has an agent write the file, then the
+  smallest useful example, with two dependencies. It is about 500 words, from
+  2,700.
+- The rest is four guides in `docs/`: working with an agent, writing, checking
+  and reading a manifest.
+
+Gate: every link inside the repository resolves; the examples in the README and
+the guides pass the checker; the checker's 25 tests pass.
+
 ## 2026-12-10: 0.7.0, links between projects
 
 On the Maintainer's word, from their rulings on the graph.
