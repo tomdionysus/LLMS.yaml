@@ -44,8 +44,8 @@ void main() {
   gl_Position = view * vec4(place, 1.0);
 }`,
   fragment: `${HEAD}
-uniform vec2 size, lean; uniform float mirror, shown, clear, focus, near, flash, fade, shine;
-uniform vec3 glass, edge, ink, accent, glow; uniform sampler2D face;
+uniform vec2 size, lean; uniform float pictured, mirror, shown, clear, focus, near, flash, fade, shine;
+uniform vec3 glass, edge, ink, accent, glow, alarm; uniform vec4 frame; uniform sampler2D face, art;
 in vec2 at; in float height; out vec4 colour;
 float box(vec2 p) { vec2 q = abs(p) - size + 0.09; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.09; }
 float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -82,10 +82,13 @@ void main() {
   float rim = exp(-max(-d, 0.0) * 11.0) * inside;
   over(c, edge, rim * (0.10 + 0.16 * focus + 0.1 * shine), shine);
 
-  vec2 marks = texture(face, vec2(uv.x, 1.0 - uv.y)).rg * inside;
+  vec3 marks = texture(face, vec2(uv.x, 1.0 - uv.y)).rgb * inside;
   float stroke = mix(0.75, 1.0, clear);
   over(c, ink, marks.r * stroke, shine * 0.5);
   over(c, accent, marks.g * stroke, shine * 0.5);
+  vec2 spot = (vec2(uv.x, 1.0 - uv.y) - frame.xy) / frame.zw;
+  vec4 paint = texture(art, spot) * pictured * step(0.0, min(min(spot.x, spot.y), min(1.0 - spot.x, 1.0 - spot.y)));
+  c = paint + c * (1.0 - paint.a);
 
   float line = 1.0 - smoothstep(0.0, max(px * 1.6, 0.013), abs(d + px * 0.5));
   over(c, edge, line * mix(0.45, 0.85, clear) * (0.75 + 0.25 * focus), shine * 0.5);
@@ -96,6 +99,7 @@ void main() {
   float seen = shown * fade * mix(0.34, 1.0, near);
   if (mirror > 0.5) seen *= mix(0.45, 0.55, shine) * exp(-max(height, 0.0) * 0.20) * step(0.0, height);
   colour = c * seen;
+  if (mirror < 0.5) over(colour, alarm, marks.b * shown * fade * mix(0.85, 1.0, near), 0.0);
 }`,
 };
 

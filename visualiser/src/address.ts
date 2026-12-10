@@ -37,6 +37,19 @@ export function addressOf(link: string): Address | undefined {
   return undefined;
 }
 
+/** The repository whose root holds this manifest. */
+export function repositoryOf(manifest: string): string | undefined {
+  const [, git, hub] = /^https:\/\/(?:raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/|bitbucket\.org\/([^/]+\/[^/]+)\/raw\/)/.exec(manifest) ?? [];
+  return git !== undefined ? `https://github.com/${git}` : hub !== undefined ? `https://bitbucket.org/${hub}` : undefined;
+}
+
+/** Where a page may ask about a repository. */
+export function askAbout(repository: string | undefined): string | undefined {
+  const [, host, path] = /^https:\/\/(github\.com|bitbucket\.org)\/([^/]+\/[^/]+)$/.exec(repository ?? "") ?? [];
+  if (path === undefined) return undefined;
+  return host === "github.com" ? `https://api.github.com/repos/${path}` : `https://api.bitbucket.org/2.0/repositories/${path}`;
+}
+
 /** What a person types: a URL with or without its scheme, a git address, or GitHub's owner/name. */
 export function addressTyped(text: string): Address | undefined {
   const typed = text.trim();

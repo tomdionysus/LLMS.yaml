@@ -10,21 +10,16 @@ GitHub, Bitbucket and any other address that lets web pages read it.
 
 ## Run it
 
-You need Node.js 24 or later, and git.
-
-It is drawn with [Tenkai](https://github.com/tomdionysus/tenkai), which is built
-from its repository. From this directory:
+You need Node.js 24 or later. From this directory:
 
 ```
-git clone https://github.com/tomdionysus/tenkai ../build/tenkai
-(cd ../build/tenkai && npm ci && npm pack)
 npm install
-npm install --no-save ../build/tenkai/tenkai-*.tgz
 npm start
 ```
 
-Then open http://127.0.0.1:8123/. `npm install` on its own removes Tenkai, so
-run the line after it again whenever you use it.
+Then open http://127.0.0.1:8123/. It is drawn with
+[Tenkai](https://github.com/tomdionysus/tenkai), which `npm install` fetches
+from its release on GitHub.
 
 ## Use it
 
@@ -46,9 +41,15 @@ The list holds what you opened and every project whose manifest was read.
 Removing one also takes out what only it named. It stays out until you open it
 again, and the browser's "back" undoes a removal.
 
-A frosted panel is a project whose manifest was not read. It says why if there
-was one to look for. The address of the page holds what you opened, so it can be
-kept or sent to someone.
+A blue panel is a project with an `LLMS.yaml`. A gold one has none: the panel
+then shows what its README says, or else its repository's description, its web
+page's, or what the manifest that names it says of it, and says which. A picture
+is shown if there is one. "BLOCKED" in red means that the project's site answers
+but does not let other pages read it. The detail of every project that has an
+address has a button that goes there.
+
+The address of the page holds what you opened, so it can be kept or sent to
+someone.
 
 A file that you drop is read in the page and sent nowhere, though the page then
 fetches the manifests of the projects it names. It takes the place of the

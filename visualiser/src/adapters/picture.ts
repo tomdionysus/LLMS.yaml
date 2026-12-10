@@ -2,9 +2,9 @@
 // Draws the room and what hangs in it, the farthest first, with WebGL 2.
 
 import type { Point } from "../layout.ts";
-import type { Colour, Look } from "../look.ts";
+import { tint, type Colour, type Look } from "../look.ts";
 import type { Agent, Sheet, Thread } from "../stage.ts";
-import type { Faces } from "./faces.ts";
+import { FRAME, type Face, type Faces } from "./faces.ts";
 import { AGENT, GLASS, ROOM, THREAD } from "./shaders.ts";
 
 /** What the picture needs to know of the camera. */
@@ -49,6 +49,8 @@ class Program {
     gl.bindAttribLocation(this.#program, 0, "corner");
     gl.linkProgram(this.#program);
     if (!gl.getProgramParameter(this.#program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(this.#program) ?? "A program failed.");
+    gl.useProgram(this.#program);
+    gl.uniform1i(gl.getUniformLocation(this.#program, "art"), 1);
     this.#shape = gl.createVertexArray();
     this.#count = corners.length / 2;
     gl.bindVertexArray(this.#shape);
@@ -68,6 +70,7 @@ class Program {
       if (typeof value === "number") gl.uniform1f(place, value);
       else if ("x" in value) gl.uniform3f(place, value.x, value.y, value.z);
       else if (value.length === 2) gl.uniform2fv(place, value);
+      else if (value.length === 4) gl.uniform4fv(place, value);
       else gl.uniform3fv(place, value);
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, this.#count);
@@ -122,8 +125,8 @@ export class Picture {
     const depth = (point: Point): number => dot(less(point, view.eye), view.forward);
     const things: { depth: number; draw: (mirror: number) => void }[] = [];
     for (const sheet of room.sheets) {
-      const texture = this.#faces.of(sheet.project);
-      things.push({ depth: depth(sheet.centre), draw: (mirror) => this.#sheet(view, look, ground, sheet, texture, mirror) });
+      const face = this.#faces.of(sheet.project, sheet.about);
+      things.push({ depth: depth(sheet.centre), draw: (mirror) => this.#sheet(view, look, ground, sheet, face, mirror) });
     }
     for (const thread of room.threads) {
       const ends = Math.max(depth(thread.from), depth(thread.to));
@@ -141,17 +144,20 @@ export class Picture {
     return far * Math.min(1, Math.max(0, (away - 1.2) / Math.max(1.5, view.distance * 0.35)));
   }
 
-  #sheet(view: Eye, look: Look, ground: number, sheet: Sheet, texture: WebGLTexture, mirror: number): void {
+  #sheet(view: Eye, look: Look, ground: number, sheet: Sheet, face: Face, mirror: number): void {
     const gl = this.#gl;
     const from = less(view.eye, sheet.centre);
     const away = Math.hypot(from.x, from.y, from.z);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, face.art ?? face.texture);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, face.texture);
     const { centre, across, up, shown, clear, focus, near, flash } = sheet;
     this.#glass.draw(view.matrix, {
       centre, across, up, size: [sheet.halfWidth, sheet.halfHeight], ground, mirror,
       lean: [dot(from, across) / away * 0.14 + 0.02, dot(from, up) / away * 0.14 - 0.02],
       shown, clear, focus, near, flash, fade: this.#fade(view, centre), shine: look.shine,
-      glass: look.glass, edge: look.edge, ink: look.ink, accent: look.accent, glow: look.glow,
+      ...tint(look.panel, look.bare, sheet.bare), alarm: look.alarm, frame: FRAME, pictured: face.art ? 1 : 0,
     });
   }
 

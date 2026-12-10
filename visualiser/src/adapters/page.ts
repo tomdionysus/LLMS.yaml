@@ -3,7 +3,8 @@
 // only an https URL becomes a link.
 
 import { webLink } from "../address.ts";
-import type { Graph, Project } from "../graph.ts";
+import type { Block } from "../about.ts";
+import { bare, type Graph, type Project } from "../graph.ts";
 import { MAXIMUM_BYTES, type Link } from "../manifest.ts";
 
 export interface Wishes {
@@ -20,15 +21,27 @@ export interface Wishes {
   closed(): void;
 }
 
+/** The most of a README that is shown. The rest is at the repository. */
+const README = 250;
+
 const STATES: Record<Project["state"], string> = {
-  named: "It has not been read.", reading: "It is being read.", read: "", absent: "It has no LLMS.yaml at its repository's root.",
+  named: "It has not been read.", reading: "It is being read.", read: "", absent: "No LLMS.yaml was found for it.",
   invalid: "Its LLMS.yaml is not valid.", failed: "Its LLMS.yaml could not be read.",
+};
+
+/** An address as a person would say it. */
+const siteName = (url: string): string => {
+  const { hostname, pathname } = new URL(url);
+  const path = pathname.replace(/\/$/, "");
+  return hostname.replace(/^www\./, "") + (path.length <= 40 ? path : "");
 };
 
 export class Page {
   readonly #document: Document;
   readonly #graph: Graph;
   readonly #wishes: Wishes;
+  /** The project whose detail was last shown. */
+  #shown: string | undefined;
 
   constructor(document: Document, graph: Graph, wishes: Wishes) {
     this.#document = document;
@@ -113,14 +126,26 @@ export class Page {
 
   detail(project: Project): void {
     const manifest = project.manifest;
+    const about = this.#graph.about(project);
+    const none = bare(project);
+    const site = this.#graph.site(project);
+    const blocked = project.blocked && project.state !== "read";
     const parts: (HTMLElement | undefined)[] = [
-      this.#text("p", [manifest?.kind, manifest?.status].filter((one) => one !== undefined).join(" / "), "kind"),
+      none ? this.#text("p", "No LLMS.yaml", "kind bare") : this.#text("p", [manifest?.kind, manifest?.status].filter((one) => one !== undefined).join(" / "), "kind"),
       this.#text("h2", project.name),
-      this.#text("p", manifest?.description ?? STATES[project.state], "lead"),
-      manifest ? this.#text("p", manifest.purpose) : this.#text("p", project.problem === undefined || project.state === "absent" ? undefined : project.problem),
+      this.#anchor(`Go to ${site === undefined ? "" : siteName(site)}`, site, "site") ?? this.#text("p", "No address is given for it.", "note"),
+      blocked ? this.#text("p", "BLOCKED", "blocked") : undefined,
+      blocked ? this.#text("p", "Its site does not let other pages read it.", "note") : undefined,
+      about?.picture === undefined ? undefined : this.#picture(about.picture),
+      this.#text("p", manifest?.description ?? (about?.words || (none ? STATES.absent : STATES[project.state])), "lead"),
+      about?.words ? this.#text("p", `From ${about.source}`, "note") : undefined,
+      manifest ? this.#text("p", manifest.purpose) : this.#text("p", project.problem === undefined || none || blocked ? undefined : project.problem),
       project.state === "failed" ? this.#press("Try again", () => this.#wishes.retry(project.id)) : undefined,
     ];
-    const links = [["Repository", manifest?.repository], ["Homepage", manifest?.homepage], ["LLMS.yaml", project.state === "read" ? project.address : undefined]] as const;
+    const links = ([
+      [none && project.address === undefined ? "Page" : "Repository", manifest?.repository ?? project.home],
+      ["LLMS.yaml", project.state === "read" ? project.address : undefined],
+    ] as const).filter(([, url]) => url !== site);
     const row = this.#make("p", "links");
     row.append(...links.flatMap(([name, url]) => this.#anchor(name, url) ?? []));
     parts.push(row.childElementCount > 0 ? row : undefined);
@@ -152,10 +177,27 @@ export class Page {
         return item;
       })),
     );
+    if (about && about.blocks.length > 0) parts.push(this.#text("h3", about.source), ...this.#readme(about.blocks));
     const body = this.#find("body");
     body.replaceChildren(...parts.filter((part) => part !== undefined));
-    body.scrollTop = 0;
+    if (this.#shown !== project.id || !this.detailed) body.scrollTop = 0;
+    this.#shown = project.id;
     this.#find("detail").hidden = false;
+  }
+
+  #picture(source: string): HTMLElement {
+    const picture = this.#document.createElement("img");
+    picture.src = source;
+    picture.alt = "";
+    return picture;
+  }
+
+  /** A README as text: its links and pictures are at the repository. */
+  #readme(blocks: Block[]): HTMLElement[] {
+    const tags = { heading: "h4", text: "p", item: "p", code: "pre" } as const;
+    const shown = blocks.slice(0, README).flatMap(({ kind, text }) => this.#text(tags[kind], text, `readme ${kind}`) ?? []);
+    const more = blocks.length > README ? this.#text("p", "The rest is at its repository.", "note") : undefined;
+    return more ? [...shown, more] : shown;
   }
 
   /** Files may be dropped anywhere on the page. They are read here and go nowhere. */
@@ -201,11 +243,12 @@ export class Page {
     return section;
   }
 
-  #anchor(name: string, url: string | undefined): HTMLElement | undefined {
+  #anchor(name: string, url: string | undefined, kind = ""): HTMLElement | undefined {
     const href = webLink(url);
     if (href === undefined) return undefined;
     const anchor = this.#document.createElement("a");
     anchor.textContent = name;
+    anchor.className = kind;
     anchor.href = href;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";

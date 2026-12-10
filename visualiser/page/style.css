@@ -4,6 +4,8 @@
   --ink: #16303f;
   --soft: #4d6878;
   --accent: #0a6c96;
+  --bare: #805c12;
+  --alarm: #c8101e;
   --glass: rgb(250 253 255 / 0.74);
   --edge: rgb(47 131 168 / 0.38);
   --room: #fff;
@@ -16,6 +18,8 @@
   --ink: #e2f5ff;
   --soft: #93b6c8;
   --accent: #6ed3fb;
+  --bare: #e3bf6c;
+  --alarm: #ff6b66;
   --glass: rgb(8 22 34 / 0.76);
   --edge: rgb(143 220 255 / 0.30);
   --room: #060d15;
@@ -85,12 +89,25 @@ footer { position: fixed; left: 20px; right: 20px; bottom: 18px; display: flex; 
 @media (prefers-reduced-motion: reduce) { #detail { animation: none; } }
 
 .kind { color: var(--accent); font-size: 13px; font-weight: 600; padding-right: 60px; }
+.kind.bare { color: var(--bare); }
 .kind::first-letter { text-transform: uppercase; }
 h2 { font-size: 32px; font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; margin: 4px 0 10px; padding-right: 40px; }
 .lead { font-size: 16px; }
+.site { display: block; width: fit-content; max-width: 100%; margin: 0 0 14px; padding: 7px 13px; border: 1px solid var(--accent); border-radius: 6px; }
+.site:hover { text-decoration: none; background: var(--accent); color: var(--room); }
+.blocked { color: var(--alarm); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; }
+.blocked + .note { margin-bottom: 12px; }
+#body img { display: block; max-width: 100%; max-height: 120px; margin: 0 0 14px; padding: 8px; border-radius: 6px; background: #f2f0ea; }
+.readme { font-size: 14px; margin-top: 9px; }
+.readme.item { margin-top: 4px; padding-left: 14px; position: relative; }
+.readme.item::before { content: ""; position: absolute; left: 2px; top: 0.65em; width: 4px; height: 4px; border-radius: 50%; background: var(--soft); }
+h4 { margin: 0; font-weight: 600; }
+h4.readme { margin-top: 20px; font-size: 15px; }
+pre { margin: 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--edge); border-radius: 6px; font: 12px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .lead + p { margin-top: 10px; color: var(--soft); }
 .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; }
-a, #body button { color: var(--accent); font-weight: 600; text-decoration: none; padding: 0; text-align: left; }
+a, #body button { color: var(--accent); font-weight: 600; text-decoration: none; text-align: left; }
+#body button { padding: 0; }
 a:hover, #body button:hover { text-decoration: underline; text-underline-offset: 3px; }
 h3 { margin: 26px 0 4px; font-size: 14px; font-weight: 600; color: var(--soft); }
 #body ul { list-style: none; }
