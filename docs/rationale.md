@@ -104,14 +104,15 @@ none of them.
 
 ## Open by design
 
-A reader keeps what it does not recognise, and lists of known values are
-recommendations. A manifest is useful when partly filled in and when partly
-understood, and a project with something unusual to say is able to say it.
+A reader keeps what it does not recognise, and every word that classifies
+something is freeform. A manifest is useful when partly filled in and when
+partly understood, and a project with something unusual to say is able to say
+it.
 
 Agents make this practical in a way it was not for earlier formats. A program
 needs a closed vocabulary; an agent reads `kind: carrier-pigeon` and
-understands it. The known values exist so that tools can offer completion and
-so that common things are spelled one way, not to forbid the uncommon.
+understands it. The Well Known values exist so that tools can offer completion
+and so that common things are spelled one way, not to forbid the uncommon.
 
 Names beginning with `x-` are reserved for projects, so that a project's own
 field can never collide with a later version of the convention.

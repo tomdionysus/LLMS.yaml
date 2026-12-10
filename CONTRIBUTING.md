@@ -24,7 +24,8 @@ so the rules are few and strict.
 3. **The description test.** Nothing added can be read as an instruction to
    the reader.
 4. **The open test.** Nothing added makes a reader reject what it does not
-   recognise. A new list of values is a list of known values.
+   recognise. A word is always freeform: a new list of values
+   is a list of Well Known values.
 
 ## What moves together
 
@@ -52,7 +53,7 @@ belongs in that project's repository.
 
 The schema's version is in its file name and its URL. Until version 1 is
 published it may change freely. After that, a published version gains only
-optional fields and known values, and any other change is a new file,
+optional fields and Well Known values, and any other change is a new file,
 `schema/v2.yaml`, with its own specification.
 
 ## Style
@@ -62,7 +63,7 @@ optional fields and known values, and any other change is a new file,
   names. Plans and decisions live in `TODO/`.
 - YAML is indented two spaces. Markdown is wrapped at 80 columns, tables
   excepted.
-- Known values are lower case with hyphens. Field names are lower case with
+- Well Known values are lower case with hyphens. Field names are lower case with
   underscores.
 
 ## Branches, commits and tags

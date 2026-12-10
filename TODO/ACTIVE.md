@@ -3,9 +3,9 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.3.1 released, real projects reporting)
+## Resume here (2026-12-10: 0.4.0, the first suggestions adopted)
 
-**0.3.1 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
+**0.4.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
 Pages serves `main`, so `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`
 resolves.
 
@@ -15,18 +15,16 @@ suggestions with a recommendation on each, and the state of the rollout are in
 `build/suggestions/SUGGESTIONS.md`, which is local and not in git. Read it
 first. Do not delete `build/suggestions/` or `build/skeleton/`.
 
+The first review of the suggestions is done and its rulings are in 0.4.0 (see
+"Decisions" and `TODO/COMPLETED.md`).
+
 Next, in order:
 
-1. This session: add the schema suggestions that projects send to the list.
-   What a project puts in its manifest is that project's business, and this
-   session does not review or correct it.
-2. The Maintainer: rule on the suggestions, and review the draft (step 1). Seven projects
-   have reported and nineteen suggestions wait, so the advice is to review them
-   now, and then before each release.
-3. This session, after the rulings: change the specification, schema and
-   examples in one commit. If a change makes a committed manifest invalid,
-   tell the session coordinating the rollout what to edit.
-4. This session, on the Maintainer's word: the CI of step 2.
+1. The Maintainer: review the draft (step 1).
+2. This session: add the schema suggestions that projects send to the list, for
+   the Maintainer's next review. What a project puts in its manifest is that project's
+   business, and this session does not review or correct it.
+3. This session, on the Maintainer's word: the CI of step 2.
 
 Known and unresolved:
 
@@ -122,6 +120,23 @@ The project:
   not involved with what other projects write in their files.
 - `PROMPT.md` is tried only on the Maintainer's own projects, in scratch clones. The
   tests judge the prompt, and their output is thrown away.
+- Every word that classifies something is freeform, and the standard lists Well
+  Known values for it, so that projects use one word for one thing. The lists
+  are in section 10 of the specification and nowhere else in it.
+- From the first review of the suggestions. Added: `availability` on
+  interfaces, routes and distribution entries, the most requested; on a
+  standard, `deviations`, while `conformance` stays text; on interfaces,
+  `limits`, `authentication` and `requirements`; on references, `section`, so
+  that a pointer can name part of a document; the words `self-hosted`,
+  `fuzzing`, `coverage` and `user-interface`. `stack.name` is optional, so that
+  nobody invents one.
+- From the same review, declined: a field for a specification that only a
+  running instance serves, and lists of authorisation scopes. Waiting for a
+  second request: a standard's optional features, an interface's URL prefixes,
+  a component in several directories.
+- An interface that only the project itself uses is not listed, and an
+  interface's specification may be a planning document where that is what
+  defines it today.
 - Licence: the specification and documentation are CC BY 4.0; the schema and
   the examples are MIT.
 - Checking is by the stock validator (`check-jsonschema`) and by eye. The
@@ -150,7 +165,7 @@ Made in writing the draft and awaiting step 1. The reasons are in
 | Interfaces | `direction` (`provides`, `consumes`) is separate from `role` (free text). |
 | Dependencies | Three fields: `kind`, `relationship` (`requires`, `optional`, `conceptual`), `needed_for`. |
 | Stack | Membership is separate from dependency. A sister that is needed appears in both. |
-| Vocabularies | Known values, not enums: any string is accepted. `kind` is the one word for "what sort of thing". |
+| Vocabularies | Freeform, with Well Known values: any string is accepted. `kind` is the one word for "what sort of thing". |
 | References | A string, or a mapping with `path`, `url` or both. Authority is per document: `normative`, `reference`, `informative`. |
 | Absence | Absent is unstated; an empty list is a statement. |
 | Extension | Unknown fields are allowed anywhere; `x-` names are reserved for projects. |
@@ -158,7 +173,7 @@ Made in writing the draft and awaiting step 1. The reasons are in
 | Commands | None in a manifest. |
 | Placement | One manifest per repository, at the root. |
 | Required | `$schema` (first key), `project.name`, `project.description`, and the opening comment. |
-| After publication | A version gains optional fields and known values; nothing else changes. |
+| After publication | A version gains optional fields and Well Known values; nothing else changes. |
 | Examples | Fictional (Pebble, Flint, the Stone stack). A real project's manifest lives in that project. |
 
 ## Open questions

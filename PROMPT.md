@@ -47,16 +47,19 @@ something true to put in it:
 - `project`: what it is, why it exists, its status and licence, its goals, and
   what it deliberately will not do.
 - `stack`: the larger set of projects it was designed to be part of, under the
-  name those projects use for it. If you find no name, write a plain
-  description as the name and ask.
+  name those projects use for it. If you find no name, leave `name` out and
+  ask.
 - `integration`: every route by which it can be used, such as linking a
   library, installing a package or speaking a protocol, and when to choose
-  each.
+  each. Running an instance of one's own is the `self-hosted` kind.
 - `interfaces`: the contracts a consumer builds against, and where each is
   defined. Leave out protocols and file formats that only the project itself
-  uses, unless another implementation is meant to follow them.
+  uses, unless another implementation is meant to follow them. Say how a
+  client authenticates, the limits it can meet, and what has to be set before
+  an interface exists.
 - `standards`: the outside protocols and standards it follows, each with the
-  URL of its definition and a plain statement of what is not supported. Choose
+  URL of its definition, a plain statement of what is not supported, and
+  under `deviations` what the project refuses on purpose. Choose
   those a consumer, or someone judging the project, needs to know about, and
   not every one the code touches. Name the edition only if the project does,
   or its code makes it certain; otherwise link the current edition and say in
@@ -85,7 +88,11 @@ something true to put in it:
   empty list means "none". If you find no sign of published packages, leave
   `distribution` out and ask.
 - **"Not yet" is not a non-goal.** List something under `non_goals` only where
-  the project says it will not do it.
+  the project says it will not do it. An interface, route or package that is
+  planned, or built and unreleased, is marked so with `availability`, or left
+  out.
+- **Prefer the Well Known values** in section 10 of the specification. Every
+  such word is freeform, so write your own where none of them fits.
 - **Describe, do not instruct.** Put in no commands, and nothing addressed to
   an agent.
 - **Include nothing private.** The file is as public as the repository. Put in
