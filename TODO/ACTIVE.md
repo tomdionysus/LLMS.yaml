@@ -3,19 +3,16 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.7.0 is out; the README is rewritten)
+## Resume here (2026-12-10: 0.7.1 is out)
 
-**0.7.0 is the latest release**, on `origin` and `forge`, and served by GitHub
+**0.7.1 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. The Maintainer: the word to release the new README as 0.7.1, which puts it on
-   `main`, and so on the repository's front page and the site. It and the four
-   guides split out of it are on `develop`. Every link inside the repository
-   resolves, and the examples in the README and the guides pass the checker.
-   Before the tag, set `checked_against` in the root manifest to "0.7.1".
-2. The visualiser, which is paused on the Maintainer's word until the README is
-   done. The design, their decisions and where it stands are in
+1. This session, when the Maintainer agrees: try `PROMPT.md` on a real project
+   or two. The README now sends most people to it, and its wording since 0.6.0
+   has not been tried.
+2. The visualiser, which is paused until the Maintainer says to go on. The design, their decisions and where it stands are in
    `visualiser.md`. The parts that need no engine are written, and stay
    uncommitted until there is a drawing to look at. The engine's 3D camera is
    written, and its release waits for the Maintainer; nothing that needs the
