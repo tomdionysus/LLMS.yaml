@@ -5,7 +5,7 @@ person travel across them. It lives in `visualiser/`.
 
 ## Where it stands (2026-12-10)
 
-It is on `develop` and not yet released. It draws, and the Maintainer has
+Released in 0.8.0. It draws, and the Maintainer has
 approved the look and the movement. Opened on Lir, it reads the published
 manifests online and shows the stack by day and by night, with lines, agents,
 the detail, the trail and the box for repositories.
@@ -53,17 +53,14 @@ Choices made while drawing, for the Maintainer to overrule:
 
 Next, in order:
 
-1. The session that keeps tomcully.com: put the production build in
-   `build/llms-prod/` (sums in `build/llms-prod.sha256`) at
-   `https://tomcully.com/llms/`. It asked for the build, and reports that the
-   Maintainer told it to. Its release goes on the Maintainer's word to it. The
-   schema stays on GitHub Pages. The policy it is served under: `default-src
-   'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src
-   https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
-2. This session: when it is live, compare the served files with the sums and
-   check the headers.
-3. This session: try it from a fresh clone, and, before the release that
-   carries it, name the visualiser in the root `README.md` and `LLMS.yaml`.
+1. The session that keeps tomcully.com: replace the page at
+   `https://tomcully.com/llms/` with the build in `build/llms-prod-2/` (sums in
+   `build/llms-prod-2.sha256`), which shows versions. The Maintainer chose this.
+   The build before it is live and was checked: its files have their sums. The
+   policy it is served under: `default-src 'none'; script-src 'self'; style-src
+   'self'; img-src data:; connect-src https:; base-uri 'none'; form-action
+   'none'; frame-ancestors 'none'`.
+2. This session: compare the served files with the new sums.
 
 Known: a page opened at an address whose focus is not yet read starts at what
 was opened, and not at that focus.
@@ -110,6 +107,9 @@ visualiser's own source stays MIT.
   certificate.
 - A project with no `LLMS.yaml` has another colour, and shows its README, or a
   picture or description from its URL.
+- The version that a project's manifest gives is shown, on the panel and in the
+  detail. The detail also gives the release the manifest was last checked
+  against, if that is another.
 - A site that does not allow reading says "BLOCKED" in red: small, but obvious.
 - Every detail lets a person go to the project's site.
 

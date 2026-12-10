@@ -3,19 +3,16 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.7.2 is out)
+## Resume here (2026-12-10: 0.8.0 is out)
 
-**0.7.2 is the latest release**, on `origin` and `forge`, and served by GitHub
+**0.8.0 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. This session: the visualiser, resumed on the Maintainer's word. It draws the
-   Tir stack from the published manifests, and the Maintainer has approved it.
-   A list of loaded projects and the dropping of files are on `develop` too.
-   Gold panels with a README for projects without a manifest, "BLOCKED" and a
-   button to each project's site are there too. It is to be served at
-   `https://tomcully.com/llms/`. The design, their decisions and the next steps
-   are in `visualiser.md`.
+1. The Maintainer has ordered every project to put a live `LLMS.yaml` on its
+   default branch. Each project does its own. This session answers questions
+   about the format, and tells the session that coordinates the projects of a
+   live file that fails the checker or of a `manifest` link that does not open.
 2. Two real projects, for step 5's gate: refer to each other by the new fields.
    The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
    and `transports` on 2026-12-10, to relay. Each project updates its manifest
@@ -220,6 +217,12 @@ The project:
   Maintainer". The exceptions are the copyright notices, and the account name
   in this project's own addresses, which every manifest carries.
 - Work happens on `develop`; `main` is reserved for stable states.
+- The Maintainer, 2026-12-10: the project's version is in the manifest, and the
+  visualiser shows it. It is `project.version`, the latest release. This session
+  chose to make it optional, so that no manifest already written becomes
+  invalid, and to keep `checked_against`: where the two differ, a release was
+  made without checking the manifest. It replaces the earlier choice to leave
+  the current version out.
 - Releases are `0.y.z` while version 1 is a draft; `1.0.0` is the release
   that publishes it. The draft was released as 0.1.0.
 

@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-10: 0.8.0, the visualiser and a project's version
+
+On the Maintainer's word.
+
+- The visualiser, in `visualiser/`: a web page that draws a project and those
+  it names as panels of glass, and follows their manifests online. It is served
+  at `https://tomcully.com/llms/`.
+- Projects without a manifest are gold and show their README, description or
+  picture. A site that refuses to be read says "BLOCKED". Every detail has a
+  button to the project's site.
+- `project.version`, optional: the project's latest release. The specification,
+  the guides, the prompt and the examples say to give it, and the visualiser
+  shows it. The prompt's new wording has not been tried.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests pass the
+checker; its 25 tests and the visualiser's 52 pass; a fresh clone builds the
+same files as this working tree; the first four files served in public have the
+sums of the build that was handed over, under the policy agreed.
+
 ## 2026-12-10: 0.7.2, a prompt that keeps the file short
 
 `PROMPT.md` was tried for the first time since 0.6.0, by fresh agents on clones
