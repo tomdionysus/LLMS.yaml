@@ -30,7 +30,7 @@ project:
   repository: https://github.com/tomdionysus/LLMS.yaml
   homepage: https://tomdionysus.github.io/LLMS.yaml/
   manifest: https://raw.githubusercontent.com/tomdionysus/LLMS.yaml/HEAD/LLMS.yaml
-  checked_against: "0.7.1"
+  checked_against: "0.7.2"
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.

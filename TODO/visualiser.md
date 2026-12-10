@@ -5,8 +5,6 @@ person travel across them. It lives in `visualiser/`.
 
 ## Where it stands (2026-12-10)
 
-Paused on the Maintainer's word, for the README.
-
 Built, without any drawing, and uncommitted until there is one: finding a
 manifest's address, fetching, reading, the graph, the crawl, the layout and the
 view kept in the page's address. `npm run typecheck` is clean and `npm test`
@@ -14,8 +12,13 @@ passes 20 tests, the inversion of control check among them. From Lir's
 repository alone it has read the published manifests online and marked the
 absent ones.
 
-The engine's camera, pointer handling and panel picking are written, and not
-released. Their interface is in the engine's own `docs/api/OrbitCamera.md`.
+The engine is Tenkai (https://github.com/tomdionysus/tenkai), GPL-3.0-or-later.
+Its camera, pointer handling and panel picking are on its public `main`, from
+commit ea2761e, and described in its `docs/api/OrbitCamera.md`. There is no npm
+release and `dist/` is not in git: build it from a clone with `npm ci` and
+`npm pack`. A demo in its working tree, `local/orbit-camera-demo/`, shows the
+wiring. For a reduced-motion setting, `ease` and `coast` can be set to 0 at any
+time; a tarball from before that commit gives NaN with `ease` at 0.
 
 Next, in order:
 
