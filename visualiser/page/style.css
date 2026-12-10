@@ -38,7 +38,7 @@ header, #switches { position: fixed; top: 20px; }
 header { left: 20px; width: min(400px, calc(100vw - 40px)); }
 #switches { right: 20px; display: flex; gap: 8px; }
 
-#open, #switches button, #detail, #trail button, #welcome button {
+#open, #loaded, #switches button, #detail, #trail button {
   background: var(--glass);
   border: 1px solid var(--edge);
   border-radius: 6px;
@@ -49,14 +49,27 @@ header { left: 20px; width: min(400px, calc(100vw - 40px)); }
 #typed { flex: 1; min-width: 0; padding: 9px 13px; border: 0; background: none; border-radius: 6px; }
 #typed::placeholder { color: var(--soft); opacity: 1; }
 #open button { padding: 0 15px; border-left: 1px solid var(--edge); color: var(--accent); font-weight: 600; }
-#switches button, #welcome button { padding: 9px 15px; font-weight: 500; }
-#switches button:hover, #trail button:hover, #welcome button:hover { border-color: var(--accent); }
-#refused { margin-top: 8px; padding-left: 13px; font-size: 14px; }
+#switches button { padding: 9px 15px; font-weight: 500; }
+#switches button:hover, #trail button:hover { border-color: var(--accent); }
+#refused { white-space: pre-line; margin-top: 8px; padding-left: 13px; font-size: 14px; }
+
+#loaded { margin-top: 10px; width: 250px; max-width: 100%; padding: 8px 0; font-size: 14px; }
+#loaded summary { padding: 0 13px; color: var(--soft); font-size: 13px; font-weight: 600; cursor: pointer; }
+#projects { margin-top: 4px; max-height: calc(100dvh - 260px); overflow-y: auto; list-style: none; }
+#projects li { display: flex; }
+#projects button { padding: 5px 13px; }
+#projects button:first-child { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+#projects button:last-child, #clear { color: var(--soft); font-size: 13px; }
+#projects [aria-current] { color: var(--accent); font-weight: 600; }
+#loaded button:hover { color: var(--accent); }
+#loaded :focus-visible { outline-offset: -2px; }
+#clear { padding: 5px 13px; }
+
+.dropping::after { content: ""; position: fixed; inset: 10px; border: 2px solid var(--accent); border-radius: 10px; pointer-events: none; }
 
 #welcome { position: fixed; inset: 0; margin: auto; width: min(460px, calc(100vw - 48px)); height: fit-content; text-align: center; }
 #welcome h1 { font-size: 34px; font-weight: 500; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
-#welcome p { margin: 14px 0 24px; color: var(--soft); text-wrap: pretty; }
-#welcome button { color: var(--accent); font-weight: 600; }
+#welcome p { margin-top: 14px; color: var(--soft); text-wrap: pretty; }
 code { font: 0.92em ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 
 footer { position: fixed; left: 20px; right: 20px; bottom: 18px; display: flex; gap: 20px; align-items: center; justify-content: space-between; pointer-events: none; }

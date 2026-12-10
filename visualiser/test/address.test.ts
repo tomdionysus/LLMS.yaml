@@ -27,8 +27,8 @@ test("what is not a place to look is refused", () => {
 });
 
 test("a view survives the page's address", () => {
-  const view = { opened: [RAW, "https://example.org/a b/LLMS.yaml"], focus: `${RAW}#Open SSL` };
+  const view = { opened: [RAW, "https://example.org/a b/LLMS.yaml"], removed: ["https://example.org/c/LLMS.yaml"], focus: `${RAW}#Open SSL` };
   assert.deepEqual(readView(writeView(view)), view);
-  assert.deepEqual(readView("#open=javascript:alert(1)&open=http://a.b/"), { opened: [] });
-  assert.deepEqual(readView(""), { opened: [] });
+  assert.deepEqual(readView("#open=javascript:alert(1)&open=http://a.b/"), { opened: [], removed: [] });
+  assert.deepEqual(readView(""), { opened: [], removed: [] });
 });

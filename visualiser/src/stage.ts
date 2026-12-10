@@ -20,6 +20,13 @@ interface Looks {
   flash: number;
 }
 
+interface Hung extends Looks {
+  project: Project;
+  turn: number;
+  /** It was taken out, and fades from here. */
+  leaving?: Point;
+}
+
 /** A project as a sheet of glass. */
 export interface Sheet extends Looks {
   project: Project;
@@ -84,7 +91,7 @@ function sag(from: Point, to: Point): Point {
 export class Stage implements Witness {
   readonly #graph: Graph;
   readonly #layout: Layout;
-  readonly #sheets = new Map<string, Looks & { turn: number }>();
+  readonly #sheets = new Map<string, Hung>();
   readonly #threads = new Map<string, number>();
   readonly #journeys = new Set<Journey>();
   #focus: string | undefined;
@@ -123,12 +130,23 @@ export class Stage implements Witness {
 
   /** Takes the graph as it is now. */
   refresh(): void {
-    const ids = this.#graph.projects().map((project) => project.id);
+    const projects = this.#graph.projects();
+    const ids = projects.map((project) => project.id);
     const wanted = new Set(ids);
-    for (const id of this.#sheets.keys()) if (!wanted.has(id)) this.#sheets.delete(id);
-    for (const id of ids) {
-      if (this.#sheets.has(id)) continue;
+    for (const [id, sheet] of this.#sheets) {
+      const place = this.#layout.at(id);
+      if (!wanted.has(id) && place) sheet.leaving = { x: place.x, y: place.y, z: place.z };
+    }
+    for (const project of projects) {
+      const { id } = project;
+      const hung = this.#sheets.get(id);
+      if (hung) {
+        hung.project = project;
+        delete hung.leaving;
+        continue;
+      }
       this.#sheets.set(id, {
+        project,
         shown: 0, clear: 0, focus: 0, near: 0, flash: 0, halfWidth: WIDE * SMALL, halfHeight: HIGH * SMALL,
         turn: Math.sin(this.#placed * 2.4 + 1) * 0.42,
       });
@@ -166,6 +184,11 @@ export class Stage implements Witness {
       return ease(now, wanted, seconds, time);
     };
     for (const [id, sheet] of this.#sheets) {
+      if (sheet.leaving) {
+        sheet.shown = towards(sheet.shown, 0, 0.3);
+        if (sheet.shown < 0.01) this.#sheets.delete(id);
+        continue;
+      }
       const read = this.#graph.project(id)?.state === "read";
       const size = read ? 1 : SMALL;
       sheet.shown = towards(sheet.shown, 1, 0.7);
@@ -188,10 +211,9 @@ export class Stage implements Witness {
 
   /** The panels as they are seen from `eye`. Each half turns to it, and the focus turns all the way. */
   sheets(eye: Point): Sheet[] {
-    return this.#graph.projects().flatMap((project) => {
-      const [sheet, place] = [this.#sheets.get(project.id), this.#layout.at(project.id)];
-      if (!sheet || !place) return [];
-      const { turn, ...looks } = sheet;
+    return [...this.#sheets.values()].flatMap(({ turn, leaving, project, ...looks }) => {
+      const place = leaving ?? this.#layout.at(project.id);
+      if (!place) return [];
       const centre = { x: place.x, y: place.y - (1 - looks.shown) * 0.8, z: place.z };
       const [dx, dy, dz] = [eye.x - centre.x, eye.y - centre.y, eye.z - centre.z];
       const yaw = Math.atan2(dx, dz) + turn * (1 - looks.focus);

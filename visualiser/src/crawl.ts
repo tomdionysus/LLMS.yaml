@@ -73,7 +73,9 @@ export class Crawler {
     this.#witness.departed(errand);
     const outcome = await this.#read(address);
     await this.#witness.returning(errand);
-    if (outcome.ok) {
+    if (this.#graph.project(project.id) !== project || project.state !== "reading") {
+      // It was taken out or given as a file while the errand ran, so the answer is not wanted.
+    } else if (outcome.ok) {
       this.#graph.read(project, outcome.manifest);
       await this.#follow(project, address, outcome.manifest.manifest);
     } else {
@@ -91,6 +93,7 @@ export class Crawler {
     if (url === undefined || url === address) return;
     const there = await this.#read(url);
     if (!there.ok || there.manifest.manifest !== url) return;
+    if (this.#graph.project(project.id) !== project || this.#graph.removed.includes(url)) return;
     const other = this.#graph.at(url, there.manifest.name);
     if (other.state !== "read") this.#graph.read(other, there.manifest);
     this.#graph.move(project, other);

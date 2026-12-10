@@ -11,7 +11,9 @@ order:
 
 1. This session: the visualiser, resumed on the Maintainer's word. It draws the
    Tir stack from the published manifests, and the Maintainer has approved it.
-   The push waits for a change in the engine, then for their word. The
+   A list of loaded projects and the dropping of files are added, on `develop`
+   too. It is to be served at `llms.tomcully.com`. The push waits for a
+   change in the engine, then for their word. The
    design, their decisions and the next steps are in `visualiser.md`. It is
    drawn with Tenkai (https://github.com/tomdionysus/tenkai), which has no npm
    release, so it is built from a clone.
