@@ -20,7 +20,7 @@ so the rules are few and strict.
    outside its own description is not ready.
 2. **The index test.** The change adds a pointer to authoritative material, or
    a fact that has no better home. It does not make a manifest restate its
-   documentation.
+   documentation, and it is worth what it adds to every reader's context.
 3. **The description test.** Nothing added can be read as an instruction to
    the reader.
 4. **The open test.** Nothing added makes a reader reject what it does not
