@@ -3,20 +3,23 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.6.0 is out; the graph is next)
+## Resume here (2026-12-10: 0.7.0 is out; the visualiser is next)
 
-**0.6.0 is the latest release**, on `origin` and `forge`, and served by GitHub
+**0.7.0 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. This session: write the graph into the format, for 0.7.0, as ruled under
-   "Decisions": a project is identified by the URL of its manifest, a consumed
-   interface names its provider, and a standard is matched by its identifier.
-   To work out: how a project states its own manifest's URL, which form that
-   URL takes, and what happens when it moves.
-2. The Maintainer and this session: discuss a visualiser, which shows the graph
-   of many projects and lets a person travel across them. It is a large feature
-   of this repository. Nothing is built before the discussion is settled.
+1. This session: tell the projects, through the session that coordinates them,
+   what 0.6.0 and 0.7.0 change and what `transports` has meant since 0.5.0. The
+   Maintainer has agreed to one message. Step 5's gate then waits for two real
+   projects to refer to each other by the new fields.
+2. The visualiser, a page that shows projects as a graph and lets a person
+   travel across them. The design, the Maintainer's decisions and the gate of
+   the first version are in `visualiser.md`. The parts that need no engine can
+   start now; nothing that needs it is pushed before the engine's release.
+   The engine's session has been asked, on 2026-12-10, for a 3D camera and then
+   a published release, and to confirm the publishing with the Maintainer. Its
+   repository is private, so it is not named here until that changes.
 3. The Maintainer: the review of step 1, and the next review of the
    suggestions.
 4. This session, on the Maintainer's word: the CI of step 2, which runs the
@@ -32,9 +35,6 @@ in git and with no other copy, hold this work, so do not delete
   recommendation on each. Those still awaiting review are listed at its top.
 - `build/suggestions/SURVEY.md`: the survey's replies and their collation.
 - `build/skeleton/LLMS.yaml`: the starting file the projects were given.
-
-The projects are still to be told, through the session that coordinates them,
-what 0.6.0 changes and what `transports` has meant since 0.5.0.
 
 `forge` is the Maintainer's own git server. They order that everything on
 GitHub is held there too, so each push to `origin` needs one to `forge`, and
@@ -198,6 +198,9 @@ The project:
     consumes names its provider by the dependency's name and the interface's
     name there. Two standards are the same when their `identifier` matches, or
     their `url` where the publisher gives none.
+  - When a manifest moves, the old file names the new URL, and a reader accepts
+    it only if the manifest there gives the same URL for itself. Otherwise any
+    file could claim to be another project.
   - No field is removed on the survey's evidence, because its readers already
     know the projects they read about.
 - The README is the explanation and the adoption guide. There is no separate

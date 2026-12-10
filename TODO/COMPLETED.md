@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-10: 0.7.0, links between projects
+
+On the Maintainer's word, from their rulings on the graph.
+
+- `project.manifest`, optional: the URL of the project's own manifest, which
+  identifies the project.
+- `provided_by` on an interface, optional: the dependency whose interface it is,
+  and the interface's name there.
+- The specification's section 5.6 says when two manifests mean the same project,
+  interface or standard, and what happens when a manifest moves.
+- The checker confirms that `provided_by` names exactly one dependency.
+- The examples, the README, the prompt and the rationale follow. The prompt's
+  new wording has not been tried.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests pass the
+checker; its 25 tests pass; every list in the schema matches section 10; the
+root manifest's own URL opens.
+
 ## 2026-12-10: 0.6.0, what readers of a dependency asked for
 
 On the Maintainer's word, from the survey below.
