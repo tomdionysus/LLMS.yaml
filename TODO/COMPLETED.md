@@ -4,8 +4,8 @@ Newest first.
 
 ## 2026-12-10: 0.4.0, the first suggestions from real projects
 
-On the Maintainer's word, after a review of 19 suggestions sent by projects writing their
-manifests. The rulings are under "Decisions" in `TODO/ACTIVE.md`.
+On the Maintainer's word, after a review of 19 suggestions sent by projects
+writing their manifests. The rulings are under "Decisions" in `TODO/ACTIVE.md`.
 
 - New optional fields: `availability` on interfaces, routes and distribution
   entries; `limits`, `authentication` and `requirements` on interfaces;
@@ -37,10 +37,10 @@ goes. The corrected wording has not been tried.
 
 ## 2026-12-10: 0.3.0, a prompt for coding agents
 
-On the Maintainer's word: `PROMPT.md`, a stock prompt that has a coding agent create a
-project's `LLMS.yaml`, served beside the schema. The README gained "Getting
-started", which points an agent at its URL, and the specification gained
-section 9. No field changed.
+On the Maintainer's word: `PROMPT.md`, a stock prompt that has a coding agent
+create a project's `LLMS.yaml`, served beside the schema. The README gained
+"Getting started", which points an agent at its URL, and the specification
+gained section 9. No field changed.
 
 Tried before release on one agent with no knowledge of the convention, on a
 small project: the manifest validated, every path and name resolved, and
@@ -54,8 +54,8 @@ against it; all paths in the root manifest exist.
 
 ## 2026-12-10: 0.2.0, a maximum size
 
-On the Maintainer's word: a manifest is at most 1 MB, and refers to detail in place of
-holding it.
+On the Maintainer's word: a manifest is at most 1 MB, and refers to detail in
+place of holding it.
 
 - The specification gained sections 3.5 (the limit, for authors) and 4.6 (what
   a reader may do with it), and says in 6.4 that an interface's members are
@@ -69,8 +69,8 @@ against it; all paths in the root manifest exist; each manifest is under 10 KB.
 
 ## 2026-12-10: 0.1.1, the schema served from GitHub Pages
 
-On the Maintainer's word: the schema's address moved from another domain to GitHub
-Pages, Pages switched on for the repository, and the change committed and
+On the Maintainer's word: the schema's address moved from another domain to
+GitHub Pages, Pages switched on for the repository, and the change committed and
 pushed as 0.1.1.
 
 - `$id` in the schema, the `$schema` line of every manifest, the opening
@@ -100,8 +100,8 @@ paths in the root manifest exist; every Markdown link and anchor resolves.
 
 ## 2026-12-10: plan and documents rationalised
 
-On the Maintainer's word: "Rationalise the whole plan - README should be an explanation
-and an adoption guide."
+On the Maintainer's word: "Rationalise the whole plan - README should be an
+explanation and an adoption guide."
 
 - `README.md` rewritten as the explanation (the idea, how it works, what a
   manifest holds) and the adoption guide (seven steps for an author, and the
@@ -117,10 +117,10 @@ and an adoption guide."
 
 ## 2026-12-10: first draft of version 1
 
-Written from the design conversation the Maintainer supplied, with its inconsistencies
-resolved (the earlier schema rejected its own examples: `integration` as a
-list, components without descriptions, `type: standard`, a specification given
-as a mapping).
+Written from the design conversation the Maintainer supplied, with its
+inconsistencies resolved (the earlier schema rejected its own examples:
+`integration` as a list, components without descriptions, `type: standard`, a
+specification given as a mapping).
 
 - `schema/v1.yaml`: JSON Schema 2020-12 in YAML, every field described.
 - `docs/specification.md` (normative), `docs/authoring.md`,
