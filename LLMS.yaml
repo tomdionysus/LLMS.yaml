@@ -28,6 +28,7 @@ project:
   status: experimental
   license: CC-BY-4.0 AND MIT
   repository: https://github.com/tomdionysus/LLMS.yaml
+  homepage: https://tomdionysus.github.io/LLMS.yaml/
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
