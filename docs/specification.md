@@ -355,7 +355,7 @@ consumer integrates against; `integration` lists the routes that lead to it.
 | `availability` | | Whether the interface can be used yet (section 10.6). |
 | `requirements` | | What must be true before the interface is there to use. A list of strings. |
 | `versions` | | The versions of the interface itself. A list of strings. |
-| `transports` | | What the interface is carried over (section 10.9). A list of strings. |
+| `transports` | | The layers the interface is carried over, outermost first (section 10.9). A list of strings. |
 | `authentication` | | How a client proves who it is, in a short text. |
 | `limits` | | The limits a consumer can meet. A list. |
 | `specification` | | Where the interface is defined. References. |
@@ -388,6 +388,11 @@ implementations are meant to follow is not private, and is listed.
 `versions` are the versions of the interface. Where an interface carries an
 outside protocol, the versions of that protocol are read from the `standards`
 it names.
+
+`transports` is one stack of layers and not a choice between them. It is read
+from the outermost layer inwards: `[tls, websocket]` is WebSocket inside TLS.
+An interface that can be reached in two ways, such as over TLS alone and over
+WebSocket inside TLS, is listed as two entries.
 
 `requirements` says what has to be done before the interface exists, such as a
 setting without which it is off: "The operator has set an LDAP port."

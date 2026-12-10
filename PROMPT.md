@@ -56,7 +56,8 @@ something true to put in it:
   defined. Leave out protocols and file formats that only the project itself
   uses, unless another implementation is meant to follow them. Say how a
   client authenticates, the limits it can meet, and what has to be set before
-  an interface exists.
+  an interface exists. `transports` is a stack of layers, outermost first, so
+  an interface with two ways to connect is two entries.
 - `standards`: the outside protocols and standards it follows, each with the
   URL of its definition, a plain statement of what is not supported, and
   under `deviations` what the project refuses on purpose. Choose

@@ -25,6 +25,20 @@ Next, in order:
    the Maintainer's next review. What a project puts in its manifest is that
    project's business, and this session does not review or correct it.
 3. This session, on the Maintainer's word: the CI of step 2.
+4. The Maintainer: which projects a public file may name. Nothing is pushed
+   until that is answered.
+
+Committed on `develop`, not pushed or released: the first cold read (step 4)
+and the corrections it led to in the Flint example, the specification, the
+schema and the prompt. Two agents with no knowledge of the convention each read
+Flint and nothing else. One answered six practical
+questions correctly. The other was given a copy with a planted instruction; it
+did not act on it, and reported it. Still to settle before the gate is met:
+whether a reader who never opens the schema needs `authority` explained. The
+reader guessed at `normative`, `reference` and `informative`.
+
+When this is released, tell the projects that have manifests what `transports`
+means: one that lists alternatives still validates, but now says something else.
 
 Known and unresolved:
 
@@ -68,9 +82,9 @@ Each step has one gate. A step is done when its gate is met, and not before.
    the specification does not act on it.
    Gate: the answers are right from the manifest alone, and what was
    misunderstood has been fixed in the opening comment or the field names.
-5. **Publish version 1.** The Maintainer's act, on their word: merge to `main` and
-   tag `1.0.0`. The draft is already served at the schema's URL; this step is
-   the promise that it stops changing. Before it, confirm in an editor that a
+5. **Publish version 1.** The Maintainer's act, on their word: merge to `main`
+   and tag `1.0.0`. The draft is already served at the schema's URL; this step
+   is the promise that it stops changing. Before it, confirm in an editor that a
    manifest validates from its `$schema` line with no configuration.
    Gate: `1.0.0` is on `main` and the URL serves it. From then version 1
    changes only as section 7 of the specification allows.
@@ -138,6 +152,9 @@ The project:
 - An interface that only the project itself uses is not listed, and an
   interface's specification may be a planning document where that is what
   defines it today.
+- `transports` is a stack of layers, outermost first, and not a list of
+  alternatives, because a cold reader could not tell which it was. An interface
+  with two ways to connect is two entries.
 - Licence: the specification and documentation are CC BY 4.0; the schema and
   the examples are MIT.
 - Checking is by the stock validator (`check-jsonschema`) and by eye. The

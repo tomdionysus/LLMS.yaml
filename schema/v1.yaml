@@ -356,7 +356,10 @@ properties:
             YAML reads it as a number.
           $ref: "#/$defs/strings"
         transports:
-          description: What the interface is carried over.
+          description: >-
+            The layers the interface is carried over, from the outermost
+            inwards: [tls, websocket] is WebSocket inside TLS. It is not a
+            choice; an interface with two ways to connect is two entries.
           type: array
           items:
             anyOf:
