@@ -31,6 +31,7 @@ run the line after it again whenever you use it.
 | To                              | Do this                                  |
 | ------------------------------- | ---------------------------------------- |
 | Open a project                  | Type its repository in the box           |
+| Open a file of your own         | Drop an `LLMS.yaml` on the page          |
 | Go to a project                 | Click its panel                          |
 | Read about it, with its links   | Double-click its panel                   |
 | Move                            | Drag                                     |
@@ -38,10 +39,21 @@ run the line after it again whenever you use it.
 | Come closer or draw back        | Scroll                                   |
 | See every project at once       | Press "See all"                          |
 | Return to where you were        | The browser's "back", or the names below |
+| Take a project out              | Press "Remove" beside it in the list     |
+| Take everything out             | Press "Remove all"                       |
+
+The list holds what you opened and every project whose manifest was read.
+Removing one also takes out what only it named. It stays out until you open it
+again, and the browser's "back" undoes a removal.
 
 A frosted panel is a project whose manifest was not read. It says why if there
 was one to look for. The address of the page holds what you opened, so it can be
 kept or sent to someone.
+
+A file that you drop is read in the page and sent nowhere, though the page then
+fetches the manifests of the projects it names. It takes the place of the
+project whose `manifest` or `repository` it gives. The page's address does not
+hold what is in it, so after a reload you drop it again.
 
 ## Change it
 

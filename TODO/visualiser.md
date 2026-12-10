@@ -5,14 +5,16 @@ person travel across them. It lives in `visualiser/`.
 
 ## Where it stands (2026-12-10)
 
-It draws, and it is ready to be shown. Opened on Lir, it reads the published
-manifests online and shows the stack by day and by night, with lines, agents,
-the detail, the trail and the box for repositories; "back", the first page and
-a narrow window work too. `npm run typecheck` is clean and `npm test` passes 32
-tests, the inversion of control check among them. Its README and its line in
-`LICENSE` are written. The Maintainer has approved the look and the movement as
-the first version. It is on `develop`; the push waits for the engine, below,
-and then for their word.
+It draws, and the Maintainer has approved the look and the movement. That first
+version is committed on `develop` and not pushed. Opened on Lir, it reads the
+published manifests online and shows the stack by day and by night, with lines,
+agents, the detail, the trail and the box for repositories.
+
+Since then, also on `develop` and not pushed, at the Maintainer's word: a list
+of the loaded projects, each with "Remove", and "Remove all"; an `LLMS.yaml`
+dropped on the page is drawn; and the button that opened Lir is gone. `npm run
+typecheck` is clean and `npm test` passes 43 tests, the inversion of control
+check among them.
 
 What is where, in `visualiser/`: `src/stage.ts` holds all that moves and draws
 nothing; `src/visit.ts` holds what the person opened and where they have been;
@@ -50,12 +52,23 @@ Choices made while drawing, for the Maintainer to overrule:
 
 Next, in order:
 
-1. The engine's session: a `prepare` script, so that npm can install the engine
+1. Serve the built page at `llms.tomcully.com`, as the Maintainer asked, as a
+   static root of the service that serves `tomcully.com`. This session supplies
+   the built files with their sha256 and the Content-Security-Policy line the
+   page needs, since a static root is otherwise served in a sandbox where no
+   script runs. The session that keeps `tomcully.com` does the rest, and needs
+   the Maintainer's word in its own session: the DNS name, the ECDSA
+   certificate, the route and the files. The schema stays on GitHub Pages.
+   The page was tried under this policy, and reads, draws and takes a dropped
+   file: `default-src 'none'; script-src 'self'; style-src 'self';
+   img-src data:; connect-src https:; base-uri 'none'; form-action 'none';
+   frame-ancestors 'none'`.
+2. The engine's session: a `prepare` script, so that npm can install the engine
    from its public repository. The Maintainer chose to have this before the
-   visualiser is pushed.
-2. This session, once that is public: name the engine in `package.json`,
+   visualiser is pushed. Asked; no answer yet.
+3. This session, once that is public: name the engine in `package.json`,
    shorten the README, and try it from a fresh clone.
-3. This session, before the release that carries it: name the visualiser in the
+4. This session, before the release that carries it: name the visualiser in the
    root `README.md` and `LLMS.yaml`.
 
 Known: a page opened at an address whose focus is not yet read starts at what
@@ -95,6 +108,13 @@ visualiser's own source stays MIT.
 - `visualiser/` has a short README that says how to build and run it with Node.
 - The first version can show the Tir stack.
 
+- There is a list of the loaded projects. Each can be taken out on its own, or
+  all at once.
+- An `LLMS.yaml` can be dropped on the page.
+- There is no example button on the first page.
+- It is served at `llms.tomcully.com`, through the static site settings of
+  `tomcully.com`.
+
 ## Proposed by this session
 
 - **Day is the film's white room; night is the same room with the light off.**
@@ -112,6 +132,14 @@ visualiser's own source stays MIT.
 - **Back** is the browser's own back button, and the trail stays visible. The
   address holds the starting repositories and the focus, so a view can be sent
   as a link.
+- **Loaded** means opened by the person or read by an agent. A project that is
+  only named is on the screen and not in the list. Taking a project out takes
+  out what only it named, and it stays out, whoever names it, until it is opened
+  again: otherwise the next manifest would bring it back. The page's address
+  holds what was taken out, so "back" undoes it and no confirmation is asked.
+- **A dropped file is read in the page and sent nowhere.** It stands for the
+  project whose `manifest` or `repository` it gives, so that a draft is seen
+  among its neighbours; with neither, it stands alone.
 - **Parts**, each behind a constructor and tested without a browser: finding a
   manifest's address from a repository's, fetching, reading YAML, the graph, the
   layout, the crawl. The engine draws the result. An inversion of control check

@@ -27,6 +27,8 @@ export class Graph {
   readonly #projects = new Map<string, Project>();
   readonly #edges = new Map<string, Map<string, Edge>>();
   readonly #moved = new Map<string, string>();
+  /** What the person took out. It stays out, whatever names it, until it is let back in. */
+  readonly #removed = new Set<string>();
 
   projects(): Project[] {
     return [...this.#projects.values()];
@@ -37,7 +39,32 @@ export class Graph {
   }
 
   project(id: string): Project | undefined {
-    return this.#projects.get(this.#moved.get(id) ?? id);
+    return this.#projects.get(this.#now(id));
+  }
+
+  get removed(): string[] {
+    return [...this.#removed];
+  }
+
+  remove(id: string): void {
+    this.#removed.add(this.#now(id));
+    this.#projects.delete(this.#now(id));
+  }
+
+  restore(id: string): void {
+    this.#removed.delete(this.#now(id));
+  }
+
+  clear(): void {
+    for (const part of [this.#projects, this.#edges, this.#removed]) part.clear();
+  }
+
+  /** Draws the links again from the manifests that are left, and drops what none of them names, but for `kept`. */
+  relink(kept: string[]): void {
+    this.#edges.clear();
+    for (const project of this.projects()) this.#link(project);
+    const wanted = new Set([...kept.map((id) => this.#now(id)), ...this.edges().map((edge) => edge.to)]);
+    for (const { id, state } of this.projects()) if (state !== "read" && !wanted.has(id)) this.#projects.delete(id);
   }
 
   /** Adds the project whose manifest is at this URL, or finds it. */
@@ -50,10 +77,7 @@ export class Graph {
     project.manifest = manifest;
     project.name = manifest.name;
     project.state = "read";
-    for (const link of manifest.links) {
-      const other = this.#named(project, link);
-      if (other !== project) this.#join(project.id, other.id, [link]);
-    }
+    this.#link(project);
   }
 
   /**
@@ -89,16 +113,28 @@ export class Graph {
     return found;
   }
 
-  #named(by: Project, link: Link): Project {
-    const address = webLink(link.manifest) ?? addressOf(link.repository ?? "")?.manifest ?? addressOf(link.url ?? "")?.manifest;
-    const id = address ?? webLink(link.repository) ?? webLink(link.url) ?? `${by.id}#${link.name}`;
-    return this.#add(id, link.name, address);
+  #now(id: string): string {
+    return this.#moved.get(id) ?? id;
   }
 
-  #add(id: string, name: string, address: string | undefined): Project {
-    const known = this.project(id);
+  #link(project: Project): void {
+    for (const link of project.manifest?.links ?? []) {
+      const other = this.#named(project, link);
+      if (other && other !== project) this.#join(project.id, other.id, [link]);
+    }
+  }
+
+  #named(by: Project, link: Link): Project | undefined {
+    const address = webLink(link.manifest) ?? addressOf(link.repository ?? "")?.manifest ?? addressOf(link.url ?? "")?.manifest;
+    const id = address ?? webLink(link.repository) ?? webLink(link.url) ?? `${by.id}#${link.name}`;
+    return this.#removed.has(this.#now(id)) ? undefined : this.#add(id, link.name, address);
+  }
+
+  #add(given: string, name: string, address: string | undefined): Project {
+    const id = this.#now(given);
+    const known = this.#projects.get(id);
     if (known) return known;
-    const project: Project = { id, name, state: "named", ...(address === undefined ? {} : { address }) };
+    const project: Project = { id, name, state: "named", ...(address === undefined ? {} : { address: this.#now(address) }) };
     this.#projects.set(id, project);
     return project;
   }

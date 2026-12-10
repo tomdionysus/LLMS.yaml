@@ -17,7 +17,12 @@
       aria-label="A repository" placeholder="github.com/owner/repository">
     <button type="submit">Open</button>
   </form>
-  <p id="refused" role="alert" hidden>Give a GitHub or Bitbucket repository, or the https URL of an LLMS.yaml.</p>
+  <p id="refused" role="alert" hidden></p>
+  <details id="loaded" open hidden>
+    <summary id="count"></summary>
+    <ul id="projects"></ul>
+    <button id="clear" type="button">Remove all</button>
+  </details>
 </header>
 
 <div id="switches">
@@ -27,9 +32,8 @@
 
 <main id="welcome">
   <h1>See how projects fit together</h1>
-  <p>Give it a repository that has an <code>LLMS.yaml</code>. It reads that file, then follows it to the
-  projects it names.</p>
-  <button type="button" data-open="https://github.com/tomdionysus/lir">Open Lir</button>
+  <p>Give it a repository that has an <code>LLMS.yaml</code>, or drop one anywhere on this page. It reads the
+  file, then follows it to the projects it names.</p>
 </main>
 
 <aside id="detail" aria-label="The project" hidden>

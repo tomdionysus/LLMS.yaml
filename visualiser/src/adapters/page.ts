@@ -4,13 +4,17 @@
 
 import { webLink } from "../address.ts";
 import type { Graph, Project } from "../graph.ts";
-import type { Link } from "../manifest.ts";
+import { MAXIMUM_BYTES, type Link } from "../manifest.ts";
 
 export interface Wishes {
   open(typed: string): boolean;
+  /** Takes the text of a manifest. Gives what is wrong with it, if it cannot be used. */
+  give(text: string): string | undefined;
   look(id: string): void;
   detail(id: string): void;
   retry(id: string): void;
+  remove(id: string): void;
+  clear(): void;
   light(): void;
   overview(): void;
   closed(): void;
@@ -34,7 +38,7 @@ export class Page {
     this.#find("open").addEventListener("submit", (event) => {
       event.preventDefault();
       const opened = wishes.open(typed.value);
-      this.#find("refused").hidden = opened;
+      this.#refuse(opened ? "" : "Give a GitHub or Bitbucket repository, or the https URL of an LLMS.yaml.");
       if (opened) typed.value = "";
       if (opened) typed.blur();
     });
@@ -44,9 +48,11 @@ export class Page {
       this.close();
       wishes.closed();
     });
-    for (const example of document.querySelectorAll<HTMLElement>("[data-open]")) {
-      example.addEventListener("click", () => wishes.open(example.dataset["open"] ?? ""));
-    }
+    this.#receive();
+    this.#find("clear").addEventListener("click", () => {
+      this.#refuse("");
+      wishes.clear();
+    });
   }
 
   get detailed(): boolean {
@@ -70,6 +76,27 @@ export class Page {
     this.#set("told", out === 0 ? words : `${words}, ${out} ${out === 1 ? "agent" : "agents"} out`);
     this.#find("welcome").hidden = projects.length > 0;
     this.#find("overview").hidden = projects.length < 2;
+  }
+
+  /** The projects that are loaded, each with a way to take it out. */
+  list(projects: Project[], focus: Project | undefined): void {
+    const list = this.#find("loaded");
+    const held = [...list.querySelectorAll("button")].findIndex((one) => one === this.#document.activeElement);
+    list.hidden = projects.length === 0;
+    this.#set("count", `Loaded (${projects.length})`);
+    this.#find("clear").hidden = projects.length < 2;
+    this.#find("projects").replaceChildren(...projects.map((project) => {
+      const item = this.#make("li");
+      const name = this.#press(project.name, () => this.#wishes.look(project.id));
+      if (project === focus) name.setAttribute("aria-current", "true");
+      const remove = this.#press("Remove", () => this.#wishes.remove(project.id));
+      remove.setAttribute("aria-label", `Remove ${project.name}`);
+      item.append(name, remove);
+      return item;
+    }));
+    // The buttons are new, so whoever came here by the keyboard is put back where they were.
+    const buttons = [...list.querySelectorAll("button")].filter((one) => !one.hidden);
+    if (held >= 0) buttons[Math.min(held, buttons.length - 1)]?.focus();
   }
 
   trail(projects: Project[], focus: Project | undefined): void {
@@ -129,6 +156,40 @@ export class Page {
     body.replaceChildren(...parts.filter((part) => part !== undefined));
     body.scrollTop = 0;
     this.#find("detail").hidden = false;
+  }
+
+  /** Files may be dropped anywhere on the page. They are read here and go nowhere. */
+  #receive(): void {
+    const files = (event: DragEvent): boolean => event.dataTransfer?.types.includes("Files") ?? false;
+    const over = (on: boolean): void => void this.#document.body.classList.toggle("dropping", on);
+    this.#document.addEventListener("dragover", (event) => {
+      if (!files(event)) return;
+      event.preventDefault();
+      event.dataTransfer!.dropEffect = "copy";
+      over(true);
+    });
+    this.#document.addEventListener("dragleave", (event) => { if (event.relatedTarget === null) over(false); });
+    this.#document.addEventListener("drop", (event) => {
+      if (!files(event)) return;
+      event.preventDefault();
+      over(false);
+      void this.#take([...event.dataTransfer!.files]);
+    });
+  }
+
+  async #take(files: File[]): Promise<void> {
+    const problems: string[] = [];
+    for (const file of files) {
+      const text = file.size > MAXIMUM_BYTES ? undefined : await file.text().catch(() => null);
+      const problem = text === undefined ? "It is larger than 1 MB." : text === null ? "It could not be read." : this.#wishes.give(text);
+      if (problem !== undefined) problems.push(`${file.name}: ${problem}`);
+    }
+    this.#refuse(problems.join("\n"));
+  }
+
+  #refuse(words: string): void {
+    this.#set("refused", words);
+    this.#find("refused").hidden = words === "";
   }
 
   #section(title: string, items: HTMLElement[]): HTMLElement | undefined {

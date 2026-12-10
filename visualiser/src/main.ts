@@ -11,6 +11,7 @@ import { frame } from "./frame.ts";
 import { Graph } from "./graph.ts";
 import { Layout, type Point } from "./layout.ts";
 import { between } from "./look.ts";
+import { readManifest } from "./manifest.ts";
 import { Stage } from "./stage.ts";
 import { Visit } from "./visit.ts";
 
@@ -95,12 +96,31 @@ const detail = (id: string): void => {
   show();
 };
 
+/** Takes projects out. The view moves only if what it showed has gone, or if it showed everything. */
+function leave(take: () => void): void {
+  const focus = visit.focus;
+  take();
+  dirty = true;
+  if (!visit.focus) whole = false;
+  if (visit.focus !== focus) page.close();
+  if (visit.focus !== focus || whole) show(whole);
+  else if (page.detailed && visit.focus) page.detail(visit.focus);
+}
+
 const page = new Page(document, graph, {
   open: (typed) => {
     const opened = visit.open(typed);
     if (opened) whole = false;
     if (opened) show();
     return opened;
+  },
+  give: (text) => {
+    const reading = readManifest(text);
+    if (!reading.ok) return reading.problem;
+    visit.give(reading.manifest);
+    whole = false;
+    show();
+    return undefined;
   },
   look,
   detail,
@@ -113,6 +133,8 @@ const page = new Page(document, graph, {
     page.night(wanted === 1);
     dirty = true;
   },
+  remove: (id) => leave(() => visit.remove(id)),
+  clear: () => leave(() => visit.clear()),
   overview: () => {
     whole = true;
     page.close();
@@ -124,7 +146,7 @@ const page = new Page(document, graph, {
 const under = (x: number, y: number) => {
   const ray = camera.ray(x, y);
   return stage.sheets(camera.eye).flatMap((sheet) => {
-    const hit = ray.panel(sheet);
+    const hit = graph.project(sheet.project.id) === sheet.project ? ray.panel(sheet) : null;
     return hit ? [{ sheet, hit }] : [];
   }).sort((one, other) => one.hit.distance - other.hit.distance)[0];
 };
@@ -157,7 +179,9 @@ addEventListener("keydown", (event) => {
 addEventListener("popstate", () => {
   visit.arrive(location.hash);
   whole = false;
+  if (!visit.focus) page.close();
   show();
+  dirty = true;
 });
 
 function resize(): void {
@@ -198,11 +222,12 @@ function draw(now: number): void {
   ground += (low - ground) * (1 - Math.exp(-seconds / 0.8));
   if (night !== wanted || Math.abs(low - ground) > 0.002) dirty = true;
 
-  const state = `${stage.out} ${graph.projects().map((project) => project.state).join()} ${visit.focus?.id} ${visit.focus?.name}`;
+  const state = `${stage.out} ${graph.projects().map((project) => `${project.id} ${project.state}`).join()} ${visit.focus?.id} ${visit.focus?.name}`;
   if (state !== told) {
     told = state;
     page.tell(stage.out);
     page.trail(visit.trail, visit.focus);
+    page.list(visit.loaded, visit.focus);
     if (page.detailed && visit.focus) page.detail(visit.focus);
   }
   picture.draw(
@@ -216,5 +241,6 @@ resize();
 page.night(wanted === 1);
 visit.arrive(location.hash);
 page.tell(0);
+if (innerWidth <= 620) document.querySelector("details")!.open = false;
 show();
 requestAnimationFrame(draw);

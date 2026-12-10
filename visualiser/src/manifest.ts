@@ -80,7 +80,7 @@ export function readManifest(text: string): Reading {
   try {
     const document = parseDocument(text, { version: "1.2", schema: "core", logLevel: "silent" });
     const error = document.errors[0];
-    if (error) return { ok: false, problem: `It is not valid YAML: ${error.message.split("\n")[0]}` };
+    if (error) return { ok: false, problem: `It is not valid YAML: ${error.message.split("\n")[0]?.replace(/:$/, ".")}` };
     root = document.toJS({ maxAliasCount: 0 });
   } catch {
     return { ok: false, problem: "It uses YAML that a manifest may not use." };
