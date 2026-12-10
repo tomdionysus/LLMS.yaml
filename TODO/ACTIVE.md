@@ -9,12 +9,12 @@ they land.
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. This session: the visualiser, resumed on the Maintainer's word. The scene
-   comes next. The design, their decisions and where it stands are in
-   `visualiser.md`. The parts that need no engine are written, and stay
-   uncommitted until there is a drawing to look at. It is drawn with Tenkai
-   (https://github.com/tomdionysus/tenkai), whose 3D camera is on its public
-   `main`. There is no npm release, so it is built from a clone.
+1. This session: the visualiser, resumed on the Maintainer's word. It draws the
+   Tir stack from the published manifests, and the Maintainer has approved it.
+   The push waits for a change in the engine, then for their word. The
+   design, their decisions and the next steps are in `visualiser.md`. It is
+   drawn with Tenkai (https://github.com/tomdionysus/tenkai), which has no npm
+   release, so it is built from a clone.
 2. Two real projects, for step 5's gate: refer to each other by the new fields.
    The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
    and `transports` on 2026-12-10, to relay. Each project updates its manifest
