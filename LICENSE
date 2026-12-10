@@ -3,9 +3,11 @@ Copyright (c) 2026 Tom Cully
 
 This repository carries two licences.
 
-The schema, the example manifests and the checker (schema/, examples/,
-checker/, and the LLMS.yaml in the repository root) are licensed under the MIT
-License. The full text is in LICENSES/MIT.txt.
+The schema, the example manifests, the checker and the visualiser (schema/,
+examples/, checker/, visualiser/, and the LLMS.yaml in the repository root) are
+licensed under the MIT License. The full text is in LICENSES/MIT.txt. A built
+copy of the visualiser contains Tenkai, and so is under the GNU General Public
+License, version 3 or later.
 
 The specification and all other documentation (docs/, README.md and the other
 Markdown files) are licensed under the Creative Commons Attribution 4.0

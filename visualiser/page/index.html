@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB" data-light="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>LLMS.yaml visualiser</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas aria-label="Projects as panels of glass, joined by lines"></canvas>
+
+<header>
+  <form id="open">
+    <input id="typed" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"
+      aria-label="A repository" placeholder="github.com/owner/repository">
+    <button type="submit">Open</button>
+  </form>
+  <p id="refused" role="alert" hidden>Give a GitHub or Bitbucket repository, or the https URL of an LLMS.yaml.</p>
+</header>
+
+<div id="switches">
+  <button id="overview" type="button" hidden>See all</button>
+  <button id="light" type="button">Night</button>
+</div>
+
+<main id="welcome">
+  <h1>See how projects fit together</h1>
+  <p>Give it a repository that has an <code>LLMS.yaml</code>. It reads that file, then follows it to the
+  projects it names.</p>
+  <button type="button" data-open="https://github.com/tomdionysus/lir">Open Lir</button>
+</main>
+
+<aside id="detail" aria-label="The project" hidden>
+  <button id="close" type="button" aria-label="Close">Close</button>
+  <div id="body"></div>
+</aside>
+
+<footer>
+  <nav id="trail" aria-label="Where you have been"></nav>
+  <p id="told" role="status"></p>
+</footer>
+
+<script src="main.js" type="module"></script>
+</body>
+</html>

@@ -5,29 +5,61 @@ person travel across them. It lives in `visualiser/`.
 
 ## Where it stands (2026-12-10)
 
-Built, without any drawing, and uncommitted until there is one: finding a
-manifest's address, fetching, reading, the graph, the crawl, the layout and the
-view kept in the page's address. `npm run typecheck` is clean and `npm test`
-passes 20 tests, the inversion of control check among them. From Lir's
-repository alone it has read the published manifests online and marked the
-absent ones.
+It draws, and it is ready to be shown. Opened on Lir, it reads the published
+manifests online and shows the stack by day and by night, with lines, agents,
+the detail, the trail and the box for repositories; "back", the first page and
+a narrow window work too. `npm run typecheck` is clean and `npm test` passes 32
+tests, the inversion of control check among them. Its README and its line in
+`LICENSE` are written. The Maintainer has approved the look and the movement as
+the first version. It is on `develop`; the push waits for the engine, below,
+and then for their word.
 
-The engine is Tenkai (https://github.com/tomdionysus/tenkai), GPL-3.0-or-later.
-Its camera, pointer handling and panel picking are on its public `main`, from
-commit ea2761e, and described in its `docs/api/OrbitCamera.md`. There is no npm
-release and `dist/` is not in git: build it from a clone with `npm ci` and
-`npm pack`. A demo in its working tree, `local/orbit-camera-demo/`, shows the
-wiring. For a reduced-motion setting, `ease` and `coast` can be set to 0 at any
-time; a tarball from before that commit gives NaN with `ease` at 0.
+What is where, in `visualiser/`: `src/stage.ts` holds all that moves and draws
+nothing; `src/visit.ts` holds what the person opened and where they have been;
+`src/frame.ts` finds the clearest place to look from;
+`src/look.ts` the colours; `src/adapters/` the WebGL picture, the writing on
+the panels, the page and the web; `src/main.ts` is the root; `page/` the HTML
+and CSS.
+
+The engine is Tenkai (https://github.com/tomdionysus/tenkai), GPL-3.0-or-later,
+with no npm release. Installed straight from git it is empty, because it is
+built only when packed. Until that changes the tarball comes from a clone:
+`build/engine` at ea2761e, `npm ci`, `npm pack`, then in `visualiser/`
+`npm i --no-save ../build/engine/tenkai-0.4.0.tgz`.
+
+To look at it: `npm run build`, serve `visualiser/dist` on 127.0.0.1:8123 (from
+a tool, with `build/venv/bin/python -m http.server`; esbuild's server stops
+without a terminal). `build/shoot.ts` takes screenshots through a Chrome
+without a window on an empty throwaway profile, as the Maintainer allowed; its
+pictures have 1.5 pixels to each CSS pixel, and its clicks are in CSS pixels.
+The Maintainer judges the movement themselves.
+
+Choices made while drawing, for the Maintainer to overrule:
+
+- An agent's journey takes at least about 1.7 seconds, and what it found shows
+  when it lands. A fetch takes a tenth of a second, too short to see, and
+  nothing moves merely for show.
+- The panel's own words are drawn in the scene, so that they fade and overlap
+  as glass does. The detail and its links are HTML, as ruled.
+- The focus holds still and the rest settle around it; the layout is
+  flattened, because screens are wide.
+- The view turns to where the panels hide one another least, until the person
+  moves it themselves.
+- Agents are amber and all else is blue, so that they stand out by day and by
+  night.
 
 Next, in order:
 
-1. The scene: the room by day and night, the panels, the lines and the agents,
-   drawn through the engine and tried on this machine only. The Maintainer
-   allows screenshots of the local page from a Chrome without a window, on an
-   empty throwaway profile under `build/`, and judges the movement themselves.
-2. The page: the box for repositories, the detail, the trail and the switch.
-3. The README of `visualiser/`, and the licence of its directory in `LICENSE`.
+1. The engine's session: a `prepare` script, so that npm can install the engine
+   from its public repository. The Maintainer chose to have this before the
+   visualiser is pushed.
+2. This session, once that is public: name the engine in `package.json`,
+   shorten the README, and try it from a fresh clone.
+3. This session, before the release that carries it: name the visualiser in the
+   root `README.md` and `LLMS.yaml`.
+
+Known: a page opened at an address whose focus is not yet read starts at what
+was opened, and not at that focus.
 
 A build that contains the engine is under the engine's licence, the GPL; the
 visualiser's own source stays MIT.
@@ -38,6 +70,9 @@ visualiser's own source stays MIT.
   something, the engine's own session is asked to add it. First it adds the
   camera, then it cuts and publishes a release, so that anyone can build the
   visualiser. Nothing that needs the engine is pushed before that.
+  The engine's session has since reported that the Maintainer asked for the
+  public repository only, with no npm release. Anyone can then build it from a
+  clone; whether that is enough to push is asked when there is a drawing.
 - The visualiser's own code is under the MIT licence.
 - The graph is written into the format first, as 0.7.0. The visualiser starts
   after it.

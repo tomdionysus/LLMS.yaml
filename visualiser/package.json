@@ -1,0 +1,23 @@
+{
+  "name": "llms-yaml-visualiser",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --minify --format=esm --target=es2024 --outfile=dist/main.js && cp page/* dist/",
+    "start": "npm run build && esbuild --servedir=dist --serve=127.0.0.1:8123",
+    "typecheck": "tsc",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
