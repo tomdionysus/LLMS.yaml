@@ -1,0 +1,131 @@
+# LLMS.yaml - Active Work
+
+Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
+they land.
+
+## Resume here (2026-12-10: 0.1.0 released)
+
+**0.1.0 is cut**: the draft of version 1, committed on `develop`, merged to
+`main`, tagged `0.1.0` and pushed to `origin`. It holds the schema, the
+specification, the rationale, the README (the explanation and the adoption
+guide), two fictional examples and the repository's own manifest. Every
+manifest validates. Nothing is served at `https://tomdionysus.github.io/LLMS.yaml/`.
+
+Next is step 1 below, the Maintainer's review of the draft, and the CI of step 2.
+
+## The aim
+
+Version 1 published at its URL, frozen, and carried by the Maintainer's own projects,
+having first been shown to work on them. Everything before publication exists
+to find out what is wrong with the format while it is still free to change.
+
+## The plan
+
+Each step has one gate. A step is done when its gate is met, and not before.
+
+1. **Review.** The Maintainer reads `examples/flint/LLMS.yaml`, then the README, then
+   "Draft choices" below.
+   Gate: the Flint example passes the reading test for the Maintainer, and each draft
+   choice is confirmed or changed.
+2. **CI.** A workflow that runs `check-jsonschema` on the schema and on every
+   manifest in the repository. (The first commit, the other half of this
+   step, landed as 0.1.0.)
+   Gate: CI is green on `develop`.
+3. **Prove it on real projects.** A manifest for each of three projects of
+   different kinds (a library, a service that implements an outside standard,
+   a hardware or firmware project), each written by that project's own
+   session in its own repository. Each session reports what it could not say,
+   what it had to bend, and which fields it left empty. The schema changes
+   here, as often as it needs to.
+   Gate: three real manifests validate, and no report is left unanswered.
+4. **Cold read.** Give an agent with no knowledge of the convention a
+   repository that holds a manifest, and ask it what the project is, how it
+   would integrate with it and which standards bind it. Then plant an
+   instruction in a manifest and confirm that an agent following section 4 of
+   the specification does not act on it.
+   Gate: the answers are right from the manifest alone, and what was
+   misunderstood has been fixed in the opening comment or the field names.
+5. **Publish.** The Maintainer's act, on their word: the specification and the schema
+   served at `https://tomdionysus.github.io/LLMS.yaml/`. Confirm in an editor that a
+   manifest validates from its `$schema` line with no configuration. Merge to
+   `main` and tag `1.0.0`.
+   Gate: the URL serves the schema. From then version 1 changes only as
+   section 7 of the specification allows.
+6. **Adoption.** The stack's projects carry manifests that name one another
+   through `manifest` URLs. Then SchemaStore, and asking agent developers to
+   read `LLMS.yaml` natively.
+
+Steps 3 and 4 may run side by side. Nothing in step 5 or 6 starts before both
+gates are met.
+
+## Decisions (the Maintainer, 2026-12-10)
+
+Not reopened without asking.
+
+The format:
+
+- The file is `LLMS.yaml`, upper case: it tells people the file is deliberate,
+  meant to be noticed, and functional.
+- It opens with a YAML comment saying exactly what it is and what it is for.
+- A schema pointer comes first, and the document describes in human-readable
+  terms how to read it.
+- The schema is JSON Schema 2020-12, versioned in its URL.
+- The schema's focus: how to integrate the repository directly or interface
+  with it by protocol; its context; its intent; published packages and
+  binaries for platforms; sister projects and whether it is part of an
+  intended stack; and its dependencies, real or conceptual.
+- Primarily machine-readable, and it must make sense to humans.
+- URLs to external protocols and standards are first-class. They are the
+  point.
+
+The project:
+
+- The canonical home is `https://tomdionysus.github.io/LLMS.yaml/`, and the schema is
+  `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`.
+- Licence: the specification and documentation are CC BY 4.0; the schema and
+  the examples are MIT.
+- Checking is by the stock validator (`check-jsonschema`) and by eye. The
+  project writes no checker of its own until the format has been tried on
+  real projects.
+- The README is the explanation and the adoption guide. There is no separate
+  authoring guide.
+- Work happens on `develop`; `main` is reserved for stable states.
+- Releases are `0.y.z` while version 1 is a draft; `1.0.0` is the release
+  that publishes it. The draft was released as 0.1.0.
+
+## Draft choices
+
+Made in writing the draft and awaiting step 1. The reasons are in
+`docs/rationale.md`.
+
+| Choice | What the draft does |
+|---|---|
+| Sections | `project`, `stack`, `integration`, `interfaces`, `standards`, `distribution`, `dependencies`, `components`, `documentation`, `verification`. |
+| Dropped from the sketch | `capabilities`, `extensions`, `manifest_version`; `architecture` became `components`. |
+| Lists | Flat. `integration` is a list of routes, each with a `use_when`. |
+| Standards | Their own section, `url` required. Interfaces name them by `name`; an interface's `specification` is the project's own definition. |
+| Interfaces | `direction` (`provides`, `consumes`) is separate from `role` (free text). |
+| Dependencies | Three fields: `kind`, `relationship` (`requires`, `optional`, `conceptual`), `needed_for`. |
+| Stack | Membership is separate from dependency. A sister that is needed appears in both. |
+| Vocabularies | Known values, not enums: any string is accepted. `kind` is the one word for "what sort of thing". |
+| References | A string, or a mapping with `path`, `url` or both. Authority is per document: `normative`, `reference`, `informative`. |
+| Absence | Absent is unstated; an empty list is a statement. |
+| Extension | Unknown fields are allowed anywhere; `x-` names are reserved for projects. |
+| YAML | Plain data only: no tags, anchors, aliases or merge keys. |
+| Commands | None in a manifest. |
+| Placement | One manifest per repository, at the root. |
+| Required | `$schema` (first key), `project.name`, `project.description`, and the opening comment. |
+| After publication | A version gains optional fields and known values; nothing else changes. |
+| Examples | Fictional (Pebble, Flint, the Stone stack). A real project's manifest lives in that project. |
+
+## Open questions
+
+Expected to be answered by step 3.
+
+- Monorepos: should a subdirectory be able to carry its own manifest?
+- Should `stack` be a list, for a project that belongs to more than one?
+- Is `status` worth keeping, given that it goes stale?
+- How does a reader with only an installed package, and no checkout, find the
+  project's manifest?
+- A checker of the project's own (broken paths, unmatched names, the opening
+  comment, `$schema` first): whether, and in what.

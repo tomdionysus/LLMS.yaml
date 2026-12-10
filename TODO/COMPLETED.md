@@ -1,0 +1,61 @@
+# LLMS.yaml - Completed Work
+
+Newest first.
+
+## 2026-12-10: 0.1.0
+
+On the Maintainer's word ("commit and push it to the repos as 0.1.0"): the draft
+committed on `develop`, `main` created at the same commit, tag `0.1.0` cut
+from `main`, and both branches and the tag pushed to `origin`.
+
+Gate: the schema is a valid 2020-12 schema and the three manifests validate
+(`check-jsonschema` 0.40.0); the two manifests in the README validate; all 11
+paths in the root manifest exist; every Markdown link and anchor resolves.
+
+## 2026-12-10: plan and documents rationalised
+
+On the Maintainer's word: "Rationalise the whole plan - README should be an explanation
+and an adoption guide."
+
+- `README.md` rewritten as the explanation (the idea, how it works, what a
+  manifest holds) and the adoption guide (seven steps for an author, and the
+  reading rules for a tool or agent developer).
+- `docs/authoring.md` folded into the README and removed. `docs/` now holds
+  the specification and the rationale only.
+- `TODO/ACTIVE.md` rewritten as one aim and six steps, each with a gate; the
+  decisions merged into one list; the draft choices cut to a table; the
+  principles removed, since `docs/rationale.md` states them.
+- The root manifest, the specification, `CONTRIBUTING.md` and `CLAUDE.md`
+  follow the new layout. Every manifest and every YAML manifest in the README
+  validates; every path and link resolves.
+
+## 2026-12-10: first draft of version 1
+
+Written from the design conversation the Maintainer supplied, with its inconsistencies
+resolved (the earlier schema rejected its own examples: `integration` as a
+list, components without descriptions, `type: standard`, a specification given
+as a mapping).
+
+- `schema/v1.yaml`: JSON Schema 2020-12 in YAML, every field described.
+- `docs/specification.md` (normative), `docs/authoring.md`,
+  `docs/rationale.md`.
+- `examples/pebble/LLMS.yaml` (small) and `examples/flint/LLMS.yaml` (every
+  section), both fictional.
+- `LLMS.yaml`: the repository's own manifest.
+- `README.md`, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`.
+
+Checked: the schema is a valid 2020-12 schema; the three manifests validate
+(`check-jsonschema` 0.40.0 and `jsonschema` 4.26.0); eleven malformed variants
+are rejected and five open-ended ones accepted; every path in the root
+manifest exists; every interface and standard named in a manifest matches an
+entry.
+
+Confirmed from the YAML Language Server's README and changelog: a top-level
+`$schema` key is read since 1.24.0, JSON Schema 2020-12 is supported since
+1.20.0, and a schema may be written in YAML. Not tried in an editor.
+
+The Maintainer's answers the same day (licence, checking, the canonical URL, the
+branch) are under "Decisions" in `ACTIVE.md`; `LICENSE` and `LICENSES/` were
+added and the unborn branch moved to `develop`.
+
+Not done: no CI, nothing committed or published.
