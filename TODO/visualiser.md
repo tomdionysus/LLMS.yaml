@@ -5,29 +5,30 @@ person travel across them. It lives in `visualiser/`.
 
 ## Where it stands (2026-12-10)
 
-It draws, and the Maintainer has approved the look and the movement. That first
-version is committed on `develop` and not pushed. Opened on Lir, it reads the
-published manifests online and shows the stack by day and by night, with lines,
-agents, the detail, the trail and the box for repositories.
+It is on `develop` and not yet released. It draws, and the Maintainer has
+approved the look and the movement. Opened on Lir, it reads the published
+manifests online and shows the stack by day and by night, with lines, agents,
+the detail, the trail and the box for repositories.
 
-Since then, also on `develop` and not pushed, at the Maintainer's word: a list
-of the loaded projects, each with "Remove", and "Remove all"; an `LLMS.yaml`
-dropped on the page is drawn; and the button that opened Lir is gone. `npm run
-typecheck` is clean and `npm test` passes 43 tests, the inversion of control
-check among them.
+Added since, at the Maintainer's word: a list of the loaded projects, each with
+"Remove", and "Remove all"; an `LLMS.yaml` dropped on the page is drawn; the
+button that opened Lir is gone; projects with no manifest are gold, with their
+README, description or picture; "BLOCKED" in red for a site that refuses; and a
+button to its site on every detail. `npm run typecheck` is clean
+and `npm test` passes 52 tests, the inversion of control check among them. Seen
+by night, by day and at phone width, and with a README's picture, from a clean
+`npm ci`, under the policy it will have in public.
 
 What is where, in `visualiser/`: `src/stage.ts` holds all that moves and draws
 nothing; `src/visit.ts` holds what the person opened and where they have been;
 `src/frame.ts` finds the clearest place to look from;
-`src/look.ts` the colours; `src/adapters/` the WebGL picture, the writing on
-the panels, the page and the web; `src/main.ts` is the root; `page/` the HTML
-and CSS.
+`src/look.ts` the colours; `src/about.ts` what a README or a page says;
+`src/adapters/` the WebGL picture, the writing on the panels, the page and the
+web; `src/main.ts` is the root; `page/` the HTML and CSS.
 
-The engine is Tenkai (https://github.com/tomdionysus/tenkai), GPL-3.0-or-later,
-with no npm release. Installed straight from git it is empty, because it is
-built only when packed. Until that changes the tarball comes from a clone:
-`build/engine` at ea2761e, `npm ci`, `npm pack`, then in `visualiser/`
-`npm i --no-save ../build/engine/tenkai-0.4.0.tgz`.
+The engine is Tenkai (https://github.com/tomdionysus/tenkai), GPL-3.0-or-later.
+`package.json` names its release 0.5.0 on GitHub, whose sum the lock file holds,
+so `npm install` is enough.
 
 To look at it: `npm run build`, serve `visualiser/dist` on 127.0.0.1:8123 (from
 a tool, with `build/venv/bin/python -m http.server`; esbuild's server stops
@@ -47,29 +48,22 @@ Choices made while drawing, for the Maintainer to overrule:
   flattened, because screens are wide.
 - The view turns to where the panels hide one another least, until the person
   moves it themselves.
-- Agents are amber and all else is blue, so that they stand out by day and by
-  night.
+- Agents are amber, projects with a manifest are blue and those without are a
+  pale gold, so that they stand out by day and by night.
 
 Next, in order:
 
-1. Serve the built page at `llms.tomcully.com`, as the Maintainer asked, as a
-   static root of the service that serves `tomcully.com`. This session supplies
-   the built files with their sha256 and the Content-Security-Policy line the
-   page needs, since a static root is otherwise served in a sandbox where no
-   script runs. The session that keeps `tomcully.com` does the rest, and needs
-   the Maintainer's word in its own session: the DNS name, the ECDSA
-   certificate, the route and the files. The schema stays on GitHub Pages.
-   The page was tried under this policy, and reads, draws and takes a dropped
-   file: `default-src 'none'; script-src 'self'; style-src 'self';
-   img-src data:; connect-src https:; base-uri 'none'; form-action 'none';
-   frame-ancestors 'none'`.
-2. The engine's session: a `prepare` script, so that npm can install the engine
-   from its public repository. The Maintainer chose to have this before the
-   visualiser is pushed. Asked; no answer yet.
-3. This session, once that is public: name the engine in `package.json`,
-   shorten the README, and try it from a fresh clone.
-4. This session, before the release that carries it: name the visualiser in the
-   root `README.md` and `LLMS.yaml`.
+1. The session that keeps tomcully.com: put the production build in
+   `build/llms-prod/` (sums in `build/llms-prod.sha256`) at
+   `https://tomcully.com/llms/`. It asked for the build, and reports that the
+   Maintainer told it to. Its release goes on the Maintainer's word to it. The
+   schema stays on GitHub Pages. The policy it is served under: `default-src
+   'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src
+   https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`.
+2. This session: when it is live, compare the served files with the sums and
+   check the headers.
+3. This session: try it from a fresh clone, and, before the release that
+   carries it, name the visualiser in the root `README.md` and `LLMS.yaml`.
 
 Known: a page opened at an address whose focus is not yet read starts at what
 was opened, and not at that focus.
@@ -112,10 +106,26 @@ visualiser's own source stays MIT.
   all at once.
 - An `LLMS.yaml` can be dropped on the page.
 - There is no example button on the first page.
-- It is served at `llms.tomcully.com`, through the static site settings of
-  `tomcully.com`.
+- It is served at `https://tomcully.com/llms/`, so it needs no new name or
+  certificate.
+- A project with no `LLMS.yaml` has another colour, and shows its README, or a
+  picture or description from its URL.
+- A site that does not allow reading says "BLOCKED" in red: small, but obvious.
+- Every detail lets a person go to the project's site.
 
 ## Proposed by this session
+
+- **What is said of a project without a manifest** comes from the first of these
+  that has anything: the README beside where the manifest would be, the
+  repository's description, its web page, the manifest that names it. The panel
+  says which. Of a README, the first paragraph that names the project is used,
+  since announcements often come first. All of it is shown as text.
+- **"BLOCKED" is said only of a site that answers.** A browser does not tell a
+  refusal from a site that is down, so the page asks again in the way that
+  allows no reading, and only an answer to that counts. No proxy is used, as it
+  would be a third party.
+- **A project with no address at all**, such as a concept, has nowhere to go,
+  and its detail says so.
 
 - **Day is the film's white room; night is the same room with the light off.**
   One scene and two sets of colours, with a slow change between them.
