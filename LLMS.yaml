@@ -26,11 +26,12 @@ project:
     source and without knowing the convention beforehand.
   kind: specification
   status: experimental
+  version: "0.8.0"
   license: CC-BY-4.0 AND MIT
   repository: https://github.com/tomdionysus/LLMS.yaml
   homepage: https://tomdionysus.github.io/LLMS.yaml/
   manifest: https://raw.githubusercontent.com/tomdionysus/LLMS.yaml/HEAD/LLMS.yaml
-  checked_against: "0.7.2"
+  checked_against: "0.8.0"
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
@@ -100,6 +101,16 @@ integration:
     interfaces: [LLMS.yaml schema, Checker command line]
     entry_point: schema/v1.yaml
     documentation: docs/checking.md
+  - kind: service
+    name: See projects as a graph
+    description: >-
+      A web page that draws a project from its manifest, and follows it to
+      the projects it names. It takes a public repository or a file.
+    use_when: You want to see how projects fit together, or how your own manifest reads.
+    entry_point:
+      path: visualiser/
+      url: https://tomcully.com/llms/
+    documentation: visualiser/README.md
 
 interfaces:
   - name: LLMS.yaml manifest
@@ -188,6 +199,22 @@ dependencies:
     version: ">=0.18 <0.20"
     url: https://pypi.org/project/ruamel.yaml/
     description: Reads YAML 1.2, in the checker only.
+  - name: Tenkai
+    kind: library
+    relationship: optional
+    needed_for: [runtime]
+    version: "0.5.0"
+    repository: https://github.com/tomdionysus/tenkai
+    description: >-
+      Draws the visualiser, and nothing else uses it. It is under the GPL,
+      version 3 or later, and so is a built copy of the visualiser.
+  - name: Node.js
+    kind: tool
+    relationship: optional
+    needed_for: [build, test]
+    version: ">=24"
+    url: https://nodejs.org/
+    description: Builds, serves and tests the visualiser.
   - name: YAML Language Server
     kind: tool
     relationship: optional
@@ -230,6 +257,9 @@ components:
     description: Checks a manifest against the schema and against the repository it is in.
     path: checker/
     interfaces: [Checker command line]
+  - name: Visualiser
+    description: A web page that draws projects and their links from their manifests.
+    path: visualiser/
 
 documentation:
   - title: Introduction
