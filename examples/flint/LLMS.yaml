@@ -77,7 +77,7 @@ integration:
     name: MQTT client
     description: Connect any MQTT client to any node and publish or subscribe.
     use_when: You are writing a service that sends or receives events. This is the normal route.
-    interfaces: [MQTT listener]
+    interfaces: [MQTT listener, MQTT listener for browsers]
     documentation: docs/connecting.md
     examples: examples/clients/
     requirements:
@@ -93,7 +93,9 @@ integration:
       - A running Pebble cluster.
   - kind: library
     name: Embedded broker
-    description: Link libflint to run a broker inside another C++ process.
+    description: >-
+      Link libflint to run a broker inside another C++ process. It keeps its
+      state in memory and needs no Pebble cluster.
     use_when: You need a broker in the same process as your application, for example in a test.
     interfaces: [libflint]
     entry_point: flint/include/flint/broker.h
@@ -106,9 +108,9 @@ interfaces:
     kind: protocol
     direction: provides
     role: broker
-    description: The client-facing listener.
-    transports: [tls, websocket]
-    authentication: A client certificate issued by the cluster.
+    description: The client-facing listener, and the normal one to use.
+    transports: [tls]
+    authentication: A client certificate from the certificate authority the operator chose.
     limits:
       - name: Message size
         value: 1
@@ -118,6 +120,13 @@ interfaces:
         value: 10000
         description: The default. An operator can change it.
     standards: [MQTT 5.0, MQTT 3.1.1, TLS 1.3]
+  - name: MQTT listener for browsers
+    kind: protocol
+    direction: provides
+    role: broker
+    description: The same service for clients in a web page, with the same authentication and limits.
+    transports: [tls, websocket]
+    standards: [MQTT 5.0, MQTT 3.1.1, TLS 1.3, WebSocket]
   - name: Admin API
     kind: api
     direction: provides
@@ -127,12 +136,13 @@ interfaces:
     requirements:
       - The operator has set an admin port. There is none by default.
     versions: ["1"]
-    transports: [http, tls]
+    transports: [tls, http]
     authentication: A bearer token issued by the operator.
     specification: spec/admin-api.yaml
     standards: [TLS 1.3]
   - name: libflint
     kind: api
+    direction: provides
     description: The C++ interface to an embedded broker.
     specification:
       path: flint/include/flint/
@@ -211,7 +221,7 @@ dependencies:
     needed_for: [build, runtime]
     url: https://example.org/stone/pebble
     manifest: https://example.org/stone/pebble/LLMS.yaml
-    description: Holds every session, subscription and retained message.
+    description: Holds every session, subscription and retained message of a cluster.
   - name: OpenSSL
     kind: library
     needed_for: [build, runtime]
@@ -239,7 +249,7 @@ components:
   - name: Listener
     description: Accepts client connections and parses MQTT.
     path: flint/listener/
-    interfaces: [MQTT listener]
+    interfaces: [MQTT listener, MQTT listener for browsers]
   - name: Sessions
     description: Keeps each client's session and subscriptions in Pebble.
     path: flint/session/
