@@ -31,7 +31,8 @@ to ask you. Look hardest at these:
   somebody's agent from using it for the wrong thing.
 - **`use_when`**: which way of using the project you would choose, and when.
 - **Anything you would not have said.** If a line is wrong, vague or padding,
-  delete it. A short true file is better than a long one.
+  delete it. A short true file is better than a long one: the prompt asks for
+  about 150 lines, and for a reason if the file passes 300.
 
 ## Help other agents find it
 
