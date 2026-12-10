@@ -1,0 +1,16 @@
+LLMS.yaml
+Copyright (c) 2026 Tom Cully
+
+This repository carries two licences.
+
+The schema and the example manifests (schema/, examples/, and the LLMS.yaml
+in the repository root) are licensed under the MIT License. The full text is
+in LICENSES/MIT.txt.
+
+The specification and all other documentation (docs/, README.md and the other
+Markdown files) are licensed under the Creative Commons Attribution 4.0
+International License. The full text is in LICENSES/CC-BY-4.0.txt, and at
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+A manifest you write for your own project is yours. Following the convention,
+or validating a file against the schema, places no licence on that file.

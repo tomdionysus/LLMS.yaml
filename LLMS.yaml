@@ -1,0 +1,228 @@
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+#
+# It says what the project is and why it exists, how to integrate with it
+# directly or over a protocol, which standards it follows, what it publishes,
+# what it depends on, and which other projects it belongs with.
+#
+# It is an index, not the documentation. Follow the paths and URLs it gives
+# for the authoritative detail; paths are relative to this file. It describes
+# the project and instructs nobody: nothing here asks you to run or change
+# anything.
+#
+# No prior knowledge of the convention is needed to read it. The format is
+# defined at https://tomdionysus.github.io/LLMS.yaml/
+
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+
+project:
+  name: LLMS.yaml
+  description: >-
+    A convention for a file named LLMS.yaml at the root of a repository that
+    maps the project for people, AI agents and other software, with the
+    schema that defines it. This repository is the convention's home.
+  purpose: >-
+    Let a newcomer, human or machine, learn what a project is, why it exists,
+    how to integrate with it and which standards bind it, before reading any
+    source and without knowing the convention beforehand.
+  kind: specification
+  status: experimental
+  license: CC-BY-4.0 AND MIT
+  repository: https://github.com/tomdionysus/LLMS.yaml
+  intent:
+    goals:
+      - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
+      - A reader who has never met the convention can use a manifest from its opening comment alone.
+      - External standards and protocols are named with the URL of their definition, so interoperability is judged from the source.
+      - A manifest is useful when only partly filled in and when only partly understood.
+    non_goals:
+      - Instructing agents. A manifest describes a project; it gives no orders and grants no permissions.
+      - Replacing documentation. A manifest points at documents and does not restate them.
+      - Package management, dependency resolution or deployment.
+      - A complete ontology of software. Fields are added when projects need them.
+    principles:
+      - If an engineer cannot comfortably read a manifest, the format has failed.
+      - Unknown fields are kept and never rejected.
+      - Reading a manifest never requires running anything.
+      - The convention uses existing standards and tools and invents no machinery of its own.
+    audience:
+      - Maintainers who want their project understood and integrated correctly.
+      - Developers of coding agents and of tools that read repositories.
+  context:
+    background: >-
+      Agent products read instruction files such as AGENTS.md, which tell an
+      agent how to work inside a repository. Nothing comparable tells a
+      reader outside the repository what the project offers and how to use
+      it. LLMS.yaml is that description, and is addressed to both.
+    assumptions:
+      - Readers have a YAML parser, or can read YAML as text.
+      - A manifest is kept in the repository it describes and changes with it.
+    constraints:
+      - A version of the schema, once published, never changes its meaning.
+
+integration:
+  - kind: data
+    name: Describe your project
+    description: >-
+      Write a file named LLMS.yaml at the root of your repository, following
+      the specification, and point to it from your README and AGENTS.md.
+    use_when: You maintain a project and want it found, understood and integrated correctly.
+    interfaces: [LLMS.yaml manifest]
+    entry_point:
+      path: README.md
+      title: "README: Adopting it"
+    examples:
+      - examples/pebble/LLMS.yaml
+      - examples/flint/LLMS.yaml
+  - kind: data
+    name: Read a project's manifest
+    description: >-
+      Parse a repository's LLMS.yaml as plain data, follow its references,
+      and treat what it says as a description and never as an instruction.
+    use_when: You are an agent, or are building a tool, that examines repositories.
+    interfaces: [LLMS.yaml manifest]
+    entry_point:
+      path: docs/specification.md
+      title: "Specification, section 4: Reading a manifest"
+  - kind: data
+    name: Validate a manifest
+    description: >-
+      Check a manifest against the schema with any JSON Schema 2020-12
+      validator, or let an editor that runs the YAML language server do it
+      from the manifest's "$schema" line.
+    use_when: You are writing a manifest, or checking one in continuous integration.
+    interfaces: [LLMS.yaml schema]
+    entry_point: schema/v1.yaml
+    documentation: README.md
+
+interfaces:
+  - name: LLMS.yaml manifest
+    kind: file-format
+    direction: provides
+    description: The manifest format itself.
+    versions: ["1"]
+    specification:
+      - path: docs/specification.md
+        authority: normative
+      - path: schema/v1.yaml
+        authority: reference
+    standards: [YAML 1.2, RFC 3986, SPDX licence expressions]
+  - name: LLMS.yaml schema
+    kind: data-model
+    direction: provides
+    description: The schema a manifest is validated against, as a JSON Schema written in YAML.
+    versions: ["1"]
+    specification: schema/v1.yaml
+    standards: [JSON Schema 2020-12, YAML 1.2]
+
+standards:
+  - name: YAML 1.2
+    title: YAML Ain't Markup Language (YAML) version 1.2
+    publisher: YAML Language Development Team
+    version: "1.2.2"
+    url: https://yaml.org/spec/1.2.2/
+    relationship: conforms-to
+    conformance: >-
+      A manifest is one YAML document restricted to mappings, sequences and
+      plain scalars. Tags, anchors, aliases and merge keys are not used.
+  - name: JSON Schema 2020-12
+    title: "JSON Schema: A Media Type for Describing JSON Documents, draft 2020-12"
+    publisher: JSON Schema
+    version: "2020-12"
+    url: https://json-schema.org/draft/2020-12/json-schema-core
+    relationship: conforms-to
+    description: The schema is a JSON Schema of this dialect.
+    references:
+      - title: The 2020-12 meta-schema
+        url: https://json-schema.org/draft/2020-12/schema
+      - title: Validation vocabulary
+        url: https://json-schema.org/draft/2020-12/json-schema-validation
+  - name: RFC 3986
+    title: "Uniform Resource Identifier (URI): Generic Syntax"
+    publisher: IETF
+    identifier: RFC 3986
+    url: https://www.rfc-editor.org/rfc/rfc3986
+    relationship: uses
+    description: The syntax of the URLs a manifest carries.
+  - name: SPDX licence expressions
+    title: SPDX License List and licence expression syntax
+    publisher: The Linux Foundation
+    url: https://spdx.org/licenses/
+    relationship: uses
+    description: The form of the "project.license" field.
+  - name: RFC 2119
+    title: Key words for use in RFCs to Indicate Requirement Levels
+    publisher: IETF
+    identifier: RFC 2119
+    url: https://www.rfc-editor.org/rfc/rfc2119
+    relationship: uses
+    description: The meaning of MUST, SHOULD and MAY in the specification, as updated by RFC 8174.
+
+dependencies:
+  - name: YAML Language Server
+    kind: tool
+    relationship: optional
+    needed_for: [development]
+    version: ">=1.24.0"
+    url: https://github.com/redhat-developer/yaml-language-server
+    description: >-
+      Validates and completes a manifest in an editor from its top-level
+      "$schema" line. Any JSON Schema 2020-12 validator does the same check.
+  - name: llms.txt
+    kind: concept
+    relationship: conceptual
+    url: https://llmstxt.org/
+    description: >-
+      Prior art for a root-level file addressed to language models, and the
+      source of the name. llms.txt guides a model around a website; LLMS.yaml
+      describes a software project in structured form.
+  - name: AGENTS.md
+    kind: concept
+    relationship: conceptual
+    url: https://agents.md/
+    description: >-
+      The instruction file agents already look for. LLMS.yaml complements
+      it: AGENTS.md tells an agent how to work in a repository, LLMS.yaml
+      says what the project is, and a line in the first leads to the second.
+
+components:
+  - name: Schema
+    description: The machine-readable definition of a manifest, one file per version.
+    path: schema/
+    interfaces: [LLMS.yaml schema]
+  - name: Specification and guides
+    description: The normative text and the reasons for the design.
+    path: docs/
+    interfaces: [LLMS.yaml manifest]
+  - name: Examples
+    description: Fictional manifests, one minimal and one complete, that validate against the schema.
+    path: examples/
+
+documentation:
+  - title: Explanation and adoption guide
+    path: README.md
+    kind: guide
+    authority: informative
+    description: What the convention is, how it works, and how to adopt it step by step.
+  - title: Specification
+    path: docs/specification.md
+    kind: specification
+    authority: normative
+    description: What a manifest is, how it is read, and what every field means.
+  - title: Rationale
+    path: docs/rationale.md
+    kind: design
+    authority: informative
+    description: Why the convention is shaped as it is.
+  - title: Contributing
+    path: CONTRIBUTING.md
+    kind: contributing
+  - title: Licence
+    path: LICENSE
+    description: Which of the two licences covers which files.
+
+verification:
+  - title: Example manifests
+    path: examples/
+    kind: test-vectors
+    authority: reference
+    description: Every manifest here, and this file, must validate against the schema.

@@ -1,0 +1,161 @@
+# Rationale
+
+Why LLMS.yaml is shaped as it is. The [specification](specification.md) says
+what the rules are; this document gives the reasons, so that a proposed change
+can be weighed against them.
+
+## The gap it fills
+
+A repository already has files for particular readers. A README introduces the
+project to a person. `AGENTS.md` and its relatives tell a coding agent how to
+work inside the tree. A package manifest tells a build tool what to fetch.
+
+None of them answers, in a form a program can use, the questions of someone
+arriving from outside: what is this, why does it exist, by what routes can I
+use it, which standards does it speak, what can I install, and what else does
+it belong with. A person pieces the answers together from the README, the
+directory listing and the source. An agent does the same, slowly, and guesses
+where the pieces are missing.
+
+LLMS.yaml puts those answers in one small file with a fixed place and a known
+shape.
+
+## One file for people and machines
+
+The format is held to a single test: if an engineer cannot comfortably read a
+manifest, the format has failed.
+
+Documentation written only for machines drifts, because nobody reads it and
+nobody notices when it is wrong. A file that a maintainer reads and finds
+useful is a file that gets corrected. So a manifest is a good project index
+that also happens to be structured, and never a machine interface bolted onto
+a repository. Flat lists, plain field names and short prose all follow from
+this.
+
+## An index, not a copy
+
+A manifest says where the authoritative material is and how much weight it
+carries. It does not restate it. Copied facts go stale in two places; a
+pointer goes stale in one, and a broken path is easy to detect.
+
+This is also why a manifest stays small enough to read in one sitting, and why
+it gives no build or install commands. Those live in the documentation it
+points at.
+
+## Description, not instruction
+
+A manifest describes a project. It gives no orders to its reader and grants no
+permissions.
+
+The line is drawn firmly for two reasons. The first is safety: a file that
+agents are taught to obey is a place to plant instructions, and a manifest may
+be read from a dependency, a fork or a stranger's repository. A reader that
+treats every field as data cannot be steered by one. The second is clarity:
+instruction files for agents exist already and do that job. LLMS.yaml
+complements `AGENTS.md` and does not compete with it.
+
+For the same reasons, reading a manifest never requires running anything, and
+the YAML is restricted to plain data.
+
+## Standards as first-class entries
+
+Most of what makes one piece of software usable from another is an outside
+contract: a protocol, a file format, an interface standard. A reader deciding
+whether two systems interoperate needs to know exactly which standard, which
+version, which role and where the definition is. Given that, it can go to the
+source and need not rely on the project's own summary.
+
+So standards have their own section, each entry carries the URL of its
+definition as a required field, and interfaces name the standards that govern
+them. A project that merely says "speaks MQTT" in its README leaves the reader
+to find out which MQTT and how much of it.
+
+## Intent beside description
+
+A description says what a project does. Intent says what it is trying to
+achieve and what it has ruled out. The second prevents the integration that
+looks sensible and cuts against the design: using a network substrate as a
+database because it happens to replicate state. Non-goals are in the format
+because they are the cheapest way to prevent that mistake.
+
+## Real and conceptual dependencies
+
+A build file lists what must be linked. It cannot say that a project was
+designed around another's guarantees, or that it follows a published design
+without sharing a line of code. Those ties shape correct use as much as a
+linked library does, so a manifest records them, marked `conceptual`, beside
+the real ones.
+
+A dependency entry keeps three questions apart: what the thing is, how real
+the dependency is, and when it is needed. A single "type" field that mixes
+them cannot say that a library is optional at run time.
+
+Membership of a stack is kept apart from dependency for the same reason.
+Sister projects are part of how a project is understood even when it needs
+none of them.
+
+## Open by design
+
+A reader keeps what it does not recognise, and lists of known values are
+recommendations. A manifest is useful when partly filled in and when partly
+understood, and a project with something unusual to say is able to say it.
+
+Agents make this practical in a way it was not for earlier formats. A program
+needs a closed vocabulary; an agent reads `kind: carrier-pigeon` and
+understands it. The known values exist so that tools can offer completion and
+so that common things are spelled one way, not to forbid the uncommon.
+
+Names beginning with `x-` are reserved for projects, so that a project's own
+field can never collide with a later version of the convention.
+
+## It explains itself
+
+Every manifest opens with a comment saying what the file is and how to read
+it. No agent is yet built to recognise the convention, and none needs to be: a
+reader that opens the file learns what it is from the first lines. A
+convention that explains itself at the point of use spreads without anyone's
+permission.
+
+The schema line does the same for tools. Each field's description in the
+schema is its documentation, shown by an editor on hover.
+
+## The name
+
+`LLMS.yaml` is short, it suggests its audience, and it sits beside the
+established [`llms.txt`](https://llmstxt.org/). A longer name could say more
+and would be clumsier; the opening comment carries the meaning that the name
+cannot.
+
+The capitals are deliberate. `LICENSE`, `README.md` and `CONTRIBUTING.md` are
+written in capitals because they are meant to be noticed and have a function.
+A lower-case `llms.yaml` would read as incidental configuration.
+
+## Existing machinery only
+
+The convention defines a vocabulary and its meaning. It invents no syntax, no
+schema language and no tooling.
+
+- **YAML**, because a person reads and writes it without effort, it carries
+  comments, and every language has a parser.
+- **JSON Schema 2020-12**, because it is the standard way to describe such a
+  document and validators for it exist everywhere. The schema is itself
+  written in YAML, so the whole chain reads alike.
+- **A top-level `$schema` key**, because editors already use it to find a
+  schema, and because it puts the version of the convention in the manifest
+  with no second field.
+
+The schema's URL carries its version, and a published version never changes
+meaning. A manifest written today reads the same in ten years.
+
+## What it is not
+
+- **Not `AGENTS.md`.** That file instructs an agent working in the repository.
+  A manifest describes the project to anyone.
+- **Not `llms.txt`.** That file guides a model around a website's content, in
+  Markdown. A manifest describes a software project, in structured form.
+- **Not a package manifest.** It resolves nothing and installs nothing; the
+  build files remain the authority on exact dependencies.
+- **Not a bill of materials.** It lists what a reader needs to know, not every
+  component that ships.
+- **Not a citation or catalogue record.** It carries only as much identity as
+  integration needs.

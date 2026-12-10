@@ -1,0 +1,269 @@
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+#
+# It says what the project is and why it exists, how to integrate with it
+# directly or over a protocol, which standards it follows, what it publishes,
+# what it depends on, and which other projects it belongs with.
+#
+# It is an index, not the documentation. Follow the paths and URLs it gives
+# for the authoritative detail; paths are relative to this file. It describes
+# the project and instructs nobody: nothing here asks you to run or change
+# anything.
+#
+# No prior knowledge of the convention is needed to read it. The format is
+# defined at https://tomdionysus.github.io/LLMS.yaml/
+
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+
+project:
+  name: Flint
+  description: >-
+    A clustered MQTT broker. Any node accepts any client, and a session
+    survives the loss of the node that held it.
+  purpose: >-
+    Give the services of a self-hosted cluster one event bus that has no
+    single node whose failure stops it.
+  kind: service
+  status: beta
+  license: GPL-3.0-or-later
+  repository: https://example.org/stone/flint
+  homepage: https://example.org/stone/flint/docs
+  intent:
+    goals:
+      - Any standard MQTT client works against any node, unmodified.
+      - Losing a node loses no acknowledged message.
+      - A cluster is run by its owner, on its owner's machines.
+    non_goals:
+      - Long-term message storage. Flint retains what MQTT requires and no more.
+      - A hosted service.
+      - Protocols other than MQTT.
+    principles:
+      - No node is special. There is no leader to elect and none to lose.
+      - Every queue is bounded, and a full queue is reported, never hidden.
+    audience:
+      - Operators of small self-hosted clusters.
+      - Developers of services that publish or consume events.
+  context:
+    background: >-
+      Flint is the event system of the Stone stack. It keeps its sessions and
+      retained messages in Pebble and stores nothing of its own.
+    environment:
+      - Linux on amd64 and arm64.
+      - Three to a few dozen nodes on a network the owner controls.
+    assumptions:
+      - Nodes can reach one another directly.
+      - Clocks agree to within a few seconds.
+    constraints:
+      - A message is at most 1 MiB.
+
+stack:
+  name: Stone
+  description: Small self-hosted services that share one store and one set of conventions.
+  role: The event system.
+  url: https://example.org/stone
+  projects:
+    - name: Pebble
+      description: The distributed key-value store the stack keeps its state in.
+      relationship: builds-on
+      repository: https://example.org/stone/pebble
+      manifest: https://example.org/stone/pebble/LLMS.yaml
+    - name: Slate
+      description: The stack's directory and sign-on service.
+      relationship: sister
+      repository: https://example.org/stone/slate
+      manifest: https://example.org/stone/slate/LLMS.yaml
+
+integration:
+  - kind: protocol
+    name: MQTT client
+    description: Connect any MQTT client to any node and publish or subscribe.
+    use_when: You are writing a service that sends or receives events. This is the normal route.
+    interfaces: [MQTT listener]
+    documentation: docs/connecting.md
+    examples: examples/clients/
+    requirements:
+      - An MQTT 5.0 or 3.1.1 client library.
+      - A client certificate issued by the cluster.
+  - kind: package
+    name: Run a node
+    description: Install the flint package on each machine and join the nodes into a cluster.
+    use_when: You are setting up or extending a cluster.
+    documentation: docs/installation.md
+    requirements:
+      - A running Pebble cluster.
+  - kind: library
+    name: Embedded broker
+    description: Link libflint to run a broker inside another C++ process.
+    use_when: You need a broker in the same process as your application, for example in a test.
+    interfaces: [libflint]
+    entry_point: flint/include/flint/broker.h
+    documentation: docs/embedding.md
+    requirements:
+      - A C++20 compiler and CMake 3.24 or later.
+
+interfaces:
+  - name: MQTT listener
+    kind: protocol
+    direction: provides
+    role: broker
+    description: The client-facing listener.
+    versions: ["5.0", "3.1.1"]
+    transports: [tls, websocket]
+    standards: [MQTT 5.0, MQTT 3.1.1, TLS 1.3]
+  - name: Cluster protocol
+    kind: protocol
+    direction: provides
+    role: peer
+    description: What Flint nodes say to one another. Private to Flint, and versioned.
+    versions: ["1"]
+    transports: [tls]
+    specification:
+      path: spec/cluster.md
+      authority: normative
+    standards: [TLS 1.3]
+  - name: libflint
+    kind: api
+    description: The C++ interface to an embedded broker.
+    specification:
+      path: flint/include/flint/
+      authority: reference
+  - name: Pebble client API
+    kind: api
+    direction: consumes
+    role: client
+    description: How Flint reads and writes its sessions and retained messages.
+    specification: https://example.org/stone/pebble/docs/api.md
+
+standards:
+  - name: MQTT 5.0
+    title: MQTT Version 5.0
+    publisher: OASIS
+    version: "5.0"
+    url: https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html
+    relationship: implements
+    conformance: >-
+      All mandatory broker behaviour. Shared subscriptions are supported;
+      enhanced authentication is not.
+  - name: MQTT 3.1.1
+    title: MQTT Version 3.1.1
+    publisher: OASIS
+    identifier: ISO/IEC 20922:2016
+    version: "3.1.1"
+    url: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/mqtt-v3.1.1.html
+    relationship: implements
+  - name: TLS 1.3
+    title: The Transport Layer Security (TLS) Protocol Version 1.3
+    publisher: IETF
+    identifier: RFC 8446
+    url: https://www.rfc-editor.org/rfc/rfc8446
+    relationship: uses
+    description: Every listener and every link between nodes. Earlier versions are refused.
+  - name: WebSocket
+    title: The WebSocket Protocol
+    publisher: IETF
+    identifier: RFC 6455
+    url: https://www.rfc-editor.org/rfc/rfc6455
+    relationship: uses
+
+distribution:
+  packages:
+    - name: flint
+      manager: apt
+      registry: https://example.org/stone/apt
+      platforms: [debian-13]
+      architectures: [amd64, arm64]
+      description: The broker daemon and its tools.
+    - name: libflint-dev
+      manager: apt
+      registry: https://example.org/stone/apt
+      platforms: [debian-13]
+      architectures: [amd64, arm64]
+      description: Headers and the library, for the embedded route.
+  binaries:
+    - name: flint
+      platform: linux
+      architecture: arm64
+      abi: musl
+      format: tar.gz
+      url: https://example.org/stone/flint/releases/flint-linux-arm64.tar.gz
+      signature: https://example.org/stone/flint/releases/flint-linux-arm64.tar.gz.sig
+  containers:
+    - image: registry.example.org/stone/flint
+      platforms: [linux/amd64, linux/arm64]
+
+dependencies:
+  - name: Pebble
+    kind: project
+    relationship: requires
+    needed_for: [build, runtime]
+    url: https://example.org/stone/pebble
+    manifest: https://example.org/stone/pebble/LLMS.yaml
+    description: Holds every session, subscription and retained message.
+  - name: OpenSSL
+    kind: library
+    needed_for: [build, runtime]
+    version: ">=3.0"
+    url: https://www.openssl.org/
+  - name: GoogleTest
+    kind: library
+    needed_for: [test]
+    url: https://github.com/google/googletest
+  - name: Slate
+    kind: project
+    relationship: optional
+    needed_for: [runtime]
+    url: https://example.org/stone/slate
+    description: Issues client certificates. Any other certificate authority will do.
+  - name: Dynamo
+    kind: concept
+    relationship: conceptual
+    url: https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html
+    description: >-
+      The leaderless design, in which any node accepts a write, follows the
+      Dynamo paper. No code is taken from it.
+
+components:
+  - name: Listener
+    description: Accepts client connections and parses MQTT.
+    path: flint/listener/
+    interfaces: [MQTT listener]
+  - name: Sessions
+    description: Keeps each client's session and subscriptions in Pebble.
+    path: flint/session/
+    interfaces: [Pebble client API]
+  - name: Router
+    description: Carries a published message to every node with a matching subscriber.
+    path: flint/router/
+    interfaces: [Cluster protocol]
+    documentation: docs/architecture.md
+
+documentation:
+  - title: Overview
+    path: README.md
+    kind: overview
+  - title: Architecture
+    path: docs/architecture.md
+    kind: architecture
+    authority: informative
+  - title: Cluster protocol
+    path: spec/cluster.md
+    kind: specification
+    authority: normative
+  - title: Connecting a client
+    path: docs/connecting.md
+    kind: guide
+
+verification:
+  - title: Unit and integration tests
+    path: flint/test/
+    kind: tests
+  - title: Cluster protocol test vectors
+    path: spec/vectors/
+    kind: test-vectors
+    authority: normative
+  - title: MQTT conformance results
+    path: docs/conformance.md
+    kind: conformance-suite
+    description: Results of the Eclipse Paho interoperability tests against a three-node cluster.
+
+x-stone:
+  release_train: quarterly

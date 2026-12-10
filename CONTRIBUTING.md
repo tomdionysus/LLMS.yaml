@@ -1,0 +1,75 @@
+# Contributing to LLMS.yaml
+
+This repository is the home of the LLMS.yaml convention: the specification,
+the schema and the examples. A change here changes what every manifest means,
+so the rules are few and strict.
+
+## Read first
+
+- [`docs/specification.md`](docs/specification.md) is the normative text.
+- [`docs/rationale.md`](docs/rationale.md) gives the reasons behind it. A
+  proposal is weighed against those reasons, so say which of them it serves.
+- The [README](README.md) explains the convention and is the adoption guide.
+  A change to the format changes it too.
+- `TODO/ACTIVE.md` is the plan and the list of decisions already taken.
+
+## The tests a change must pass
+
+1. **The reading test.** An engineer who has never seen the convention reads
+   the changed example and understands it. A field that needs explaining
+   outside its own description is not ready.
+2. **The index test.** The change adds a pointer to authoritative material, or
+   a fact that has no better home. It does not make a manifest restate its
+   documentation.
+3. **The description test.** Nothing added can be read as an instruction to
+   the reader.
+4. **The open test.** Nothing added makes a reader reject what it does not
+   recognise. A new list of values is a list of known values.
+
+## What moves together
+
+The specification, the schema and the examples say the same thing. A change to
+one is a change to all three, in one commit:
+
+- a field added to `schema/v1.yaml` has a description there, a row in the
+  specification, and a use in `examples/flint/LLMS.yaml`; the README's own
+  examples are kept valid;
+- every manifest in the repository, the root `LLMS.yaml` included, validates
+  against the schema:
+
+  ```
+  check-jsonschema --check-metaschema schema/v1.yaml
+  check-jsonschema --schemafile schema/v1.yaml LLMS.yaml examples/*/LLMS.yaml
+  ```
+
+- every path in the root `LLMS.yaml` names something that exists.
+
+The example projects are fictional and stay so. A manifest for a real project
+belongs in that project's repository.
+
+## Versions
+
+The schema's version is in its file name and its URL. Until version 1 is
+published it may change freely. After that, a published version gains only
+optional fields and known values, and any other change is a new file,
+`schema/v2.yaml`, with its own specification.
+
+## Style
+
+- Plain prose, in British spelling. No emoji anywhere.
+- `docs/` states what is true now: no history, no plans, no dates and no
+  names. Plans and decisions live in `TODO/`.
+- YAML is indented two spaces. Markdown is wrapped at 80 columns, tables
+  excepted.
+- Known values are lower case with hyphens. Field names are lower case with
+  underscores.
+
+## Branches, commits and tags
+
+- `main` is the last stable state and is reached only by merging `develop`.
+  Work happens on `develop`, or on `feature/<short-name>` branched from it.
+- Commit subjects are short imperative prose, under 72 characters, with a body
+  saying why when that is not obvious. Unrelated changes are separate commits.
+- Tags are exactly `x.y.z`, annotated, with no prefix, cut from `main`. The
+  major number is the schema version: releases are `0.y.z` while version 1 is
+  a draft, and `1.0.0` is the release that publishes it.

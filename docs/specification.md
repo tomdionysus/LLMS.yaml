@@ -1,0 +1,550 @@
+# LLMS.yaml specification, version 1
+
+This is the normative definition of the LLMS.yaml convention. The schema in
+[`schema/v1.yaml`](../schema/v1.yaml) expresses the same rules in a form a
+validator can check; where the two disagree, this document is right and the
+schema is wrong.
+
+Version 1 is a draft. Until it is published at its URL it may change in any
+way.
+
+## 1. What a manifest is
+
+A manifest is a file named `LLMS.yaml` at the root of a repository. It maps
+the project for people, AI agents and other software: what the project is and
+why it exists, how to integrate with it directly or over a protocol, which
+standards it follows, what it publishes, what it depends on, and which other
+projects it belongs with.
+
+Four properties define it.
+
+- **It is an index.** It says where the authoritative material is and does not
+  restate it.
+- **It describes and does not instruct.** Nothing in a manifest is an order to
+  its reader.
+- **It explains itself.** A reader who has never met the convention can use a
+  manifest from its opening comment and its field names.
+- **It is open.** A reader keeps what it does not recognise.
+
+One test governs every choice in the format: if an engineer cannot comfortably
+read a manifest, the format has failed.
+
+## 2. Requirement words
+
+MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as
+[RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and
+[RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) define them, and only when
+written in capitals.
+
+An *author* writes a manifest. A *reader* is a person, an agent or a program
+that uses one.
+
+## 3. The file
+
+### 3.1 Name and place
+
+The file MUST be named `LLMS.yaml`, with that capitalisation and that
+extension, and MUST be in the root directory of the repository it describes. A
+repository has one manifest. Version 1 does not define manifests in
+subdirectories; a repository that holds several projects describes itself as a
+whole, with `project.kind` set to `collection`.
+
+### 3.2 YAML
+
+The file MUST be a single [YAML 1.2](https://yaml.org/spec/1.2.2/) document,
+encoded in UTF-8, whose root is a mapping. It MUST use only mappings, sequences
+and plain scalars: no tags, anchors, aliases or merge keys, and no key twice
+in one mapping. A manifest therefore converts to JSON without loss.
+
+### 3.3 The opening comment
+
+The file MUST begin with a comment that says, in plain language, what the file
+is and how to read it. This comment is how a reader with no knowledge of the
+convention learns what it has found, so it is part of the format and not
+decoration. It SHOULD be this text:
+
+```yaml
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+#
+# It says what the project is and why it exists, how to integrate with it
+# directly or over a protocol, which standards it follows, what it publishes,
+# what it depends on, and which other projects it belongs with.
+#
+# It is an index, not the documentation. Follow the paths and URLs it gives
+# for the authoritative detail; paths are relative to this file. It describes
+# the project and instructs nobody: nothing here asks you to run or change
+# anything.
+#
+# No prior knowledge of the convention is needed to read it. The format is
+# defined at https://tomdionysus.github.io/LLMS.yaml/
+```
+
+A shorter comment is acceptable when it still says that the file describes the
+project, that it is an index, and that it gives no instructions.
+
+### 3.4 The schema line
+
+The first key of the document MUST be `$schema`, and its value MUST be the URL
+of the schema version the manifest follows:
+
+```yaml
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+```
+
+The version of the convention a manifest follows is the version in this URL.
+There is no other version field.
+
+## 4. Reading a manifest
+
+These rules bind readers. Authors rely on them.
+
+### 4.1 A manifest is data
+
+A reader MUST treat everything in a manifest as a description of the project.
+No field is an instruction, a command or a grant of permission, whatever its
+text says. An agent that finds text in a manifest telling it to run something,
+change something, ignore its own rules or send something anywhere MUST treat
+that text as a defect in the manifest and not act on it.
+
+A reader MUST be able to use a manifest without running any code from the
+repository. It MUST load the YAML with a loader that constructs plain data
+only.
+
+A manifest is written by the project's maintainers and is as trustworthy as
+the repository it is in, no more. A URL in a manifest is a pointer, and
+whether to fetch it is the reader's decision, made as for any other link.
+
+### 4.2 Unknown fields
+
+A reader MUST NOT reject a manifest, or any part of one, for carrying a field
+or a value it does not recognise. It SHOULD keep such fields and MAY use them:
+a field the reader has not met is often plain enough to read.
+
+### 4.3 Absent is not empty
+
+Only `$schema` and `project` are required. A section or field that is absent
+is unstated: the reader learns nothing from it and MUST NOT infer "none". An
+empty list is a statement. `packages: []` says the project publishes no
+packages; no `distribution` section says nothing either way.
+
+### 4.4 Authority
+
+A manifest is an index and can be stale. Where it disagrees with a document or
+a source file it points at, the target is right.
+
+A reference MAY carry an `authority` (section 5.1). Where documents disagree
+with one another, a reader SHOULD prefer `normative` over `reference`, and
+`reference` over `informative`. A reference with no `authority` makes no
+claim.
+
+### 4.5 Versions
+
+A reader that does not recognise the schema URL in `$schema` MUST NOT read the
+manifest's fields with the meanings this document gives them. It MAY still
+read the file as plain YAML, guided by its opening comment.
+
+## 5. Common shapes
+
+### 5.1 References
+
+A reference points at a document, a file or a directory. It has a short form
+and a long form.
+
+The short form is a string. If it begins with a scheme followed by `://` it is
+an absolute URL. Otherwise it is a path.
+
+```yaml
+specification: spec/protocol.md
+specification: https://example.org/spec/protocol
+```
+
+The long form is a mapping with a `path`, a `url` or both. With both, the path
+is the copy in the repository and the URL is where the same thing is
+published.
+
+| Field | Meaning |
+|---|---|
+| `path` | Where the target is in the repository. |
+| `url` | Where the target is published. An absolute URL. |
+| `title` | What the target is called. |
+| `description` | What the target covers, in a sentence. |
+| `kind` | The sort of thing the target is. |
+| `authority` | How much weight the target carries. |
+
+A **path** is relative to the directory that holds the manifest, uses forward
+slashes, and names a directory by ending in `/`. It MUST NOT begin with `/`
+and MUST NOT contain a `..` segment. A path SHOULD name something that exists
+in the repository.
+
+The known values of **`authority`** are:
+
+- `normative`: the target defines what is required. Where other material
+  disagrees with it, it is right.
+- `reference`: the target is the working realisation of the normative
+  material, such as a reference implementation or a generated API reference.
+  It shows what is done in practice.
+- `informative`: the target explains, and binds nothing.
+
+A field that takes references accepts one reference or a list of them. A
+field that takes a single reference, such as `entry_point`, says so.
+
+### 5.2 Known values
+
+Several fields offer known values, listed in section 6. They are
+recommendations. An author SHOULD use a known value where one fits and MAY use
+any other string where none does. A reader reads an unknown value by its plain
+meaning.
+
+Known values are lower case, with words joined by hyphens.
+
+### 5.3 Names
+
+Entries under `interfaces` and `standards` are referred to from other sections
+by their `name`. Each name MUST be unique within its section, and a name used
+to refer to an entry MUST match it exactly.
+
+### 5.4 Scalars
+
+Versions are strings. An author writes `"5.0"` in quotes, because YAML reads
+an unquoted `5.0` as a number and `3.10` as `3.1`.
+
+Free text is plain prose. It is not Markdown, and a reader shows it as
+written.
+
+### 5.5 A project's own fields
+
+An author MAY add fields anywhere. A field that is the project's own SHOULD
+have a name beginning with `x-`. This convention never defines such a name, so
+it cannot collide with a later version.
+
+## 6. Sections
+
+A manifest's sections are listed here in the order an author SHOULD write
+them. Every section but `project` is optional, and an author leaves out what
+does not apply.
+
+### 6.1 `project`
+
+What the project is, why it exists and where it lives. A mapping.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The project's name, as people write it. |
+| `description` | yes | What the project is, in a sentence or two. |
+| `purpose` | | Why it exists: the problem it solves. |
+| `kind` | | Its primary nature. |
+| `status` | | How far along it is. |
+| `license` | | An [SPDX licence expression](https://spdx.org/licenses/). |
+| `repository` | | The URL of the canonical source repository. |
+| `homepage` | | The URL of its home page. |
+| `intent` | | What it is trying to achieve, and what it is not. |
+| `context` | | The setting it was built for. |
+
+The description says what the project is. The purpose says what it is for.
+They are different sentences, and a reader choosing between projects needs
+both.
+
+Known values of `kind`: `library`, `application`, `service`, `tool`,
+`protocol`, `specification`, `data-format`, `framework`, `platform`,
+`firmware`, `driver`, `collection`.
+
+Known values of `status`: `experimental`, `alpha`, `beta`, `stable`,
+`maintenance`, `deprecated`, `archived`.
+
+**`intent`** is a mapping of lists of strings. It exists so that an
+integrator does not use the project against its grain: a use that looks
+reasonable from outside may be one the project has ruled out.
+
+| Field | Meaning |
+|---|---|
+| `goals` | Outcomes the project exists to deliver. |
+| `non_goals` | Things it will not do, however reasonable they look. |
+| `principles` | The design rules it holds itself to. |
+| `audience` | Who it is for. |
+
+**`context`** is a mapping.
+
+| Field | Meaning |
+|---|---|
+| `background` | Where the project comes from and what it sits within. A string. |
+| `environment` | Where it is meant to run. A list of strings. |
+| `assumptions` | What it takes to be true of its surroundings. A list of strings. |
+| `constraints` | Limits it works within and will not exceed. A list of strings. |
+
+### 6.2 `stack`
+
+The larger set of cooperating projects this one was designed as a part of. A
+mapping. A project that stands alone has no `stack`.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The name of the stack. |
+| `description` | | What the stack is. |
+| `role` | | The part this project plays in it. |
+| `url` | | The URL of the stack's home page or overview. |
+| `projects` | | The other projects in the stack. A list. |
+
+Each entry of `projects`:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The sister project's name. |
+| `description` | | What it is, in a sentence. |
+| `relationship` | | How this project relates to it. |
+| `repository` | | The URL of its source repository. |
+| `manifest` | | The URL of its own `LLMS.yaml`. |
+
+`relationship` is read as "this project *relationship* that project". Known
+values: `sister` (a peer in the stack with no direct tie), `builds-on`,
+`foundation-of`, `complements`, `interoperates-with`, `extends`, `replaces`,
+`replaced-by`, `alternative-to`.
+
+Belonging to a stack is not a technical dependency. A sister that this project
+needs in order to build or run is also listed under `dependencies`.
+
+### 6.3 `integration`
+
+The routes by which another project, a person or an agent can use this one. A
+list. A project often offers several routes, and each is listed so that a
+reader can choose.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `kind` | yes | The sort of route. |
+| `description` | yes | What using the project this way involves. |
+| `name` | | A short name for the route. |
+| `use_when` | | When this route is the right one. |
+| `interfaces` | | Names of the entries under `interfaces` the route goes through. |
+| `entry_point` | | Where to start. A single reference. |
+| `documentation` | | Where the route is documented. References. |
+| `examples` | | Working examples. References. |
+| `requirements` | | What the consumer must have or do first. A list of strings. |
+
+Known values of `kind`:
+
+- `library`: link or import the project.
+- `source`: build the project into the consumer's own tree.
+- `protocol`: talk to a separate implementation or instance over a defined
+  protocol.
+- `service`: call a running instance of this project.
+- `command-line`: invoke an executable.
+- `package`: install a published artefact.
+- `plugin`: extend a host.
+- `data`: exchange files in a defined format.
+
+A manifest gives no commands to run. How to build or install is in the
+documentation that the route points at.
+
+### 6.4 `interfaces`
+
+The contracts the project exposes or relies on. A list. An interface is what a
+consumer integrates against; `integration` lists the routes that lead to it.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The interface's name, unique among interfaces. |
+| `kind` | | The sort of contract. |
+| `direction` | | `provides` or `consumes`. |
+| `role` | | The part the project plays, in the interface's own terms. |
+| `description` | | What the interface is for. |
+| `versions` | | The versions supported. A list of strings. |
+| `transports` | | What the interface is carried over. A list of strings. |
+| `specification` | | Where the interface is defined. References. |
+| `standards` | | Names of the entries under `standards` that govern it. |
+
+Known values of `kind`: `api`, `protocol`, `wire-format`, `file-format`,
+`command-line`, `abi`, `data-model`, `event`, `configuration`, `hardware`.
+
+`direction` says whether the project offers the interface to others
+(`provides`) or uses one that something else offers (`consumes`). It is taken
+as `provides` when absent. `role` is separate and is free text: `server`,
+`client`, `peer`, `broker`. A project that provides a protocol as a peer has
+`direction: provides` and `role: peer`.
+
+`specification` points at the project's own definition of the interface: its
+specification, schema or header. External standards the interface follows are
+entries under `standards`, named here in the interface's `standards` list.
+
+### 6.5 `standards`
+
+The external standards, protocols and specifications the project implements,
+conforms to, uses or was designed around. A list. This is the one place a
+reader finds every outside contract that binds the project, each with the URL
+of its definition, so that interoperability can be judged from the source and
+not from the project's account of it.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | A short name, unique among standards: `MQTT 5.0`, `TLS 1.3`. |
+| `url` | yes | The URL of the authoritative definition. |
+| `title` | | The formal title. |
+| `identifier` | | The publisher's identifier: `RFC 8446`, `ISO/IEC 20922:2016`. |
+| `publisher` | | The body that publishes it. |
+| `version` | | The version or edition followed. A string. |
+| `relationship` | | How the project stands to the standard. |
+| `conformance` | | How much is covered, and where the project departs from it. |
+| `description` | | What the standard is and why it matters here. |
+| `references` | | Errata, conformance suites, registries, guides. References. |
+
+`url` is the published text, or the publisher's catalogue page where the text
+is not free to read.
+
+Known values of `relationship`:
+
+- `implements`: the project is an implementation of the standard.
+- `conforms-to`: its output or behaviour meets the standard.
+- `uses`: it relies on the standard through something else.
+- `extends`: it adds to the standard.
+- `compatible-with`: it is not an implementation, and interoperates with those
+  that are.
+- `informed-by`: the design draws on the standard and nothing is claimed.
+
+A standard is listed whether or not an interface names it. One the project
+was merely designed around is listed with `informed-by`.
+
+### 6.6 `distribution`
+
+What the project publishes for others to install or download. A mapping of
+four lists. Each entry names a real artefact that a reader could fetch, not a
+platform the project might build on.
+
+**`packages`**: packages published through a package manager.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The package's name, as the package manager knows it. |
+| `manager` | | The package manager or format: `apt`, `rpm`, `apk`, `pacman`, `homebrew`, `macports`, `npm`, `pypi`, `cargo`, `conan`, `vcpkg`, `nuget`, `maven`, `go`. |
+| `registry` | | The URL of the registry that serves it, where that is not the manager's default. |
+| `url` | | The URL of the package's own page. |
+| `platforms` | | The platforms or distributions it is published for. A list of strings. |
+| `architectures` | | The processor architectures. A list of strings. |
+| `version` | | A version or range. |
+| `description` | | What the package contains. |
+
+**`binaries`**: prebuilt executables or libraries published for download.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `platform` | yes | The operating system: `linux`, `macos`, `windows`. |
+| `url` | yes | The download URL, or the page that lists the downloads. |
+| `name` | | The artefact's name. |
+| `architecture` | | The processor architecture: `amd64`, `arm64`. |
+| `format` | | The file format: `elf`, `mach-o`, `pe`, `tar.gz`, `appimage`. |
+| `abi` | | The ABI it was built against: `gnu`, `musl`, `msvc`. |
+| `version` | | The version. |
+| `checksum` | | A digest, written as algorithm and value: `sha256:9f86d0...`. |
+| `signature` | | The URL of a detached signature. |
+| `description` | | What the artefact is. |
+
+**`containers`**: container images published to a registry.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `image` | yes | The image reference. |
+| `url` | | The URL of the image's page. |
+| `platforms` | | The platforms it is built for: `linux/amd64`. A list of strings. |
+| `description` | | What the image runs. |
+
+**`source`**: published source other than the repository itself, such as
+release archives and mirrors.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `url` | yes | Where the source is fetched from. |
+| `description` | | What this source is. |
+| `checksum` | | A digest, written as algorithm and value. |
+| `signature` | | The URL of a detached signature. |
+
+An author SHOULD leave out `version` and `checksum` unless they are kept
+current, for instance by the release process. A stale version misleads; a
+missing one does not.
+
+### 6.7 `dependencies`
+
+What the project needs or builds on, other than standards. A list. Each entry
+answers three separate questions: what the thing is, how real the dependency
+is, and when it is needed.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The name of the thing depended on. |
+| `kind` | | What it is. |
+| `relationship` | | How real the dependency is. |
+| `needed_for` | | When it is needed. A list of strings. |
+| `version` | | The version or range required. A string. |
+| `url` | | The URL of its home, repository or defining document. |
+| `manifest` | | The URL of its own `LLMS.yaml`. |
+| `description` | | What it is used for here, or what is taken from it. |
+
+Known values of `kind`: `library`, `tool`, `service`, `runtime`, `platform`,
+`hardware`, `project`, `concept`.
+
+Known values of `relationship`:
+
+- `requires`: the project does not work without it. Taken as this when absent.
+- `optional`: it adds something and can be left out.
+- `conceptual`: the project relies on its ideas, design or guarantees, and
+  nothing is linked, installed or contacted.
+
+Known values of `needed_for`: `build`, `runtime`, `test`, `development`. It is
+left out for a conceptual dependency.
+
+A conceptual dependency is recorded because it shapes correct use. A project
+designed around another's guarantees is misused by an integrator who does not
+know of them, although no build system will ever report the link.
+
+This list is a map for a reader, not input for a dependency resolver. The
+project's build files remain the authority on exact versions.
+
+### 6.8 `components`
+
+The major parts of the project and where each lives in the repository. A
+list. It is a table of contents for the source tree, not a design document.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The component's name. |
+| `description` | yes | What it is responsible for. |
+| `path` | | Where it lives in the repository. A path. |
+| `interfaces` | | Names of the entries under `interfaces` it provides or uses. |
+| `documentation` | | Where it is documented. References. |
+
+### 6.9 `documentation`
+
+Where the project's documentation is and how much weight each document
+carries. A list of references (section 5.1).
+
+Known values of a documentation entry's `kind`: `overview`, `architecture`,
+`specification`, `design`, `guide`, `tutorial`, `reference`, `changelog`,
+`contributing`.
+
+### 6.10 `verification`
+
+The evidence that the project does what it says. A list of references. A
+reader uses it to check an integration, or another implementation, against the
+project's own.
+
+Known values of a verification entry's `kind`: `tests`, `test-vectors`,
+`conformance-suite`, `formal-model`, `benchmark`, `audit`.
+
+## 7. Versions of the convention
+
+Each version of the schema has its own URL, and the version number is in it:
+`schema/v1.yaml`, `schema/v2.yaml`.
+
+Once a version is published, a manifest that is valid under it stays valid
+under it, and no field's meaning changes. A published version MAY gain
+optional fields and known values, because readers already keep what they do
+not recognise (section 4.2). Any other change is a new version.
+
+## 8. Being found
+
+No agent is yet built to look for `LLMS.yaml`, so a manifest SHOULD be linked
+from the files that readers already open:
+
+- from `README.md`, under a heading that says what it is;
+- from `AGENTS.md`, and any other instruction file the project keeps for
+  agents, in one line that says the manifest describes the project and where
+  it is.
+
+The [README](../README.md#5-make-it-found) gives the wording.

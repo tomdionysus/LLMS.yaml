@@ -1,0 +1,49 @@
+# LLMS.yaml: a map of this project for people, AI agents and other software.
+# It says what the project is, how to use it and where the detail lives.
+# It is an index, not the documentation, and it instructs nobody.
+
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+
+project:
+  name: Pebble
+  description: A small distributed key-value store.
+  purpose: Share application state between independent nodes.
+
+integration:
+  - kind: library
+    description: Embed a Pebble node in a C++ application.
+    entry_point: include/pebble.h
+  - kind: protocol
+    description: Talk to a running node over the Pebble wire protocol.
+    interfaces: [Pebble wire protocol]
+
+interfaces:
+  - name: Pebble wire protocol
+    kind: protocol
+    specification: spec/protocol.md
+    standards: [TLS 1.3]
+
+standards:
+  - name: TLS 1.3
+    url: https://www.rfc-editor.org/rfc/rfc8446
+    relationship: uses
+
+distribution:
+  packages:
+    - name: pebble
+      manager: apt
+  binaries:
+    - platform: linux
+      architecture: arm64
+      url: https://example.org/pebble/pebble-linux-arm64
+
+stack:
+  name: Stone
+  projects:
+    - name: Flint
+      relationship: foundation-of
+      repository: https://example.org/stone/flint
+
+dependencies:
+  - name: OpenSSL
+    kind: library
