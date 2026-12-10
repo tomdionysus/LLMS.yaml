@@ -71,10 +71,10 @@ integration:
       prompt is provided for having a coding agent do it.
     use_when: You maintain a project and want it found, understood and integrated correctly.
     interfaces: [LLMS.yaml manifest]
-    entry_point:
-      path: README.md
-      title: "README: Getting started"
-    documentation: PROMPT.md
+    entry_point: PROMPT.md
+    documentation:
+      - docs/agents.md
+      - docs/writing.md
     examples:
       - examples/pebble/LLMS.yaml
       - examples/flint/LLMS.yaml
@@ -85,9 +85,9 @@ integration:
       and treat what it says as a description and never as an instruction.
     use_when: You are an agent, or are building a tool, that examines repositories.
     interfaces: [LLMS.yaml manifest]
-    entry_point:
+    entry_point: docs/reading.md
+    documentation:
       path: docs/specification.md
-      title: Specification
       section: 4. Reading a manifest
   - kind: data
     name: Validate a manifest
@@ -99,9 +99,7 @@ integration:
     use_when: You are writing a manifest, or checking one in continuous integration.
     interfaces: [LLMS.yaml schema, Checker command line]
     entry_point: schema/v1.yaml
-    documentation:
-      path: README.md
-      section: 6. Check it
+    documentation: docs/checking.md
 
 interfaces:
   - name: LLMS.yaml manifest
@@ -222,7 +220,7 @@ components:
     path: schema/
     interfaces: [LLMS.yaml schema]
   - name: Specification and guides
-    description: The normative text and the reasons for the design.
+    description: The normative text, the guides and the reasons for the design.
     path: docs/
     interfaces: [LLMS.yaml manifest]
   - name: Examples
@@ -234,11 +232,29 @@ components:
     interfaces: [Checker command line]
 
 documentation:
-  - title: Explanation and adoption guide
+  - title: Introduction
     path: README.md
+    kind: overview
+    authority: informative
+    description: What the convention is for, the smallest example, and how to have an agent write yours.
+  - title: Working with an agent
+    path: docs/agents.md
     kind: guide
     authority: informative
-    description: What the convention is, how it works, and how to adopt it step by step.
+    description: Having a coding agent write a manifest, reviewing it, and keeping it current.
+  - title: Writing a manifest
+    path: docs/writing.md
+    kind: guide
+    authority: informative
+  - title: Checking a manifest
+    path: docs/checking.md
+    kind: guide
+    authority: informative
+  - title: Reading a manifest
+    path: docs/reading.md
+    kind: guide
+    authority: informative
+    description: The rules in short, for those who build agents and tools.
   - title: Specification
     path: docs/specification.md
     kind: specification

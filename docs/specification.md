@@ -714,7 +714,7 @@ from the files that readers already open:
   agents, in one line that says the manifest describes the project and where
   it is.
 
-The [README](../README.md#5-make-it-found) gives the wording.
+[Writing a manifest](writing.md#make-it-found) gives the wording.
 
 ## 9. Writing a manifest with an agent
 

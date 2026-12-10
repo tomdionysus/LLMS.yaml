@@ -3,26 +3,31 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.7.0 is out; the visualiser is next)
+## Resume here (2026-12-10: 0.7.0 is out; the README is rewritten)
 
 **0.7.0 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. This session: tell the projects, through the session that coordinates them,
-   what 0.6.0 and 0.7.0 change and what `transports` has meant since 0.5.0. The
-   Maintainer has agreed to one message. Step 5's gate then waits for two real
-   projects to refer to each other by the new fields.
-2. The visualiser, a page that shows projects as a graph and lets a person
-   travel across them. The design, the Maintainer's decisions and the gate of
-   the first version are in `visualiser.md`. The parts that need no engine can
-   start now; nothing that needs it is pushed before the engine's release.
-   The engine's session has been asked, on 2026-12-10, for a 3D camera and then
-   a published release, and to confirm the publishing with the Maintainer. Its
-   repository is private, so it is not named here until that changes.
-3. The Maintainer: the review of step 1, and the next review of the
+1. The Maintainer: the word to release the new README as 0.7.1, which puts it on
+   `main`, and so on the repository's front page and the site. It and the four
+   guides split out of it are on `develop`. Every link inside the repository
+   resolves, and the examples in the README and the guides pass the checker.
+   Before the tag, set `checked_against` in the root manifest to "0.7.1".
+2. The visualiser, which is paused on the Maintainer's word until the README is
+   done. The design, their decisions and where it stands are in
+   `visualiser.md`. The parts that need no engine are written, and stay
+   uncommitted until there is a drawing to look at. The engine's 3D camera is
+   written, and its release waits for the Maintainer; nothing that needs the
+   engine is pushed before that. Its repository is private, so it is not named
+   here until that changes.
+3. Two real projects, for step 5's gate: refer to each other by the new fields.
+   The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
+   and `transports` on 2026-12-10, to relay. Each project updates its manifest
+   in its own time.
+4. The Maintainer: the review of step 1, and the next review of the
    suggestions.
-4. This session, on the Maintainer's word: the CI of step 2, which runs the
+5. This session, on the Maintainer's word: the CI of step 2, which runs the
    checker too.
 
 Running beside this, step 3: real projects are writing manifests, each in its
@@ -203,10 +208,13 @@ The project:
     file could claim to be another project.
   - No field is removed on the survey's evidence, because its readers already
     know the projects they read about.
-- The README is the explanation and the adoption guide. There is no separate
-  authoring guide.
+- The README is short and sells the idea: the one line that has an agent write
+  the file comes first, because that is what most people will do, and then the
+  smallest example. Everything else is in four guides in `docs/`. This replaces
+  the decision that the README was the adoption guide. The reason: it was dense,
+  and it made the idea look like one more headache.
 - `PROMPT.md` is a stock prompt that has a coding agent create a project's
-  manifest. The README's "Getting started" points to it by URL, and the
+  manifest. The README points to it by URL, and the
   specification refers to it.
 - No personal name, machine name or address appears in this repository's files,
   commit messages, authorship or tags. The person who decides is "the

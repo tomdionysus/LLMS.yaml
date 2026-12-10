@@ -1,7 +1,33 @@
 # The visualiser
 
 A page that shows projects as a graph built from their manifests, and lets a
-person travel across them. It lives in `visualiser/`. Nothing is built yet.
+person travel across them. It lives in `visualiser/`.
+
+## Where it stands (2026-12-10)
+
+Paused on the Maintainer's word, for the README.
+
+Built, without any drawing, and uncommitted until there is one: finding a
+manifest's address, fetching, reading, the graph, the crawl, the layout and the
+view kept in the page's address. `npm run typecheck` is clean and `npm test`
+passes 20 tests, the inversion of control check among them. From Lir's
+repository alone it has read the published manifests online and marked the
+absent ones.
+
+The engine's camera, pointer handling and panel picking are written, and not
+released. Their interface is in the engine's own `docs/api/OrbitCamera.md`.
+
+Next, in order:
+
+1. The scene: the room by day and night, the panels, the lines and the agents,
+   drawn through the engine and tried on this machine only. The Maintainer
+   allows screenshots of the local page from a Chrome without a window, on an
+   empty throwaway profile under `build/`, and judges the movement themselves.
+2. The page: the box for repositories, the detail, the trail and the switch.
+3. The README of `visualiser/`, and the licence of its directory in `LICENSE`.
+
+A build that contains the engine is under the engine's licence, the GPL; the
+visualiser's own source stays MIT.
 
 ## Decided by the Maintainer (2026-12-10)
 
@@ -64,9 +90,9 @@ Asked without credentials on 2026-12-10:
   and none gives a `manifest` URL. For GitHub the manifest is then at
   `https://raw.githubusercontent.com/<owner>/<repository>/HEAD/LLMS.yaml`, which
   a page may read.
-- On the default branch, Lir, Kvasir and Ath have a manifest. Lugh has one on
-  `develop`. Dannan, Dagda, Mimir, Louhi and Macha have none published, and the
-  first two are what the others stand on. They show frosted until they publish.
+- On the default branch, Lir, Lugh, Kvasir and Ath have a manifest. Dannan,
+  Dagda, Mimir, Louhi and Macha have none published, and the first two are what
+  the others stand on. They show frosted until they publish.
 - GitHub, GitHub Pages, Bitbucket and jsDelivr let a page read raw files. GitLab
   and Codeberg do not.
 
