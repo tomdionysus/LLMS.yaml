@@ -104,9 +104,11 @@ reader can judge interoperability from the source.
 reader needs to know the convention beforehand, and no agent needs to be built
 to recognise it. The `$schema` line does the same for tools.
 
-**It is open.** A reader keeps fields it does not recognise, and lists of
-known values are recommendations. A manifest is useful when partly filled in
-and when partly understood.
+**It is open.** A reader keeps fields it does not recognise. Words such as a
+`kind` are freeform, and the specification lists
+[Well Known values](docs/specification.md#10-well-known-values) so that common
+things are called by one name. A manifest is useful when partly filled in and
+when partly understood.
 
 **It needs nothing new.** It is [YAML](https://yaml.org/spec/1.2.2/), checked
 by a [JSON Schema](https://json-schema.org/), and found by editors through a
@@ -182,8 +184,10 @@ Most projects get the most from these, in this order:
    know which you would choose and why.
 3. **`interfaces` and `standards`.** Name each contract, point at its
    definition, and give every outside standard its URL. State the version you
-   follow and say plainly, in `conformance`, what you leave out. A reader
-   trusts a manifest that admits a gap more than one that claims everything.
+   follow and say plainly, in `conformance`, what you leave out, and in
+   `deviations` what you refuse on purpose. Mark what cannot be used yet with
+   `availability`. A reader trusts a manifest that admits a gap more than one
+   that claims everything.
 4. **`documentation`.** Point at the documents that matter and mark each
    one's `authority`. When your specification and your code disagree, a
    reader needs to know which is right.

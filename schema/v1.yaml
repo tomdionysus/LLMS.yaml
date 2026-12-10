@@ -12,8 +12,9 @@
 #   1. Unknown fields are allowed everywhere. A reader keeps them and may use
 #      them; it never rejects a manifest for carrying one. Field names that
 #      begin with "x-" belong to the project and are never defined here.
-#   2. Lists of known values are recommendations. Where a field offers known
-#      values, any other string is accepted and read by its plain meaning.
+#   2. Words are freeform. Where a field lists Well Known values (an "enum"
+#      beside "type: string"), they are the words to prefer where one fits;
+#      any other string is valid and is read by its plain meaning.
 #   3. Only "$schema" and "project" are required. A section that is absent is
 #      unstated, which is not the same as empty: "packages: []" says nothing
 #      is published, and no "distribution" section says nothing either way.
@@ -88,7 +89,9 @@ properties:
               - collection
           - type: string
       status:
-        description: How far along the project is.
+        description: >-
+          How far the project can be relied on, whatever its version number: a
+          project at 0.x that people run in production may be stable.
         anyOf:
           - enum:
               - experimental
@@ -102,7 +105,8 @@ properties:
       license:
         description: >-
           The licence, as an SPDX licence expression (https://spdx.org/licenses/),
-          for example "GPL-3.0-or-later" or "MIT OR Apache-2.0".
+          for example "GPL-3.0-or-later" or "MIT OR Apache-2.0". A project
+          that grants no licence writes "LicenseRef-Proprietary".
         type: string
       repository:
         description: The URL of the canonical source repository.
@@ -159,11 +163,11 @@ properties:
       Being in a stack is not a technical dependency: a sister this project
       needs in order to build or run is listed under "dependencies" as well.
     type: object
-    required:
-      - name
     properties:
       name:
-        description: The name of the stack.
+        description: >-
+          The name of the stack, where it has one. Leave it out for a stack
+          with no name; do not invent one.
         type: string
         minLength: 1
       description:
@@ -232,8 +236,9 @@ properties:
             The sort of route. "library" links or imports the project;
             "source" builds it into the consumer's own tree; "protocol" talks
             to a separate implementation or instance over a defined protocol;
-            "service" calls a running instance of this project; "command-line"
-            invokes an executable; "package" installs a published artefact;
+            "service" calls an instance of this project that is already
+            running; "self-hosted" runs an instance of the consumer's own;
+            "command-line" invokes an executable; "package" installs a published artefact;
             "plugin" extends a host; "data" exchanges files in a defined
             format.
           anyOf:
@@ -242,6 +247,7 @@ properties:
                 - source
                 - protocol
                 - service
+                - self-hosted
                 - command-line
                 - package
                 - plugin
@@ -257,6 +263,8 @@ properties:
         use_when:
           description: When this route is the right one to choose.
           type: string
+        availability:
+          $ref: "#/$defs/availability"
         interfaces:
           description: >-
             The names of the entries under "interfaces" that this route goes
@@ -287,7 +295,8 @@ properties:
       it. Each name is unique among interfaces, because other sections
       refer to interfaces by name. An entry describes a contract as a whole;
       its members (functions, routes, messages, settings) are listed in the
-      document that "specification" points to, and not here.
+      document that "specification" points to, and not here. An interface that
+      only the project itself uses is not listed.
     type: array
     items:
       type: object
@@ -312,6 +321,7 @@ properties:
                 - event
                 - configuration
                 - hardware
+                - user-interface
             - type: string
         direction:
           description: >-
@@ -331,18 +341,70 @@ properties:
         description:
           description: What the interface is for.
           type: string
+        availability:
+          $ref: "#/$defs/availability"
+        requirements:
+          description: >-
+            What must be true before the interface is there to use, such as a
+            setting without which it is off.
+          $ref: "#/$defs/strings"
         versions:
           description: >-
-            The versions of the interface the project supports. Each is a
-            string: write "5.0" in quotes, or YAML reads it as a number.
+            The versions of the interface itself that the project supports.
+            The versions of an outside protocol it carries are read from the
+            standards it names. Each is a string: write "5.0" in quotes, or
+            YAML reads it as a number.
           $ref: "#/$defs/strings"
         transports:
-          description: What the interface is carried over, for example tcp, tls, quic, unix-socket, stdio.
-          $ref: "#/$defs/strings"
+          description: What the interface is carried over.
+          type: array
+          items:
+            anyOf:
+              - enum:
+                  - tcp
+                  - udp
+                  - tls
+                  - quic
+                  - http
+                  - websocket
+                  - unix-socket
+                  - stdio
+                  - serial
+              - type: string
+        authentication:
+          description: >-
+            How a client proves who it is, in a short text, for example "A
+            client certificate issued by the cluster." The roles and scopes it
+            may be granted are detail, and belong behind "specification".
+          type: string
+        limits:
+          description: >-
+            The limits a consumer of this interface can meet. Limits of the
+            project as a whole are under "project.context.constraints".
+          type: array
+          items:
+            type: object
+            required:
+              - name
+              - value
+            properties:
+              name:
+                description: What is limited.
+                type: string
+                minLength: 1
+              value:
+                description: The limit, as a number or a string.
+                type: [number, string]
+              unit:
+                description: What the value counts, for example "bytes" or "requests a minute".
+                type: string
+              description:
+                description: What happens at the limit, or whether it can be changed.
+                type: string
         specification:
           description: >-
-            Where this interface is defined: the project's own specification,
-            schema or header. External standards it follows are named under
+            Where this interface is defined today: the project's own
+            specification, schema, header or design document. External standards it follows are named under
             "standards" instead.
           $ref: "#/$defs/references"
         standards:
@@ -410,9 +472,26 @@ properties:
             - type: string
         conformance:
           description: >-
-            How much of the standard is covered and where the project departs
-            from it, in plain words.
+            How much of the standard is covered and what is not, in plain
+            words. What the project refuses on purpose is under "deviations".
           type: string
+        deviations:
+          description: >-
+            Where the project departs from the standard by decision, so that a
+            reader knows not to wait for it.
+          type: array
+          items:
+            type: object
+            required:
+              - description
+            properties:
+              description:
+                description: What the project does instead of what the standard says.
+                type: string
+                minLength: 1
+              reason:
+                description: Why the project departs from the standard here.
+                type: string
         description:
           description: What the standard is and why it matters to this project.
           type: string
@@ -426,7 +505,8 @@ properties:
     description: >-
       What the project publishes for others to install or download. Each entry
       names a real artefact a reader could fetch, not merely a platform the
-      project might build on.
+      project might build on. One that cannot be fetched yet says so in its
+      "availability".
     type: object
     properties:
       packages:
@@ -438,17 +518,37 @@ properties:
             - name
           properties:
             name:
-              description: The package's name, as the package manager knows it.
+              description: >-
+                The package's name, as the package manager knows it and as a
+                consumer asks for it. Packages it brings in whose names carry
+                a version are mentioned in its description, not listed.
               type: string
               minLength: 1
             manager:
               description: The package manager or format.
-              type: string
-              examples: [apt, rpm, apk, pacman, homebrew, macports, npm, pypi, cargo, conan, vcpkg, nuget, maven, go]
+              anyOf:
+                - enum:
+                    - apt
+                    - rpm
+                    - apk
+                    - pacman
+                    - homebrew
+                    - macports
+                    - npm
+                    - pypi
+                    - cargo
+                    - conan
+                    - vcpkg
+                    - nuget
+                    - maven
+                    - go
+                - type: string
             registry:
               description: >-
-                The URL of the registry or package repository that serves it,
-                where that is not the manager's default.
+                The URL at which the registry or package repository that
+                serves it is set up, where that is not the manager's default.
+                It is an address a reader can open, for example an apt
+                repository's ".sources" file.
               $ref: "#/$defs/url"
             url:
               description: The URL of the package's own page.
@@ -457,8 +557,14 @@ properties:
               description: The platforms or distributions it is published for, for example debian-13, alpine-3.22, macos.
               $ref: "#/$defs/strings"
             architectures:
-              description: The processor architectures it is published for, for example amd64, arm64.
-              $ref: "#/$defs/strings"
+              description: The processor architectures it is published for.
+              type: array
+              items:
+                anyOf:
+                  - enum:
+                      - amd64
+                      - arm64
+                  - type: string
             version:
               description: >-
                 A version or range. Leave it out unless it will be kept
@@ -467,6 +573,8 @@ properties:
             description:
               description: What the package contains.
               type: string
+            availability:
+              $ref: "#/$defs/availability"
       binaries:
         description: Prebuilt executables or libraries published for download.
         type: array
@@ -480,21 +588,42 @@ properties:
               description: The artefact's name.
               type: string
             platform:
-              description: The operating system it runs on, for example linux, macos, windows.
-              type: string
+              description: The operating system it runs on.
+              anyOf:
+                - enum:
+                    - linux
+                    - macos
+                    - windows
+                - type: string
               minLength: 1
             architecture:
-              description: The processor architecture, for example amd64, arm64.
-              type: string
+              description: The processor architecture.
+              anyOf:
+                - enum:
+                    - amd64
+                    - arm64
+                - type: string
             url:
               description: The URL it is downloaded from, or of the page that lists the downloads.
               $ref: "#/$defs/url"
             format:
-              description: The file format, for example elf, mach-o, pe, tar.gz, appimage.
-              type: string
+              description: The file format.
+              anyOf:
+                - enum:
+                    - elf
+                    - mach-o
+                    - pe
+                    - tar.gz
+                    - appimage
+                - type: string
             abi:
-              description: The ABI it was built against, for example gnu, musl, msvc.
-              type: string
+              description: The ABI it was built against.
+              anyOf:
+                - enum:
+                    - gnu
+                    - musl
+                    - msvc
+                - type: string
             version:
               description: The version, if it will be kept current.
               type: string
@@ -507,6 +636,8 @@ properties:
             description:
               description: What the artefact is.
               type: string
+            availability:
+              $ref: "#/$defs/availability"
       containers:
         description: Container images published to a registry.
         type: array
@@ -528,6 +659,8 @@ properties:
             description:
               description: What the image runs.
               type: string
+            availability:
+              $ref: "#/$defs/availability"
       source:
         description: >-
           Published source, other than the repository itself: release
@@ -544,6 +677,8 @@ properties:
             description:
               description: What this source is.
               type: string
+            availability:
+              $ref: "#/$defs/availability"
             checksum:
               description: A digest of the archive, written as algorithm and value.
               type: string
@@ -597,8 +732,7 @@ properties:
             - type: string
         needed_for:
           description: >-
-            When it is needed. Known values are build, runtime, test and
-            development. Left out for a conceptual dependency.
+            When it is needed. Left out for a conceptual dependency.
           type: array
           items:
             anyOf:
@@ -695,6 +829,8 @@ properties:
                 - formal-model
                 - benchmark
                 - audit
+                - fuzzing
+                - coverage
             - type: string
 
 patternProperties:
@@ -704,6 +840,20 @@ patternProperties:
       field whose name begins with "x-".
 
 $defs:
+
+  availability:
+    description: >-
+      Whether this can be used yet. "planned": decided on, and not built.
+      "unreleased": built, and in no release. "released": in a release, and
+      there to use. "deprecated": still there, and to be removed or replaced.
+      Unstated when absent.
+    anyOf:
+      - enum:
+          - planned
+          - unreleased
+          - released
+          - deprecated
+      - type: string
 
   strings:
     description: A list of strings.
@@ -769,6 +919,11 @@ $defs:
         $ref: "#/$defs/url"
       description:
         description: What the target covers, in a sentence.
+        type: string
+      section:
+        description: >-
+          The one section of the target that is meant, as its heading is
+          written there.
         type: string
       kind:
         description: The sort of thing the target is.

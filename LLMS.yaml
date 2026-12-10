@@ -85,7 +85,8 @@ integration:
     interfaces: [LLMS.yaml manifest]
     entry_point:
       path: docs/specification.md
-      title: "Specification, section 4: Reading a manifest"
+      title: Specification
+      section: 4. Reading a manifest
   - kind: data
     name: Validate a manifest
     description: >-

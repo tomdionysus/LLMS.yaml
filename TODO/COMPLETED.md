@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-10: 0.4.0, the first suggestions from real projects
+
+On the Maintainer's word, after a review of 19 suggestions sent by projects writing their
+manifests. The rulings are under "Decisions" in `TODO/ACTIVE.md`.
+
+- New optional fields: `availability` on interfaces, routes and distribution
+  entries; `limits`, `authentication` and `requirements` on interfaces;
+  `deviations` on standards; `section` on references. `stack.name` is no
+  longer required.
+- Every word that classifies something is freeform, and section 10 of the
+  specification lists the Well Known values, with four new ones.
+- Clearer wording for `registry`, package names, an interface's `versions`,
+  `status`, unlicensed projects and internal interfaces.
+- Flint, the README, the rationale and the prompt follow. The prompt's new
+  wording has not been tried.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests validate; all
+20 paths in the root manifest exist; all 21 lists in the schema match section
+10; six altered copies of Flint were accepted or refused as intended.
+
 ## 2026-12-10: 0.3.1, the prompt corrected from two trials
 
 Two fresh agents each followed the released `PROMPT.md` on a scratch clone of

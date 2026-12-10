@@ -53,7 +53,7 @@ project:
       - Nodes can reach one another directly.
       - Clocks agree to within a few seconds.
     constraints:
-      - A message is at most 1 MiB.
+      - A cluster runs one minor version, or two while it is being upgraded.
 
 stack:
   name: Stone
@@ -82,12 +82,13 @@ integration:
     examples: examples/clients/
     requirements:
       - An MQTT 5.0 or 3.1.1 client library.
-      - A client certificate issued by the cluster.
-  - kind: package
+  - kind: self-hosted
     name: Run a node
     description: Install the flint package on each machine and join the nodes into a cluster.
     use_when: You are setting up or extending a cluster.
-    documentation: docs/installation.md
+    documentation:
+      path: docs/installation.md
+      section: Your first three nodes
     requirements:
       - A running Pebble cluster.
   - kind: library
@@ -106,19 +107,29 @@ interfaces:
     direction: provides
     role: broker
     description: The client-facing listener.
-    versions: ["5.0", "3.1.1"]
     transports: [tls, websocket]
+    authentication: A client certificate issued by the cluster.
+    limits:
+      - name: Message size
+        value: 1
+        unit: MiB
+        description: A larger message is refused and the client is told why.
+      - name: Connections to one node
+        value: 10000
+        description: The default. An operator can change it.
     standards: [MQTT 5.0, MQTT 3.1.1, TLS 1.3]
-  - name: Cluster protocol
-    kind: protocol
+  - name: Admin API
+    kind: api
     direction: provides
-    role: peer
-    description: What Flint nodes say to one another. Private to Flint, and versioned.
+    role: server
+    description: Reports the state of the cluster and disconnects clients.
+    availability: unreleased
+    requirements:
+      - The operator has set an admin port. There is none by default.
     versions: ["1"]
-    transports: [tls]
-    specification:
-      path: spec/cluster.md
-      authority: normative
+    transports: [http, tls]
+    authentication: A bearer token issued by the operator.
+    specification: spec/admin-api.yaml
     standards: [TLS 1.3]
   - name: libflint
     kind: api
@@ -157,6 +168,9 @@ standards:
     url: https://www.rfc-editor.org/rfc/rfc8446
     relationship: uses
     description: Every listener and every link between nodes. Earlier versions are refused.
+    deviations:
+      - description: Certificates signed with RSA are refused, although the standard requires support for them.
+        reason: Flint permits only elliptic-curve keys.
   - name: WebSocket
     title: The WebSocket Protocol
     publisher: IETF
@@ -168,13 +182,13 @@ distribution:
   packages:
     - name: flint
       manager: apt
-      registry: https://example.org/stone/apt
+      registry: https://example.org/stone/apt/stone.sources
       platforms: [debian-13]
       architectures: [amd64, arm64]
       description: The broker daemon and its tools.
     - name: libflint-dev
       manager: apt
-      registry: https://example.org/stone/apt
+      registry: https://example.org/stone/apt/stone.sources
       platforms: [debian-13]
       architectures: [amd64, arm64]
       description: Headers and the library, for the embedded route.
@@ -233,8 +247,9 @@ components:
   - name: Router
     description: Carries a published message to every node with a matching subscriber.
     path: flint/router/
-    interfaces: [Cluster protocol]
-    documentation: docs/architecture.md
+    documentation:
+      path: docs/architecture.md
+      section: How a message finds its subscribers
 
 documentation:
   - title: Overview
@@ -264,6 +279,9 @@ verification:
     path: docs/conformance.md
     kind: conformance-suite
     description: Results of the Eclipse Paho interoperability tests against a three-node cluster.
+  - title: Fuzz targets for the MQTT parser
+    path: flint/fuzz/
+    kind: fuzzing
 
 x-stone:
   release_train: quarterly
