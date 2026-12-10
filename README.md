@@ -37,6 +37,7 @@ $schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
 
 project:
   name: Postbox
+  version: "1.4.0"
   description: Sends an application's email and keeps a record of it.
 
 dependencies:
@@ -58,6 +59,13 @@ Add more when it helps: the ways to use the project, the protocols it speaks,
 the packages it publishes, what it will never do. See a
 [small example](examples/pebble/LLMS.yaml) and a
 [full one](examples/flint/LLMS.yaml).
+
+## See how projects fit together
+
+The [visualiser](https://tomcully.com/llms/) draws a project from its
+`LLMS.yaml`, then follows it to the projects it names. Give it a repository, or
+drop your file on the page to see how yours looks. You can also
+[run it yourself](visualiser/README.md).
 
 ## Is this one more thing to maintain?
 
@@ -89,6 +97,6 @@ Agents do not look for `LLMS.yaml` by themselves yet, so your `README.md` and
 The format is a draft, and it can still change before version 1.0.0. To suggest
 a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The schema, examples and checker are under the [MIT License](LICENSES/MIT.txt),
-and the documentation is under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). The
-`LLMS.yaml` you write is yours.
+The schema, examples, checker and visualiser are under the
+[MIT License](LICENSES/MIT.txt), and the documentation is under
+[CC BY 4.0](LICENSES/CC-BY-4.0.txt). The `LLMS.yaml` you write is yours.
