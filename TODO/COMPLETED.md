@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-12-10: 0.6.0, what readers of a dependency asked for
+
+On the Maintainer's word, from the survey below.
+
+- `project.checked_against`, optional: the release the whole manifest was last
+  checked against.
+- The specification defines three levels of checking, in section 3.6, and
+  `checker/` is a small Python program for the first two.
+- Advice and no new fields: dependency versions as numbers or ranges, the
+  changelog, evidence for limits, only the standards a consumer meets, no
+  dependencies needed only for tests, and a line in the instructions for agents.
+- Flint, the README, the prompt and the rationale follow. The prompt's new
+  wording has not been tried.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests and the README's
+two examples validate; the checker's 24 tests pass on Python 3.9 and 3.15 and on
+the oldest libraries it accepts; every list in the schema matches section 10.
+
+## 2026-12-10: the survey of readers, and the second git server
+
+An outside critique of the format was shortened to seven points and put to the
+Maintainer's own projects, asking each what it would want as a reader of its
+dependencies' manifests. All 17 replied. Most wanted from the critique:
+validation and provenance. Most wanted beyond it: the release a file describes
+(12), which versions work together (10), and what breaks on an upgrade (7). The
+Maintainer ruled on the result; the rulings are under "Decisions" in
+`TODO/ACTIVE.md`.
+
+`main`, `develop` and the tags 0.1.0 to 0.5.0 were pushed to the Maintainer's
+own git server.
+
+Gate: 17 of 17 replies collated; every ref is identical on the two servers.
+
 ## 2026-12-10: 0.5.0, the first cold read
 
 On the Maintainer's word. Two agents with no knowledge of the convention each

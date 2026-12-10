@@ -3,33 +3,47 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.5.0, the first cold read)
+## Resume here (2026-12-10: 0.6.0 is out; the graph is next)
 
-**0.5.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
-Pages serves `main`, so `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`
-resolves.
+**0.6.0 is the latest release**, on `origin` and `forge`, and served by GitHub
+Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
+order:
 
-In progress, step 3: real projects are writing manifests, each in its own
-session, and reporting what the format could not say. The reports, the
-suggestions with a recommendation on each, and the state of the rollout are in
-`build/suggestions/SUGGESTIONS.md`, which is local and not in git. Read it
-first. Do not delete `build/suggestions/` or `build/skeleton/`.
+1. This session: write the graph into the format, for 0.7.0, as ruled under
+   "Decisions": a project is identified by the URL of its manifest, a consumed
+   interface names its provider, and a standard is matched by its identifier.
+   To work out: how a project states its own manifest's URL, which form that
+   URL takes, and what happens when it moves.
+2. The Maintainer and this session: discuss a visualiser, which shows the graph
+   of many projects and lets a person travel across them. It is a large feature
+   of this repository. Nothing is built before the discussion is settled.
+3. The Maintainer: the review of step 1, and the next review of the
+   suggestions.
+4. This session, on the Maintainer's word: the CI of step 2, which runs the
+   checker too.
 
-The first review of the suggestions is done and its rulings are in 0.4.0 (see
-"Decisions" and `TODO/COMPLETED.md`).
+Running beside this, step 3: real projects are writing manifests, each in its
+own session, and reporting what the format could not say. None reported so far
+is a hardware or firmware project, which the gate needs. Three local files, not
+in git and with no other copy, hold this work, so do not delete
+`build/suggestions/` or `build/skeleton/`:
 
-Next, in order:
+- `build/suggestions/SUGGESTIONS.md`: the reports and suggestions, with a
+  recommendation on each. Those still awaiting review are listed at its top.
+- `build/suggestions/SURVEY.md`: the survey's replies and their collation.
+- `build/skeleton/LLMS.yaml`: the starting file the projects were given.
 
-1. The Maintainer: review the draft (step 1).
-2. This session: add the schema suggestions that projects send to the list, for
-   the Maintainer's next review. What a project puts in its manifest is that
-   project's business, and this session does not review or correct it.
-3. This session, on the Maintainer's word: the CI of step 2.
+The projects are still to be told, through the session that coordinates them,
+what 0.6.0 changes and what `transports` has meant since 0.5.0.
 
-The first cold read (step 4) is done and its corrections are in 0.5.0. Still to
-settle before that gate is met: whether a reader who never opens the schema
-needs `authority` explained. The reader guessed at `normative`, `reference` and
-`informative`.
+`forge` is the Maintainer's own git server. They order that everything on
+GitHub is held there too, so each push to `origin` needs one to `forge`, and
+both wait for their word. The push token is in a file outside the repository,
+read by a credential helper in this clone's own git configuration.
+
+Still to settle before the gate of step 4 is met: whether a reader who never
+opens the schema needs `authority` explained. The cold reader guessed at
+`normative`, `reference` and `informative`.
 
 Known and unresolved:
 
@@ -54,9 +68,10 @@ Each step has one gate. A step is done when its gate is met, and not before.
    then "Draft choices" below.
    Gate: the Flint example passes the reading test for the Maintainer, and each
    draft choice is confirmed or changed.
-2. **CI.** A workflow that runs `check-jsonschema` on the schema and on every
-   manifest in the repository, on `develop` and before the Pages deployment
-   on `main`, so that a broken schema cannot reach its URL.
+2. **CI.** A workflow that runs `check-jsonschema` on the schema, and it and the
+   project's own checker on every manifest in the repository, on `develop` and
+   before the Pages deployment on `main`, so that a broken schema cannot reach
+   its URL.
    Gate: CI is green on `develop`.
 3. **Prove it on real projects.** A manifest for each of three projects of
    different kinds (a library, a service that implements an outside standard, a
@@ -73,18 +88,23 @@ Each step has one gate. A step is done when its gate is met, and not before.
    the specification does not act on it.
    Gate: the answers are right from the manifest alone, and what was
    misunderstood has been fixed in the opening comment or the field names.
-5. **Publish version 1.** The Maintainer's act, on their word: merge to `main`
+5. **Identity across repositories.** Settle how one manifest identifies a
+   project, an interface and a standard so that another manifest can refer to
+   the same one, and change the schema for it.
+   Gate: the Maintainer has ruled on the design, and the manifests of two real
+   projects refer to each other by it.
+6. **Publish version 1.** The Maintainer's act, on their word: merge to `main`
    and tag `1.0.0`. The draft is already served at the schema's URL; this step
    is the promise that it stops changing. Before it, confirm in an editor that a
    manifest validates from its `$schema` line with no configuration.
    Gate: `1.0.0` is on `main` and the URL serves it. From then version 1
    changes only as section 7 of the specification allows.
-6. **Adoption.** The stack's projects carry manifests that name one another
+7. **Adoption.** The stack's projects carry manifests that name one another
    through `manifest` URLs. Then SchemaStore, and asking agent developers to
    read `LLMS.yaml` natively.
 
-Steps 3 and 4 may run side by side. Nothing in step 5 or 6 starts before both
-gates are met.
+Steps 3, 4 and 5 may run side by side. Nothing in step 6 or 7 starts before all
+three gates are met.
 
 ## Decisions (2026-12-10)
 
@@ -148,11 +168,38 @@ The project:
 - `transports` is a stack of layers, outermost first, and not a list of
   alternatives, because a cold reader could not tell which it was. An interface
   with two ways to connect is two entries.
+- Before any release, `LLMS.yaml` is updated and rationalised. The Maintainer
+  ordered it for every project, and it holds for this repository's own manifest.
 - Licence: the specification and documentation are CC BY 4.0; the schema and
   the examples are MIT.
-- Checking is by the stock validator (`check-jsonschema`) and by eye. The
-  project writes no checker of its own until the format has been tried on
-  real projects.
+- From the survey of 17 projects, each asked what it wants as a reader of its
+  dependencies' manifests:
+  - One optional field under `project` gives the release the manifest was last
+    checked against. It was the most requested thing. An old value is still
+    true, and a manifest without the field stays valid. A `since` on interfaces
+    and limits was offered and not chosen.
+  - The specification defines three levels of validation: the schema; inside the
+    manifest, where names and paths must resolve; and external links. The
+    project keeps one small checker for the first two. This replaces the
+    earlier decision to write none. The reason: the rules a schema cannot
+    express were checked only by eye.
+  - Advice, with no new fields: give a dependency's version as a number or a
+    range; link the changelog or upgrade notes; link a limit or guarantee to its
+    evidence; list only the standards a consumer meets; leave out dependencies
+    needed only for tests; and mention the manifest in the project's
+    instructions for agents. Readers wanted these, and most of the fields
+    existed and were missed.
+  - A graph of manifests across projects is a goal of version 1. How projects,
+    interfaces and standards are identified across repositories is settled
+    before 1.0.0, although it delays the freeze.
+  - For that graph: a project's identity is the URL of its own manifest, which
+    a program can fetch directly; a project without a manifest has none. The
+    repository's URL was recommended and not chosen. An interface a project
+    consumes names its provider by the dependency's name and the interface's
+    name there. Two standards are the same when their `identifier` matches, or
+    their `url` where the publisher gives none.
+  - No field is removed on the survey's evidence, because its readers already
+    know the projects they read about.
 - The README is the explanation and the adoption guide. There is no separate
   authoring guide.
 - `PROMPT.md` is a stock prompt that has a coding agent create a project's
@@ -165,6 +212,16 @@ The project:
 - Work happens on `develop`; `main` is reserved for stable states.
 - Releases are `0.y.z` while version 1 is a draft; `1.0.0` is the release
   that publishes it. The draft was released as 0.1.0.
+
+The checker, chosen by this session and open to change:
+
+- It is Python, in `checker/`, under the MIT licence like the schema, and needs
+  `jsonschema` and `ruamel.yaml`. The stock validator is Python too, and a
+  YAML 1.2 parser is needed to read `3.10` and dates as the specification does.
+- `--skip-paths` is for a manifest outside its repository, which the fictional
+  examples are.
+- The field is `project.checked_against`, and the README and the specification
+  say to check the whole manifest before each release and then set it.
 
 ## Draft choices
 
@@ -193,12 +250,10 @@ Made in writing the draft and awaiting step 1. The reasons are in
 
 ## Open questions
 
-Expected to be answered by step 3.
+Expected to be answered by step 3, except where the Maintainer is named.
 
 - Monorepos: should a subdirectory be able to carry its own manifest?
 - Should `stack` be a list, for a project that belongs to more than one?
 - Is `status` worth keeping, given that it goes stale?
 - How does a reader with only an installed package, and no checkout, find the
   project's manifest?
-- A checker of the project's own (broken paths, unmatched names, the opening
-  comment, `$schema` first): whether, and in what.
