@@ -11,12 +11,11 @@ order:
 
 1. This session: the visualiser, resumed on the Maintainer's word. It draws the
    Tir stack from the published manifests, and the Maintainer has approved it.
-   A list of loaded projects and the dropping of files are added, on `develop`
-   too. It is to be served at `llms.tomcully.com`. The push waits for a
-   change in the engine, then for their word. The
-   design, their decisions and the next steps are in `visualiser.md`. It is
-   drawn with Tenkai (https://github.com/tomdionysus/tenkai), which has no npm
-   release, so it is built from a clone.
+   A list of loaded projects and the dropping of files are on `develop` too.
+   Gold panels with a README for projects without a manifest, "BLOCKED" and a
+   button to each project's site are there too. It is to be served at
+   `https://tomcully.com/llms/`. The design, their decisions and the next steps
+   are in `visualiser.md`.
 2. Two real projects, for step 5's gate: refer to each other by the new fields.
    The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
    and `transports` on 2026-12-10, to relay. Each project updates its manifest
