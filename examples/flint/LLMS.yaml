@@ -27,6 +27,7 @@ project:
   license: GPL-3.0-or-later
   repository: https://example.org/stone/flint
   homepage: https://example.org/stone/flint/docs
+  manifest: https://example.org/stone/flint/LLMS.yaml
   checked_against: "0.9.2"
   intent:
     goals:
@@ -148,12 +149,14 @@ interfaces:
     specification:
       path: flint/include/flint/
       authority: reference
-  - name: Pebble client API
-    kind: api
+  - name: State store
+    kind: protocol
     direction: consumes
+    provided_by:
+      project: Pebble
+      interface: Pebble wire protocol
     role: client
     description: How Flint reads and writes its sessions and retained messages.
-    specification: https://example.org/stone/pebble/docs/api.md
 
 standards:
   - name: MQTT 5.0
@@ -234,6 +237,7 @@ dependencies:
     relationship: optional
     needed_for: [runtime]
     url: https://example.org/stone/slate
+    manifest: https://example.org/stone/slate/LLMS.yaml
     description: Issues client certificates. Any other certificate authority will do.
   - name: Dynamo
     kind: concept
@@ -251,7 +255,7 @@ components:
   - name: Sessions
     description: Keeps each client's session and subscriptions in Pebble.
     path: flint/session/
-    interfaces: [Pebble client API]
+    interfaces: [State store]
   - name: Router
     description: Carries a published message to every node with a matching subscriber.
     path: flint/router/

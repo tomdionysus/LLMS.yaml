@@ -199,6 +199,21 @@ def check_names(document: Document) -> list:
                 if isinstance(name, str) and name not in known[target]:
                     message = f'{_show(at)}: no entry under "{target}" is named "{name}"'
                     problems.append(Problem(document.line(at), MANIFEST, message))
+    return problems + _check_providers(document)
+
+
+def _check_providers(document: Document) -> list:
+    problems = []
+    dependencies = [entry.get("name") for _, entry in _entries(document.data, "dependencies")]
+    for where, entry in _entries(document.data, "interfaces"):
+        provider = entry.get("provided_by")
+        name = provider.get("project") if isinstance(provider, dict) else None
+        if not isinstance(name, str) or dependencies.count(name) == 1:
+            continue
+        at = where + ("provided_by", "project")
+        found = "more than one entry" if name in dependencies else "no entry"
+        message = f'{_show(at)}: {found} under "dependencies" is named "{name}"'
+        problems.append(Problem(document.line(at), MANIFEST, message))
     return problems
 
 

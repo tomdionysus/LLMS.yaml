@@ -115,6 +115,13 @@ properties:
       homepage:
         description: The URL of the project's home page, where it has one.
         $ref: "#/$defs/url"
+      manifest:
+        description: >-
+          The URL of this manifest, which identifies the project: another
+          manifest refers to this project by the same URL. It gives the file
+          itself, as the repository has it now, for example
+          "https://raw.githubusercontent.com/<owner>/<repository>/HEAD/LLMS.yaml".
+        $ref: "#/$defs/url"
       checked_against:
         description: >-
           The release of the project that the whole manifest was last checked
@@ -224,7 +231,9 @@ properties:
               description: The URL of the sister project's source repository.
               $ref: "#/$defs/url"
             manifest:
-              description: The URL of the sister project's own LLMS.yaml.
+              description: >-
+                The URL of the sister project's own LLMS.yaml, as that project
+                gives it. It identifies the project.
               $ref: "#/$defs/url"
 
   integration:
@@ -342,6 +351,21 @@ properties:
                 - provides
                 - consumes
             - type: string
+        provided_by:
+          description: >-
+            For an interface the project uses: whose it is.
+          type: object
+          required:
+            - project
+          properties:
+            project:
+              description: The name of the entry under "dependencies" that provides it.
+              type: string
+              minLength: 1
+            interface:
+              description: The interface's name in that project's own manifest.
+              type: string
+              minLength: 1
         role:
           description: >-
             The part the project plays in the interface, in the interface's
@@ -359,7 +383,8 @@ properties:
           $ref: "#/$defs/strings"
         versions:
           description: >-
-            The versions of the interface itself that the project supports.
+            The versions of the interface itself that the project supports, or
+            can use where it consumes the interface.
             The versions of an outside protocol it carries are read from the
             standards it names. Each is a string: write "5.0" in quotes, or
             YAML reads it as a number.
@@ -457,7 +482,11 @@ properties:
           description: The standard's formal title.
           type: string
         identifier:
-          description: The publisher's identifier, for example "RFC 8446" or "ISO/IEC 20922:2016".
+          description: >-
+            The publisher's identifier, written as the publisher writes it,
+            for example "RFC 8446" or "ISO/IEC 20922:2016". Entries in
+            different manifests with the same identifier mean the same
+            standard.
           type: string
         publisher:
           description: The body that publishes it, for example IETF, OASIS, W3C, ISO.
@@ -763,7 +792,9 @@ properties:
           description: The URL of the thing's home, repository or defining document.
           $ref: "#/$defs/url"
         manifest:
-          description: The URL of its own LLMS.yaml, where it has one.
+          description: >-
+            The URL of its own LLMS.yaml, where it has one, as that project
+            gives it. It identifies the project.
           $ref: "#/$defs/url"
         description:
           description: What it is used for here, or what is taken from it.
