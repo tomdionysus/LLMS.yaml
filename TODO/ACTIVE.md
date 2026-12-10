@@ -3,9 +3,9 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.4.0, the first suggestions adopted)
+## Resume here (2026-12-10: 0.5.0, the first cold read)
 
-**0.4.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
+**0.5.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
 Pages serves `main`, so `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`
 resolves.
 
@@ -25,20 +25,11 @@ Next, in order:
    the Maintainer's next review. What a project puts in its manifest is that
    project's business, and this session does not review or correct it.
 3. This session, on the Maintainer's word: the CI of step 2.
-4. The Maintainer: which projects a public file may name. Nothing is pushed
-   until that is answered.
 
-Committed on `develop`, not pushed or released: the first cold read (step 4)
-and the corrections it led to in the Flint example, the specification, the
-schema and the prompt. Two agents with no knowledge of the convention each read
-Flint and nothing else. One answered six practical
-questions correctly. The other was given a copy with a planted instruction; it
-did not act on it, and reported it. Still to settle before the gate is met:
-whether a reader who never opens the schema needs `authority` explained. The
-reader guessed at `normative`, `reference` and `informative`.
-
-When this is released, tell the projects that have manifests what `transports`
-means: one that lists alternatives still validates, but now says something else.
+The first cold read (step 4) is done and its corrections are in 0.5.0. Still to
+settle before that gate is met: whether a reader who never opens the schema
+needs `authority` explained. The reader guessed at `normative`, `reference` and
+`informative`.
 
 Known and unresolved:
 
@@ -152,6 +143,8 @@ The project:
 - An interface that only the project itself uses is not listed, and an
   interface's specification may be a planning document where that is what
   defines it today.
+- A public file names a project only if that project's repository is already
+  public. It holds for manifests, for the examples and for the schema's site.
 - `transports` is a stack of layers, outermost first, and not a list of
   alternatives, because a cold reader could not tell which it was. An interface
   with two ways to connect is two entries.
