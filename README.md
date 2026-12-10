@@ -211,6 +211,22 @@ most:
 - **Whether a limit is real.** List the test or measurement behind a limit or
   a guarantee under `verification`, and say there what it shows.
 
+**Link to the projects around yours.** A manifest's URL is how other manifests
+refer to the project, so give your own:
+
+```yaml
+project:
+  manifest: https://raw.githubusercontent.com/<owner>/<repository>/HEAD/LLMS.yaml
+```
+
+That is its form on GitHub; elsewhere, use the address that gives the file
+itself on the main branch. Then give the `manifest` of each dependency and
+sister project that has one, copied from its own file. Where you use another
+project's interface, say whose it is with `provided_by`, and give a standard its
+publisher's `identifier`. A program can then follow the links from one project
+to the next. The specification has
+[the rules](docs/specification.md#56-links-between-projects).
+
 Leave out what a consumer never meets: standards the code only touches, and
 libraries that only the tests need.
 
@@ -305,7 +321,7 @@ that:
 
 - every path names something that exists;
 - every name in an `interfaces` or `standards` list matches an entry of that
-  section exactly;
+  section exactly, and every `provided_by` names one dependency;
 - the opening comment is present and `$schema` is the first key;
 - the file is under 1 MB.
 
@@ -349,6 +365,8 @@ If you build an agent or a tool that examines repositories, look for
 - Take an absent section as unstated, not as "none".
 - Follow the references for detail. Where the manifest and the thing it
   points at disagree, the target is right.
+- Know a project by the URL of its manifest, and take a link to another project
+  as the writer's claim about it.
 - Compare `checked_against` with the release you have. Where they differ,
   confirm what you rely on.
 

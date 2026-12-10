@@ -146,6 +146,14 @@ class Rules(unittest.TestCase):
         extra = "standards:\n  - name: TLS 1.3\n    url: https://example.org/\n"
         self.only(self.altered("standards:\n", extra), 21, "manifest", "two entries")
 
+    def test_provider_is_one_dependency(self):
+        used = "    provided_by: {project: Slate, interface: Sign-on}\n    standards: [TLS 1.3]"
+        manifest = self.altered("    standards: [TLS 1.3]", used)
+        self.only(manifest, 17, "manifest", "no entry")
+        self.assertEqual(self.problems(manifest + "dependencies:\n  - name: Slate\n"), [])
+        self.only(manifest + "dependencies:\n  - name: Slate\n  - name: Slate\n", 17, "manifest", "more than one")
+        self.only(self.altered("    standards: [TLS 1.3]", "    provided_by: {interface: A}"), 17, "schema", "project")
+
     def test_paths(self):
         self.only(self.altered("  - docs/wire.md", "  - docs/lost.md"), 27, "manifest", "does not exist")
         self.only(self.altered("path: docs/\n", "path: docs\n"), 24, "manifest", "is a directory")

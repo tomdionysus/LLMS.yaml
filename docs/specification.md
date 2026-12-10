@@ -119,8 +119,8 @@ cannot, and a claim that a manifest is valid SHOULD say to which level.
    it is in:
    - the file's name, encoding, size and opening comment, its first key, and
      its use of plain YAML are as sections 3.1 to 3.5 require;
-   - every name is unique in its section, and every name used to refer to an
-     entry matches one (section 5.3);
+   - every name is unique where section 5.3 requires it, and every name used to
+     refer to an entry matches one;
    - every path names something that exists, written with the same
      capitalisation, and a path ends in `/` when, and only when, it names a
      directory (section 5.1).
@@ -254,6 +254,9 @@ Entries under `interfaces` and `standards` are referred to from other sections
 by their `name`. Each name MUST be unique within its section, and a name used
 to refer to an entry MUST match it exactly.
 
+An entry under `dependencies` may be referred to by `provided_by` (section
+6.4). The name used MUST then match exactly one dependency.
+
 ### 5.4 Scalars
 
 Versions are strings. An author writes `"5.0"` in quotes, because YAML reads
@@ -267,6 +270,52 @@ written.
 An author MAY add fields anywhere. A field that is the project's own SHOULD
 have a name beginning with `x-`. This convention never defines such a name, so
 it cannot collide with a later version.
+
+### 5.6 Links between projects
+
+Manifests refer to one another, and together they form a graph. These rules
+say when two manifests mean the same thing.
+
+**A project** is identified by the URL of its manifest, which it gives in
+`project.manifest`. Another manifest refers to it by giving the same URL in the
+`manifest` field of a dependency or a sister project. URLs are compared
+exactly as written, so an author SHOULD copy the URL from the project's own
+manifest. A project with no manifest has no identity here, only a name and its
+links.
+
+The URL SHOULD give the file itself and not a page that displays it, SHOULD
+follow the repository's main line of work and not one release, and SHOULD need
+no sign-in where the project is public. For a repository on GitHub it is:
+
+```
+https://raw.githubusercontent.com/<owner>/<repository>/HEAD/LLMS.yaml
+```
+
+Where an entry gives no `manifest`, a reader MAY look for one at the root of
+the repository the entry names.
+
+A project whose manifest moves changes `project.manifest` to the new URL and
+SHOULD leave a manifest that says so at the old one. A reader that finds a
+`project.manifest` different from the URL it used MUST NOT take the new URL as
+the project's identity unless the manifest at that URL gives it too. Otherwise
+any file could claim to be another project.
+
+**An interface** is identified by its project and its `name` in that project's
+manifest. A consumer refers to it with `provided_by` (section 6.4). An author
+SHOULD NOT rename an interface without need, because other projects' manifests
+refer to it by name.
+
+**A standard** is identified by its `identifier`. Two entries mean the same
+standard when their identifiers are the same, or, where either has none, when
+their URLs are. An author SHOULD give the `identifier` where the publisher
+assigns one, and write it as the publisher does, with its edition where it has
+one: `RFC 8446`, `ISO/IEC 20922:2016`. The `name` is for people and is not
+compared.
+
+A link is a claim by the manifest that makes it. Where it disagrees with the
+other project's own manifest, that project's manifest is right about that
+project. A manifest does not list who uses the project: each user says so in
+its own.
 
 ## 6. Sections
 
@@ -288,6 +337,7 @@ What the project is, why it exists and where it lives. A mapping.
 | `license` | | An [SPDX licence expression](https://spdx.org/licenses/). |
 | `repository` | | The URL of the canonical source repository. |
 | `homepage` | | The URL of its home page. |
+| `manifest` | | The URL of this manifest, which identifies the project (section 5.6). |
 | `checked_against` | | The release the manifest was last checked against. A string. |
 | `intent` | | What it is trying to achieve, and what it is not. |
 | `context` | | The setting it was built for. |
@@ -351,7 +401,7 @@ Each entry of `projects`:
 | `description` | | What it is, in a sentence. |
 | `relationship` | | How this project relates to it (section 10.4). |
 | `repository` | | The URL of its source repository. |
-| `manifest` | | The URL of its own `LLMS.yaml`. |
+| `manifest` | | The URL of its own `LLMS.yaml`, which identifies it (section 5.6). |
 
 A stack that has no name is given by its description and its projects. An
 author SHOULD NOT invent a name for one, because its other projects would not
@@ -392,6 +442,7 @@ consumer integrates against; `integration` lists the routes that lead to it.
 | `name` | yes | The interface's name, unique among interfaces. |
 | `kind` | | The sort of contract (section 10.7). |
 | `direction` | | Whether the project offers the interface or uses it (section 10.8). |
+| `provided_by` | | For an interface the project uses: whose it is. |
 | `role` | | The part the project plays, in the interface's own terms. |
 | `description` | | What the interface is for. |
 | `availability` | | Whether the interface can be used yet (section 10.6). |
@@ -408,6 +459,17 @@ consumer integrates against; `integration` lists the routes that lead to it.
 as `provides` when absent. `role` is separate and is free text: `server`,
 `client`, `peer`, `broker`. A project that provides a protocol as a peer has
 `direction: provides` and `role: peer`.
+
+`provided_by` says whose interface a consumed one is. It is left out of an
+interface that the project provides.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `project` | yes | The name of the entry under `dependencies` that provides it. |
+| `interface` | | The interface's name in that project's own manifest. |
+
+`versions` in such an entry are the versions of the interface that this
+project can use.
 
 `specification` points at the project's own definition of the interface: its
 specification, schema or header. External standards the interface follows are
@@ -470,7 +532,7 @@ not from the project's account of it.
 | `name` | yes | A short name, unique among standards: `MQTT 5.0`, `TLS 1.3`. |
 | `url` | yes | The URL of the authoritative definition. |
 | `title` | | The formal title. |
-| `identifier` | | The publisher's identifier: `RFC 8446`, `ISO/IEC 20922:2016`. |
+| `identifier` | | The publisher's identifier, by which entries are matched (section 5.6): `RFC 8446`, `ISO/IEC 20922:2016`. |
 | `publisher` | | The body that publishes it. |
 | `version` | | The version or edition followed. A string. |
 | `relationship` | | How the project stands to the standard (section 10.10). |
@@ -579,7 +641,7 @@ is, and when it is needed.
 | `needed_for` | | When it is needed (section 10.18). A list of strings. |
 | `version` | | The version or range required. A string. |
 | `url` | | The URL of its home, repository or defining document. |
-| `manifest` | | The URL of its own `LLMS.yaml`. |
+| `manifest` | | The URL of its own `LLMS.yaml`, which identifies it (section 5.6). |
 | `description` | | What it is used for here, or what is taken from it. |
 
 `relationship` is taken as `requires` when absent. `needed_for` is left out for

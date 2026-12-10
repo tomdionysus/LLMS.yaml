@@ -47,7 +47,9 @@ something true to put in it:
 - `project`: what it is, why it exists, its status and licence, its goals, and
   what it deliberately will not do. Set `checked_against` to the release you
   compared the whole manifest with, and leave it out if the project has made
-  none or your copy is not at a release.
+  none or your copy is not at a release. Give the URL of this file on the
+  project's default branch as `manifest`, in the form section 5.6 of the
+  specification gives, if the repository is public.
 - `stack`: the larger set of projects it was designed to be part of, under the
   name those projects use for it. If you find no name, leave `name` out and
   ask.
@@ -59,20 +61,24 @@ something true to put in it:
   uses, unless another implementation is meant to follow them. Say how a
   client authenticates, the limits it can meet, and what has to be set before
   an interface exists. `transports` is a stack of layers, outermost first, so
-  an interface with two ways to connect is two entries.
+  an interface with two ways to connect is two entries. For an interface of
+  another project that this one uses, `provided_by` names the dependency and
+  the interface's name in that project's manifest.
 - `standards`: the outside protocols and standards it follows, each with the
-  URL of its definition, a plain statement of what is not supported, and
-  under `deviations` what the project refuses on purpose. Choose
-  those a consumer, or someone judging the project, needs to know about, and
-  not every one the code touches. Name the edition only if the project does,
-  or its code makes it certain; otherwise link the current edition and say in
-  your report that you chose it.
+  URL of its definition, its publisher's `identifier`, a plain statement of
+  what is not supported, and under `deviations` what the project refuses on
+  purpose. Choose those a consumer, or someone judging the project, needs to
+  know about, and not every one the code touches. Name the edition only if the
+  project does, or its code makes it certain; otherwise link the current
+  edition and say in your report that you chose it.
 - `distribution`: the packages, binaries and containers published today, and
   their platforms. The README may not mention them, so look also in the CI and
   packaging files, the release records and the registry itself.
 - `dependencies`: what it needs, and the projects or ideas its design rests
   on. Where the build files or the documentation require a version, give it in
-  `version` as a number or a range. Leave out what only the tests need.
+  `version` as a number or a range. Leave out what only the tests need. Where
+  one has its own `LLMS.yaml`, here or under `stack`, give its `manifest` URL as
+  that file states it.
 - `components`: the major parts of the source tree.
 - `documentation`: the documents that matter, and which one is right when two
   disagree. Include the changelog or upgrade notes if there are any.
@@ -113,10 +119,11 @@ something true to put in it:
 1. Validate the file against the schema with a JSON Schema 2020-12 validator.
    If you do not have one, ask before installing anything, or say that the
    file has not been validated.
-2. Confirm that every path exists, that every URL opens, and that every name
-   in an `interfaces` or `standards` list matches an entry in that section. Try
-   a URL again before you call it broken. Where a package registry's address
-   answers only to a package manager, link its setup file or page.
+2. Confirm that every path exists, that every URL opens, and that every name in
+   an `interfaces` or `standards` list matches an entry in that section, and
+   each `provided_by` a dependency. Try a URL again before you call it broken.
+   Where a package registry's address answers only to a package manager, link
+   its setup file or page.
 3. Link the file from `README.md`, beside its links to the documentation:
 
    ```markdown

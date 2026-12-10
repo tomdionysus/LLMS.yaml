@@ -112,6 +112,22 @@ Membership of a stack is kept apart from dependency for the same reason.
 Sister projects are part of how a project is understood even when it needs
 none of them.
 
+## Links between projects
+
+A project is rarely read alone. Its reader wants to know what it stands on, what
+speaks to it and which version of each works with which, and the answers are in
+other projects' manifests. Names cannot join them up, because two projects may
+share a name and one may be spelt in two ways.
+
+So a project is identified by the URL of its manifest. It needs no registry and
+nobody's permission, and a program that has the identity can fetch the
+description. Its cost is that a URL can change, so the specification says what a
+project does when it moves, and what a reader checks before it believes a file
+that claims to be somewhere else.
+
+Each link is stated once, by the project that depends. A project cannot keep a
+true list of its users, and a reader who holds many manifests can work it out.
+
 ## Open by design
 
 A reader keeps what it does not recognise, and every word that classifies

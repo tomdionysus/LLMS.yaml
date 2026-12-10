@@ -29,7 +29,8 @@ project:
   license: CC-BY-4.0 AND MIT
   repository: https://github.com/tomdionysus/LLMS.yaml
   homepage: https://tomdionysus.github.io/LLMS.yaml/
-  checked_against: "0.6.0"
+  manifest: https://raw.githubusercontent.com/tomdionysus/LLMS.yaml/HEAD/LLMS.yaml
+  checked_against: "0.7.0"
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
