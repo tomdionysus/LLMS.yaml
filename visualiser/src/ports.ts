@@ -5,11 +5,15 @@ export type Fetched =
   | { kind: "text"; text: string }
   | { kind: "absent" }
   | { kind: "too-large" }
+  /** It is there, and its site does not let a page read it. */
+  | { kind: "blocked" }
   | { kind: "failed"; reason: string };
 
 /** Gets a text of at most `limit` bytes. It answers every failure and never rejects. */
 export interface Fetcher {
   get(url: string, limit: number): Promise<Fetched>;
+  /** Gets a picture as a data URL, or nothing. */
+  picture(url: string, limit: number): Promise<string | undefined>;
 }
 
 /** The part of the page's address after the "#". A new one can be gone back from. */

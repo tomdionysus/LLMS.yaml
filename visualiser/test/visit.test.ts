@@ -19,6 +19,7 @@ function arrange(manifests: Record<string, string[]> = {}) {
   const fetched: string[] = [];
   const fetcher = {
     get: (url: string) => {
+      if (!url.endsWith("LLMS.yaml")) return Promise.resolve({ kind: "absent" } as const);
       fetched.push(url);
       const name = new URL(url).pathname.split("/")[2] ?? "";
       const links = manifests[name]?.map((one) => `  - {name: ${one}, repository: "https://github.com/someone/${one}"}\n`);
@@ -26,6 +27,7 @@ function arrange(manifests: Record<string, string[]> = {}) {
       const named = links.length > 0 ? `dependencies:\n${links.join("")}` : "";
       return Promise.resolve({ kind: "text", text: `project:\n  name: ${name}\n  description: A project.\n${named}` } as const);
     },
+    picture: () => Promise.resolve(undefined),
   };
   const addresses: string[] = [];
   const crawler = new Crawler(fetcher, graph, stage, { parallel: 4, reach: 3 });

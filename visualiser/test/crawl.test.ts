@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setImmediate as turn } from "node:timers/promises";
 import { Crawler, type Errand } from "../src/crawl.ts";
-import { Graph } from "../src/graph.ts";
+import { bare, Graph } from "../src/graph.ts";
 import type { Fetched, Fetcher } from "../src/ports.ts";
 
 const at = (name: string) => `https://example.org/${name}/LLMS.yaml`;
@@ -17,6 +17,8 @@ function manifest(name: string, links: string[] = [], own?: string): string {
 
 class FakeFetcher implements Fetcher {
   readonly asked: string[] = [];
+  /** What was asked for besides manifests. */
+  readonly others: string[] = [];
   readonly files: Record<string, string | Fetched>;
   out = 0;
   most = 0;
@@ -26,7 +28,7 @@ class FakeFetcher implements Fetcher {
   }
 
   async get(url: string): Promise<Fetched> {
-    this.asked.push(url);
+    (url.endsWith("LLMS.yaml") ? this.asked : this.others).push(url);
     this.out += 1;
     this.most = Math.max(this.most, this.out);
     await turn();
@@ -34,6 +36,11 @@ class FakeFetcher implements Fetcher {
     const file = this.files[url];
     if (file === undefined) return { kind: "absent" };
     return typeof file === "string" ? { kind: "text", text: file } : file;
+  }
+
+  picture(url: string): Promise<string | undefined> {
+    this.others.push(url);
+    return Promise.resolve(`data:image/png;base64,${url.length}`);
   }
 }
 
@@ -126,4 +133,50 @@ test("each way of failing is told apart, and only a failed fetch is tried again"
   await run.settle();
   assert.deepEqual(run.states(), { A: "read", B: "invalid", C: "invalid", D: "read" });
   assert.equal(run.fetcher.asked.length, 5);
+});
+
+test("a project with no manifest is described by its README, then its host, then whoever names it", async () => {
+  const hub = (name: string) => `name: ${name}, repository: "https://github.com/stone/${name}"`;
+  const raw = (name: string) => `https://raw.githubusercontent.com/stone/${name}/HEAD/README.md`;
+  const run = crawl({
+    [at("A")]: manifest("A", [hub("B"), hub("C"), `${hub("D")}, description: Cuts stone.`, 'name: E, url: "https://example.org/e"', "name: Idea, description: A thought."]),
+    [raw("B")]: "# B\n\n![](art/b.png)\n\nB is a long enough line about what this project does.",
+    "https://api.github.com/repos/stone/C": '{"description": "Polishes stone."}',
+    "https://example.org/e": '<meta name="description" content="A page &amp; more">',
+  });
+  await run.open(at("A"));
+  const said = Object.fromEntries(run.graph.projects().map((project) => [project.name, run.graph.about(project)]));
+  assert.deepEqual([said["B"]?.source, said["B"]?.picture !== undefined], ["README.md", true]);
+  assert.ok(run.fetcher.others.includes("https://raw.githubusercontent.com/stone/B/HEAD/art/b.png"));
+  assert.deepEqual([said["C"]?.source, said["C"]?.words], ["its repository", "Polishes stone."]);
+  assert.deepEqual([said["D"]?.source, said["D"]?.words], ["A's LLMS.yaml", "Cuts stone."]);
+  assert.deepEqual([said["E"]?.source, said["E"]?.words], ["its page", "A page & more"]);
+  assert.equal(said["Idea"]?.words, "A thought.");
+  assert.equal(said["A"], undefined);
+  assert.deepEqual(run.graph.projects().filter(bare).map((project) => project.name), ["B", "C", "D", "E", "Idea"]);
+});
+
+test("a site that lets no page read it is blocked, whether it has the page or the manifest", async () => {
+  const run = crawl({
+    [at("A")]: manifest("A", ['name: B, url: "https://b.example/", description: Cuts stone.', 'name: C, url: "https://c.example/"', "D"]),
+    "https://b.example/": { kind: "blocked" }, "https://c.example/": { kind: "failed", reason: "It could not be reached." },
+    [at("D")]: { kind: "blocked" },
+  });
+  await run.open(at("A"));
+  assert.deepEqual(run.states(), { A: "read", B: "absent", C: "absent", D: "failed" });
+  assert.deepEqual(run.graph.projects().filter((project) => project.blocked).map((project) => project.name), ["B", "D"]);
+  const b = run.graph.project("https://b.example/");
+  assert.equal(b && run.graph.about(b)?.words, "Cuts stone.");
+  run.fetcher.files[at("D")] = manifest("D");
+  for (const project of run.graph.projects()) run.crawler.retry(project);
+  await run.settle();
+  assert.equal(run.graph.project(at("D"))?.blocked, undefined);
+});
+
+test("every project that has an address has somewhere to go, its own site first", async () => {
+  const both = 'name: B, url: "https://b.example/", repository: "https://github.com/stone/b"';
+  const run = crawl({ [at("A")]: manifest("A", [both, 'name: C, repository: "https://github.com/stone/c"', "D", "name: Idea"]) });
+  await run.open(at("A"));
+  const sites = Object.fromEntries(run.graph.projects().map((project) => [project.name, run.graph.site(project)]));
+  assert.deepEqual(sites, { A: at("A"), B: "https://b.example/", C: "https://github.com/stone/c", D: at("D"), Idea: undefined });
 });

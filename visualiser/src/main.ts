@@ -29,7 +29,7 @@ const layout = new Layout();
 const stage = new Stage(graph, layout);
 const crawler = new Crawler(new WebFetcher(20_000), graph, stage, { parallel: 4, reach: 3 });
 const visit = new Visit(graph, crawler, stage, { push: (hash) => history.pushState(null, "", hash) });
-const picture = new Picture(gl, new Faces(gl, document.createElement("canvas")));
+const picture = new Picture(gl, new Faces(gl, document.createElement("canvas"), document.createElement("canvas"), () => { dirty = true; }));
 const camera = new OrbitCamera({ distance: 26, yaw: 0.35, pitch: 0.3, fov: FOV, nearest: 3, farthest: 70, lowest: -0.25, highest: 1.3, far: 400 });
 
 let wanted = matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0;

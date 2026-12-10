@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Tom Cully. MIT License; see LICENSE in the repository root.
 // The projects and the links between them, as the manifests read so far state them.
 
-import { addressOf, webLink } from "./address.ts";
+import type { About } from "./about.ts";
+import { addressOf, repositoryOf, webLink } from "./address.ts";
 import type { Link, Manifest } from "./manifest.ts";
 
 export type State = "named" | "reading" | "read" | "absent" | "invalid" | "failed";
@@ -12,9 +13,19 @@ export interface Project {
   name: string;
   state: State;
   address?: string;
+  /** Its repository, or else its page. */
+  home?: string;
   manifest?: Manifest;
+  /** What was found of it elsewhere, as it has no manifest. */
+  about?: About;
   problem?: string;
+  /** Its site answers, and does not let a page read it. */
+  blocked?: boolean;
 }
+
+/** Whether a project is known to have no manifest. */
+export const bare = (project: Project): boolean =>
+  project.state === "absent" || (project.address === undefined && project.state !== "read");
 
 /** All that one project says of another. */
 export interface Edge {
@@ -67,9 +78,27 @@ export class Graph {
     for (const { id, state } of this.projects()) if (state !== "read" && !wanted.has(id)) this.#projects.delete(id);
   }
 
+  /** What is known of a project with no manifest: its own words, or else those of a project that names it. */
+  about(project: Project): About | undefined {
+    if (!bare(project) || project.about?.words) return project.about;
+    for (const edge of this.edges()) {
+      const words = edge.to === project.id ? edge.links.find((link) => link.description)?.description : undefined;
+      if (words) return { blocks: [], ...project.about, words, source: `${this.project(edge.from)?.name ?? "another"}'s LLMS.yaml` };
+    }
+    return project.about;
+  }
+
+  /** Where a person can go to see a project: its own site before its repository, and its manifest if there is no other. */
+  site(project: Project): string | undefined {
+    const links = this.edges().filter((edge) => edge.to === project.id).flatMap((edge) => edge.links);
+    const { manifest } = project;
+    return [manifest?.homepage, ...links.map((link) => link.url), manifest?.repository, project.home, ...links.map((link) => link.repository), project.address]
+      .map(webLink).find((url) => url !== undefined);
+  }
+
   /** Adds the project whose manifest is at this URL, or finds it. */
   at(address: string, name: string): Project {
-    return this.#add(address, name, address);
+    return this.#add(address, name, address, repositoryOf(address));
   }
 
   /** Records a manifest that has been read, and everything it names. */
@@ -127,14 +156,16 @@ export class Graph {
   #named(by: Project, link: Link): Project | undefined {
     const address = webLink(link.manifest) ?? addressOf(link.repository ?? "")?.manifest ?? addressOf(link.url ?? "")?.manifest;
     const id = address ?? webLink(link.repository) ?? webLink(link.url) ?? `${by.id}#${link.name}`;
-    return this.#removed.has(this.#now(id)) ? undefined : this.#add(id, link.name, address);
+    return this.#removed.has(this.#now(id)) ? undefined : this.#add(id, link.name, address, (address && repositoryOf(address)) ?? webLink(link.repository) ?? webLink(link.url));
   }
 
-  #add(given: string, name: string, address: string | undefined): Project {
+  #add(given: string, name: string, address: string | undefined, home: string | undefined): Project {
     const id = this.#now(given);
     const known = this.#projects.get(id);
     if (known) return known;
-    const project: Project = { id, name, state: "named", ...(address === undefined ? {} : { address: this.#now(address) }) };
+    const project: Project = {
+      id, name, state: "named", ...(address === undefined ? {} : { address: this.#now(address) }), ...(home === undefined ? {} : { home }),
+    };
     this.#projects.set(id, project);
     return project;
   }

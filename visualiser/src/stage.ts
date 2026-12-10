@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Tom Cully. MIT License; see LICENSE in the repository root.
 // All that is on the screen and how it moves: the panels, the lines and the agents. It draws nothing.
 
+import type { About } from "./about.ts";
 import type { Errand, Witness } from "./crawl.ts";
-import type { Graph, Project } from "./graph.ts";
+import { bare, type Graph, type Project } from "./graph.ts";
 import type { Layout, Point } from "./layout.ts";
 
 interface Looks {
@@ -12,6 +13,8 @@ interface Looks {
   shown: number;
   /** 0 is frosted; 1 is clear, its manifest read. */
   clear: number;
+  /** Whether it is in the colours of a project with no manifest. */
+  bare: number;
   /** How much it is the one looked at. */
   focus: number;
   /** How much it stands out: 1 for the focus and what is linked to it. */
@@ -22,6 +25,7 @@ interface Looks {
 
 interface Hung extends Looks {
   project: Project;
+  about?: About | undefined;
   turn: number;
   /** It was taken out, and fades from here. */
   leaving?: Point;
@@ -30,6 +34,7 @@ interface Hung extends Looks {
 /** A project as a sheet of glass. */
 export interface Sheet extends Looks {
   project: Project;
+  about?: About | undefined;
   centre: Point;
   across: Point;
   up: Point;
@@ -68,6 +73,8 @@ const WIDE = 1.9;
 const HIGH = 1.2;
 /** A panel with no manifest is smaller. */
 const SMALL = 0.62;
+/** One with no manifest, of which something else is known, lies between. */
+const MIDDLE = 0.8;
 /** The first agent of all has no line to follow, and comes down from this high. */
 const FALL = 16;
 
@@ -142,12 +149,13 @@ export class Stage implements Witness {
       const hung = this.#sheets.get(id);
       if (hung) {
         hung.project = project;
+        hung.about = this.#graph.about(project);
         delete hung.leaving;
         continue;
       }
       this.#sheets.set(id, {
-        project,
-        shown: 0, clear: 0, focus: 0, near: 0, flash: 0, halfWidth: WIDE * SMALL, halfHeight: HIGH * SMALL,
+        project, about: this.#graph.about(project),
+        shown: 0, clear: 0, bare: bare(project) ? 1 : 0, focus: 0, near: 0, flash: 0, halfWidth: WIDE * SMALL, halfHeight: HIGH * SMALL,
         turn: Math.sin(this.#placed * 2.4 + 1) * 0.42,
       });
       this.#placed += 1;
@@ -190,9 +198,11 @@ export class Stage implements Witness {
         continue;
       }
       const read = this.#graph.project(id)?.state === "read";
-      const size = read ? 1 : SMALL;
+      const words = !read && Boolean(sheet.about?.words);
+      const size = read ? 1 : words ? MIDDLE : SMALL;
       sheet.shown = towards(sheet.shown, 1, 0.7);
-      sheet.clear = towards(sheet.clear, read ? 1 : 0, 0.6);
+      sheet.clear = towards(sheet.clear, read ? 1 : words ? 0.7 : 0, 0.6);
+      sheet.bare = towards(sheet.bare, bare(sheet.project) ? 1 : 0, 0.6);
       sheet.flash = towards(sheet.flash, 0, 0.7);
       sheet.focus = towards(sheet.focus, id === this.#focus ? 1 : 0, 0.35);
       sheet.near = towards(sheet.near, this.#whole || this.#beside.size === 0 || this.#beside.has(id) ? 1 : 0, 0.5);

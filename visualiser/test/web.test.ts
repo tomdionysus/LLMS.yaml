@@ -15,7 +15,7 @@ test("the web fetcher tells each answer apart and stops at the limit", async () 
       response.on("drain", more);
       return more();
     }
-    response.statusCode = request.url === "/broken" ? 500 : 404;
+    response.statusCode = { "/broken": 500, "/shut": 403 }[request.url ?? ""] ?? 404;
     response.end("no");
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -27,8 +27,10 @@ test("the web fetcher tells each answer apart and stops at the limit", async () 
     assert.deepEqual(await get("/endless", 50_000), { kind: "too-large" });
     assert.deepEqual(await get("/none"), { kind: "absent" });
     assert.deepEqual(await get("/broken"), { kind: "failed", reason: "The server answered 500." });
+    assert.deepEqual(await get("/shut"), { kind: "blocked" });
+    assert.deepEqual(await new WebFetcher(300).get("http://127.0.0.1:1/", 5), { kind: "failed", reason: "It could not be reached." });
     assert.deepEqual(await get("/slow"), { kind: "failed", reason: "The server took too long." });
-    assert.equal((await get("/latin")).kind, "failed");
+    assert.deepEqual(await get("/latin"), { kind: "failed", reason: "It is not UTF-8 text." });
   } finally {
     server.closeAllConnections();
     server.close();
