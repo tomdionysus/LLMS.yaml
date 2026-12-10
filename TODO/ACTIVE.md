@@ -22,8 +22,8 @@ Next, in order:
 
 1. The Maintainer: review the draft (step 1).
 2. This session: add the schema suggestions that projects send to the list, for
-   the Maintainer's next review. What a project puts in its manifest is that project's
-   business, and this session does not review or correct it.
+   the Maintainer's next review. What a project puts in its manifest is that
+   project's business, and this session does not review or correct it.
 3. This session, on the Maintainer's word: the CI of step 2.
 
 Known and unresolved:
@@ -36,29 +36,30 @@ Known and unresolved:
 
 ## The aim
 
-Version 1 published at its URL, frozen, and carried by the Maintainer's own projects,
-having first been shown to work on them. Everything before publication exists
-to find out what is wrong with the format while it is still free to change.
+Version 1 published at its URL, frozen, and carried by the Maintainer's own
+projects, having first been shown to work on them. Everything before publication
+exists to find out what is wrong with the format while it is still free to
+change.
 
 ## The plan
 
 Each step has one gate. A step is done when its gate is met, and not before.
 
-1. **Review.** The Maintainer reads `examples/flint/LLMS.yaml`, then the README, then
-   "Draft choices" below.
-   Gate: the Flint example passes the reading test for the Maintainer, and each draft
-   choice is confirmed or changed.
+1. **Review.** The Maintainer reads `examples/flint/LLMS.yaml`, then the README,
+   then "Draft choices" below.
+   Gate: the Flint example passes the reading test for the Maintainer, and each
+   draft choice is confirmed or changed.
 2. **CI.** A workflow that runs `check-jsonschema` on the schema and on every
    manifest in the repository, on `develop` and before the Pages deployment
    on `main`, so that a broken schema cannot reach its URL.
    Gate: CI is green on `develop`.
 3. **Prove it on real projects.** A manifest for each of three projects of
-   different kinds (a library, a service that implements an outside standard,
-   a hardware or firmware project), each written by that project's own
-   session in its own repository. Each session reports what it could not say,
-   what it had to bend, and which fields it left empty. The schema changes
-   here, as often as it needs to, each change after the Maintainer has reviewed the
-   suggestion behind it.
+   different kinds (a library, a service that implements an outside standard, a
+   hardware or firmware project), each written by that project's own session in
+   its own repository. Each session reports what it could not say, what it had
+   to bend, and which fields it left empty. The schema changes here, as often as
+   it needs to, each change after the Maintainer has reviewed the suggestion
+   behind it.
    Gate: three real manifests validate, and no report is left unanswered.
 4. **Cold read.** Give an agent with no knowledge of the convention a
    repository that holds a manifest, and ask it what the project is, how it
@@ -67,10 +68,10 @@ Each step has one gate. A step is done when its gate is met, and not before.
    the specification does not act on it.
    Gate: the answers are right from the manifest alone, and what was
    misunderstood has been fixed in the opening comment or the field names.
-5. **Publish version 1.** The Maintainer's act, on their word: merge to `main` and tag
-   `1.0.0`. The draft is already served at the schema's URL; this step is
-   the promise that it stops changing. Before it, confirm in an editor that
-   a manifest validates from its `$schema` line with no configuration.
+5. **Publish version 1.** The Maintainer's act, on their word: merge to `main` and
+   tag `1.0.0`. The draft is already served at the schema's URL; this step is
+   the promise that it stops changing. Before it, confirm in an editor that a
+   manifest validates from its `$schema` line with no configuration.
    Gate: `1.0.0` is on `main` and the URL serves it. From then version 1
    changes only as section 7 of the specification allows.
 6. **Adoption.** The stack's projects carry manifests that name one another
@@ -80,7 +81,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
 Steps 3 and 4 may run side by side. Nothing in step 5 or 6 starts before both
 gates are met.
 
-## Decisions (the Maintainer, 2026-12-10)
+## Decisions (2026-12-10)
 
 Not reopened without asking.
 
@@ -104,22 +105,22 @@ The project:
 
 - The canonical home is `https://tomdionysus.github.io/LLMS.yaml/`, and the
   schema is `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`: GitHub
-  Pages serving this repository's `main`. No other domain is
-  used; the repository is the home.
+  Pages serving this repository's `main`. No other domain is used; the
+  repository is the home.
 - Pages publishes the whole of `main`, the plan in `TODO/` included.
 - A manifest has a maximum size of 1 MB, set by the standard, to limit what an
   agent loads into its context. It refers to detail and does not hold it: a
   full list of an interface's members belongs in a document of the project's,
   and the manifest points to that document.
-- Projects send schema suggestions to this session, which collates them for
-  the Maintainer's periodic review. They are kept out of git, because the repository and
-  its website are public and the entries name projects; only the generic
+- Projects send schema suggestions to this session, which collates them for the
+  Maintainer's periodic review. They are kept out of git, because the repository
+  and its website are public and the entries name projects; only the generic
   change that follows from a ruling is committed.
 - The contents of a project's manifest belong to that project. This session
   keeps the format, the schema and the prompt, and collates suggestions; it is
   not involved with what other projects write in their files.
-- `PROMPT.md` is tried only on the Maintainer's own projects, in scratch clones. The
-  tests judge the prompt, and their output is thrown away.
+- `PROMPT.md` is tried only on the Maintainer's own projects, in scratch clones.
+  The tests judge the prompt, and their output is thrown away.
 - Every word that classifies something is freeform, and the standard lists Well
   Known values for it, so that projects use one word for one thing. The lists
   are in section 10 of the specification and nowhere else in it.
@@ -147,6 +148,10 @@ The project:
 - `PROMPT.md` is a stock prompt that has a coding agent create a project's
   manifest. The README's "Getting started" points to it by URL, and the
   specification refers to it.
+- No personal name, machine name or address appears in this repository's files,
+  commit messages, authorship or tags. The person who decides is "the
+  Maintainer". The exceptions are the copyright notices, and the account name
+  in this project's own addresses, which every manifest carries.
 - Work happens on `develop`; `main` is reserved for stable states.
 - Releases are `0.y.z` while version 1 is a draft; `1.0.0` is the release
   that publishes it. The draft was released as 0.1.0.
