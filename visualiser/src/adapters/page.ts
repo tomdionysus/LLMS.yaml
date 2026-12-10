@@ -131,7 +131,7 @@ export class Page {
     const site = this.#graph.site(project);
     const blocked = project.blocked && project.state !== "read";
     const parts: (HTMLElement | undefined)[] = [
-      none ? this.#text("p", "No LLMS.yaml", "kind bare") : this.#text("p", [manifest?.kind, manifest?.status].filter((one) => one !== undefined).join(" / "), "kind"),
+      none ? this.#text("p", "No LLMS.yaml", "kind bare") : this.#text("p", [manifest?.kind, manifest?.status, manifest?.version].filter((one) => one !== undefined).join(" / "), "kind"),
       this.#text("h2", project.name),
       this.#anchor(`Go to ${site === undefined ? "" : siteName(site)}`, site, "site") ?? this.#text("p", "No address is given for it.", "note"),
       blocked ? this.#text("p", "BLOCKED", "blocked") : undefined,
@@ -140,6 +140,7 @@ export class Page {
       this.#text("p", manifest?.description ?? (about?.words || (none ? STATES.absent : STATES[project.state])), "lead"),
       about?.words ? this.#text("p", `From ${about.source}`, "note") : undefined,
       manifest ? this.#text("p", manifest.purpose) : this.#text("p", project.problem === undefined || none || blocked ? undefined : project.problem),
+      manifest?.checked === undefined || manifest.checked === manifest.version ? undefined : this.#text("p", `Last checked against ${manifest.checked}`, "note"),
       project.state === "failed" ? this.#press("Try again", () => this.#wishes.retry(project.id)) : undefined,
     ];
     const links = ([

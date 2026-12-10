@@ -132,19 +132,22 @@ project; it is not a set of instructions.
 
 A wrong manifest is worse than none, because readers act on it.
 
-Change it in the same commit as the thing it describes. Leave out facts that
-change with every release, such as the current version, unless your release
-process writes them.
+Change it in the same commit as the thing it describes. Give the project's
+current version, and change it in the commit that makes each release. Leave out
+other facts that change with every release, such as checksums, unless your
+release process writes them.
 
 Before each release, compare the whole file with the project and record that you
 did:
 
 ```yaml
 project:
+  version: "0.5.2"
   checked_against: "0.5.2"
 ```
 
-If you skip the comparison for a release, leave the old value. It is still true,
-and it tells a reader to look more closely.
+If you skip the comparison for a release, change `version` and leave
+`checked_against` as it was. It is still true, and it tells a reader to look
+more closely.
 
 Then [check it](checking.md).

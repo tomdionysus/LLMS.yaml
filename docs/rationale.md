@@ -52,13 +52,18 @@ maximum only bounds the worst case.
 
 ## How old a description is
 
-A manifest leaves out what changes with every release, because a stale fact
-misleads. A reader still needs to know how old the description is, and nothing
-in the repository's history answers that for someone who has only the file.
+A manifest leaves out most of what changes with every release, because a stale
+fact misleads. `version` is the exception. It is the first thing a person asks
+about a project, and a reader with only the file, or a tool that draws many
+projects together, has nowhere else to find it. It is one line, and a release
+already changes the version somewhere, so it changes there too.
 
-`checked_against` answers it. It records something that happened, that somebody
-compared the manifest with that release, so it does not become false when the
-next release is made. A field for the current version would.
+A reader also needs to know how old the rest of the description is, and
+`version` does not say: a release can be made without anybody reading the
+manifest. `checked_against` answers it. It records something that happened, that
+somebody compared the manifest with that release, so it does not become false
+when the next release is made. Where the two differ, the description may be
+behind the project.
 
 ## Description, not instruction
 

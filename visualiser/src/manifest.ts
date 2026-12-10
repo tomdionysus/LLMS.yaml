@@ -24,6 +24,9 @@ export interface Manifest {
   purpose?: string;
   kind?: string;
   status?: string;
+  version?: string;
+  /** The release the whole manifest was last compared with. */
+  checked?: string;
   repository?: string;
   homepage?: string;
   manifest?: string;
@@ -91,12 +94,14 @@ export function readManifest(text: string): Reading {
     return { ok: false, problem: "It does not give the project a name and a description." };
   }
   const stack = texts(field(root, "stack"), "name").name;
+  const checked = texts(project, "checked_against").checked_against;
   return {
     ok: true,
     manifest: {
       name,
       description,
-      ...texts(project, "purpose", "kind", "status", "repository", "homepage", "manifest"),
+      ...texts(project, "purpose", "kind", "status", "version", "repository", "homepage", "manifest"),
+      ...(checked === undefined ? {} : { checked }),
       ...(stack === undefined ? {} : { stack }),
       interfaces: named(root, "interfaces").map((one) => ({
         name: one.name, ...texts(one.entry, "kind", "direction", "description"),
