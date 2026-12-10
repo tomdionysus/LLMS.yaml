@@ -3,9 +3,9 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.3.0 released, real projects reporting)
+## Resume here (2026-12-10: 0.3.1 released, real projects reporting)
 
-**0.3.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
+**0.3.1 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
 Pages serves `main`, so `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`
 resolves.
 
@@ -17,13 +17,12 @@ first. Do not delete `build/suggestions/` or `build/skeleton/`.
 
 Next, in order:
 
-1. This session: check each manifest that arrives (`check-jsonschema` against
-   the served schema, then `build/venv/bin/python build/review.py <root>` for
-   paths and names), add its points to the list and answer its session. Edit
-   nobody's tree.
-2. The Maintainer: rule on the suggestions, and review the draft (step 1). How often the
-   list is reviewed is the Maintainer's to say; the advice given is after the third
-   report, then before each release.
+1. This session: add the schema suggestions that projects send to the list.
+   What a project puts in its manifest is that project's business, and this
+   session does not review or correct it.
+2. The Maintainer: rule on the suggestions, and review the draft (step 1). Seven projects
+   have reported and nineteen suggestions wait, so the advice is to review them
+   now, and then before each release.
 3. This session, after the rulings: change the specification, schema and
    examples in one commit. If a change makes a committed manifest invalid,
    tell the session coordinating the rollout what to edit.
@@ -32,7 +31,7 @@ Next, in order:
 Known and unresolved:
 
 - The push of 0.1.1 to `main` did not start the Pages workflow, for a reason
-  not found; the push of 0.2.0 did. After a push to `main`, check that a run
+  not found; later pushes did. After a push to `main`, check that a run
   appears, and start one with `gh workflow run pages.yml --ref main` if not.
 - Nobody has yet opened a manifest in a real editor to see it validate from
   its `$schema` line.
@@ -118,6 +117,11 @@ The project:
   the Maintainer's periodic review. They are kept out of git, because the repository and
   its website are public and the entries name projects; only the generic
   change that follows from a ruling is committed.
+- The contents of a project's manifest belong to that project. This session
+  keeps the format, the schema and the prompt, and collates suggestions; it is
+  not involved with what other projects write in their files.
+- `PROMPT.md` is tried only on the Maintainer's own projects, in scratch clones. The
+  tests judge the prompt, and their output is thrown away.
 - Licence: the specification and documentation are CC BY 4.0; the schema and
   the examples are MIT.
 - Checking is by the stock validator (`check-jsonschema`) and by eye. The

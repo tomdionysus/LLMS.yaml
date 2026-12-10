@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-10: 0.3.1, the prompt corrected from two trials
+
+Two fresh agents each followed the released `PROMPT.md` on a scratch clone of
+a large C++ library. Both manifests validated, every path (51 and 37) and name
+resolved, both pointed to headers without listing their members, and nothing
+was committed.
+
+Their reports led to changes in `PROMPT.md`: how much source to read, a stack
+with no name, internal protocols, which standards and editions to list, where
+to look for published packages, dependency versions, retrying a URL, a
+registry that answers only to a package manager, and where the README link
+goes. The corrected wording has not been tried.
+
 ## 2026-12-10: 0.3.0, a prompt for coding agents
 
 On the Maintainer's word: `PROMPT.md`, a stock prompt that has a coding agent create a
