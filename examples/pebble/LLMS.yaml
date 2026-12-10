@@ -8,6 +8,7 @@ project:
   name: Pebble
   description: A small distributed key-value store.
   purpose: Share application state between independent nodes.
+  version: "0.4.0"
   manifest: https://example.org/stone/pebble/LLMS.yaml
 
 integration:

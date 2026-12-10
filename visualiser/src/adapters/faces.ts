@@ -123,7 +123,7 @@ export class Faces {
     const manifest = project.manifest;
     if (!manifest) return;
     const pen = this.#pen;
-    this.#write([manifest.kind, manifest.status].filter((one) => one !== undefined).join("  /  ").toUpperCase(), EDGE, 84, `600 25px ${FONT}`, accent(1), 4);
+    this.#write([manifest.kind?.toUpperCase(), manifest.status?.toUpperCase(), manifest.version].filter((one) => one !== undefined).join("  /  "), EDGE, 84, `600 25px ${FONT}`, accent(1), 4);
     if (manifest.stack) this.#write(manifest.stack.toUpperCase(), WIDE - EDGE, 84, `600 25px ${FONT}`, ink(0.5), 4, "right");
     this.#write(manifest.name, EDGE - 6, 214, this.#fit(manifest.name, 500, 136, WIDE - 2 * EDGE), ink(1), -2);
     const lines = this.#wrap(manifest.description, `400 33px ${FONT}`, WIDE - 2 * EDGE, 3);

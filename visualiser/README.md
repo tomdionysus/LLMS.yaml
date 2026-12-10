@@ -41,7 +41,8 @@ The list holds what you opened and every project whose manifest was read.
 Removing one also takes out what only it named. It stays out until you open it
 again, and the browser's "back" undoes a removal.
 
-A blue panel is a project with an `LLMS.yaml`. A gold one has none: the panel
+A blue panel is a project with an `LLMS.yaml`, and gives its version if the
+manifest does. A gold one has none: the panel
 then shows what its README says, or else its repository's description, its web
 page's, or what the manifest that names it says of it, and says which. A picture
 is shown if there is one. "BLOCKED" in red means that the project's site answers

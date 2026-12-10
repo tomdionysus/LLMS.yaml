@@ -13,8 +13,8 @@ For anyone who builds an agent or a tool that examines repositories. Look for
 - **Take a missing section as "not stated"**, and not as "none".
 - **Follow the links for detail.** Where the manifest and the thing it points at
   disagree, the target is right.
-- **Compare `checked_against` with the release you have.** Where they differ,
-  confirm what you rely on.
+- **Compare `checked_against` with `version`, and with the release you have.**
+  Where they differ, confirm what you rely on.
 - **Know a project by the URL of its manifest.** A link to another project is
   its writer's claim about that project.
 

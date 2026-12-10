@@ -50,6 +50,6 @@ To make it a habit, put this in your `AGENTS.md`:
 
 ```markdown
 When a change alters what `LLMS.yaml` describes, update `LLMS.yaml` in the same
-commit. Before each release, compare the whole file with the project, and then
-set `checked_against` to that release.
+commit. At each release, set its `version` to that release. Before it, compare
+the whole file with the project, and then set `checked_against` to it too.
 ```

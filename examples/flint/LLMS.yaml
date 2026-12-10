@@ -24,6 +24,7 @@ project:
     single node whose failure stops it.
   kind: service
   status: beta
+  version: "0.9.3"
   license: GPL-3.0-or-later
   repository: https://example.org/stone/flint
   homepage: https://example.org/stone/flint/docs

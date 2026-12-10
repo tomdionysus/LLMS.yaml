@@ -334,6 +334,7 @@ What the project is, why it exists and where it lives. A mapping.
 | `purpose` | | Why it exists: the problem it solves. |
 | `kind` | | Its primary nature (section 10.2). |
 | `status` | | How far it can be relied on (section 10.3). |
+| `version` | | The project's current version. A string. |
 | `license` | | An [SPDX licence expression](https://spdx.org/licenses/). |
 | `repository` | | The URL of the canonical source repository. |
 | `homepage` | | The URL of its home page. |
@@ -349,16 +350,21 @@ both.
 `status` is about reliance and not about version numbers: a project at 0.x that
 people run in production may be `stable`.
 
+`version` is the project's latest release, written as the project writes its
+versions: `"0.5.2"`. An author SHOULD give it once there is a release, and
+change it in the commit that makes each one. It is the version the manifest
+was published with: a reader who holds an old copy sees an old version, and
+the project's own releases remain the authority on what is latest.
+
 A project that grants no licence says so with `LicenseRef-Proprietary`, so that
 a reader can tell "all rights reserved" from "forgotten".
 
 `checked_against` is the release of the project that somebody last compared the
-whole manifest with, written as the project writes its versions: `"0.5.2"`. It
-is not the project's current version. A release made without checking the
-manifest leaves it as it was, and so does an edit to one part, so an old value
-is still true: it tells a reader of a later release how far behind the
-description may be. An author SHOULD check the manifest before each release,
-and set this field when that is done.
+whole manifest with, written as `version` is. A release made without checking
+the manifest changes `version` and leaves this as it was, and so does an edit
+to one part. An old value is still true: where it is behind `version`, it tells
+a reader how far behind the description may be. An author SHOULD check the
+manifest before each release, and set this field when that is done.
 
 **`intent`** is a mapping of lists of strings. It exists so that an
 integrator does not use the project against its grain: a use that looks
@@ -623,9 +629,9 @@ release archives and mirrors.
 | `checksum` | | A digest, written as algorithm and value. |
 | `signature` | | The URL of a detached signature. |
 
-An author SHOULD leave out `version` and `checksum` unless they are kept
-current, for instance by the release process. A stale version misleads; a
-missing one does not.
+An author SHOULD leave out a package's or binary's `version` and `checksum`
+unless they are kept current, for instance by the release process. A stale
+version misleads; a missing one does not.
 
 ### 6.7 `dependencies`
 

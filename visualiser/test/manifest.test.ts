@@ -14,6 +14,7 @@ test("the Flint example gives its links, and whose interface it uses", () => {
   const reading = read("flint");
   assert.ok(reading.ok);
   assert.equal(reading.manifest.stack, "Stone");
+  assert.deepEqual([reading.manifest.version, reading.manifest.checked], ["0.9.3", "0.9.2"]);
   assert.deepEqual(reading.manifest.links.map((link) => `${link.kind} ${link.name}`), [
     "dependency Pebble", "dependency OpenSSL", "dependency Slate", "dependency Dynamo", "stack Pebble", "stack Slate",
   ]);

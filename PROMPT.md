@@ -64,7 +64,8 @@ Only `project` is required after that. This is what belongs in each section, if
 you include it:
 
 - `project`: what it is, why it exists, its status and licence, its goals, and
-  what it deliberately will not do. Set `checked_against` to the release you
+  what it deliberately will not do. Set `version` to its latest release, and
+  leave it out if there is none. Set `checked_against` to the release you
   compared the whole manifest with, and leave it out if the project has made
   none or your copy is not at a release. Give the URL of this file on the
   project's default branch as `manifest`, in the form section 5.6 of the
@@ -134,9 +135,9 @@ you include it:
   an agent.
 - **Include nothing private.** The file is as public as the repository. Put in
   no secrets, internal addresses or personal details.
-- **Leave out what changes with every release**, such as the project's current
-  version number and checksums. `checked_against` is not the current version,
-  and belongs; so does the version of a dependency that the project requires.
+- **Leave out what changes with every release**, such as checksums. The
+  exceptions are the project's `version` and `checked_against`. The version of
+  a dependency that the project requires belongs too.
 - Use plain YAML, with no anchors, aliases or tags. Quote versions: `"5.0"`.
 
 ## Before you finish

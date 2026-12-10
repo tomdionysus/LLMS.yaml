@@ -122,12 +122,19 @@ properties:
           itself, as the repository has it now, for example
           "https://raw.githubusercontent.com/<owner>/<repository>/HEAD/LLMS.yaml".
         $ref: "#/$defs/url"
+      version:
+        description: >-
+          The project's current version, which is its latest release, as a
+          string, for example "0.5.2". It is changed in the commit that makes
+          each release.
+        type: string
+        minLength: 1
       checked_against:
         description: >-
           The release of the project that the whole manifest was last checked
-          against, as a string, for example "0.5.2". It is not the project's
-          current version, so an old value is still true: it says how far
-          behind the description may be.
+          against, as a string, for example "0.5.2". Where it is older than
+          "version", releases have been made since without checking the
+          manifest, and it says how far behind the description may be.
         type: string
         minLength: 1
       intent:

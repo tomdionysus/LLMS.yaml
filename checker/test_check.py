@@ -131,6 +131,7 @@ class Rules(unittest.TestCase):
 
     def test_schema_problems_carry_their_line(self):
         self.only(self.altered('checked_against: "0.5.2"', "checked_against: 0.5"), 6, "schema", "0.5")
+        self.only(self.altered('checked_against: "0.5.2"', "version: 0.5"), 6, "schema", "0.5")
         self.only(self.altered("  description: A store.\n", ""), 3, "schema", "description")
         self.only(self.altered("url: https://www", "url: www"), 20, "schema", "absolute URL")
 
