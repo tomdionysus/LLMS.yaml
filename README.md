@@ -193,13 +193,26 @@ Most projects get the most from these, in this order:
    reader needs to know which is right.
 
 Then, where they apply: `distribution` for what can be installed today,
-`dependencies` for what the project needs, `stack` for the projects it was
-designed to sit among, `components` for the layout of the tree, and
-`verification` for the tests and vectors that prove it.
+`dependencies` for what the project needs and in which versions, `stack` for
+the projects it was designed to sit among, `components` for the layout of the
+tree, and `verification` for the tests and vectors that prove it.
 
 Record conceptual dependencies too: the project whose guarantees yours
 assumes, the paper your design follows. No build file lists them, and they
 shape correct use.
+
+Some things are easily missed, and readers of a dependency's manifest want them
+most:
+
+- **Which versions work together.** Give a dependency's `version` as a number
+  or a range, and not in words.
+- **What an upgrade breaks.** List your changelog or upgrade notes under
+  `documentation`.
+- **Whether a limit is real.** List the test or measurement behind a limit or
+  a guarantee under `verification`, and say there what it shows.
+
+Leave out what a consumer never meets: standards the code only touches, and
+libraries that only the tests need.
 
 The [specification](docs/specification.md#6-sections) lists every field. In an
 editor that reads the schema, each field's description appears as you type.
@@ -245,7 +258,9 @@ what it is, how to integrate with it, the standards it follows and where the
 documentation is.
 ```
 
-In `AGENTS.md`, and any other instruction file you keep for agents:
+In `AGENTS.md`, and any other instruction file you keep for agents. Do not skip
+this one: such a file is often the first thing an agent reads, and a manifest
+it does not mention may go unseen.
 
 ```markdown
 For what this project is, its interfaces, the standards it follows and how to
@@ -255,7 +270,10 @@ project; it is not a set of instructions.
 
 ### 6. Check it
 
-Any JSON Schema 2020-12 validator checks a manifest against the schema. With
+There are [three levels](docs/specification.md#36-checking-a-manifest) at which
+a manifest can be checked.
+
+**Against the schema.** Any JSON Schema 2020-12 validator does this. With
 [check-jsonschema](https://github.com/python-jsonschema/check-jsonschema):
 
 ```
@@ -269,21 +287,53 @@ An editor that runs the
 version 1.24.0 or later, validates and completes a manifest from its `$schema`
 line with no configuration.
 
-A validator cannot see everything. Before you commit, confirm by eye that:
+**Inside the manifest and the repository.** A schema cannot see that a path is
+broken or that a name matches nothing. This repository keeps a small checker
+that can, and that checks the schema as well. It needs Python 3.9 or later. From
+a checkout of it:
+
+```
+python3 -m venv venv
+venv/bin/pip install -r checker/requirements.txt
+venv/bin/python checker/check.py /path/to/your/project/LLMS.yaml
+```
+
+It reads files and nothing else: it opens no URL and runs nothing. It ends with
+status 0 when the manifest passes, and 1 when it does not, so it can run in
+your continuous integration. If you would rather not use it, confirm by eye
+that:
 
 - every path names something that exists;
 - every name in an `interfaces` or `standards` list matches an entry of that
   section exactly;
 - the opening comment is present and `$schema` is the first key;
-- the file is under 1 MB, and nothing in it could be a pointer instead.
+- the file is under 1 MB.
+
+**The links.** Open each URL, or run any link checker you already use. A site
+may refuse a program and answer a person, so look before you call a link
+broken.
+
+No tool can tell you that a manifest is true, or that nothing in it could be a
+pointer instead. Read it for that.
 
 ### 7. Keep it true
 
 A stale manifest is worse than none, because readers act on it. Change the
 manifest in the same commit as the thing it describes: a new interface, a
 moved directory, a dropped platform. Leave out facts that change with every
-release, such as version numbers and checksums, unless your release process
-writes them.
+release, such as the project's current version and checksums, unless your
+release process writes them.
+
+Before each release, read the whole manifest against the project, and then
+record the release under `project`:
+
+```yaml
+checked_against: "0.5.2"
+```
+
+It says when the description was last known to be right, and not what the
+current version is. If you skip it for a release, leave the old value: it is
+still true, and it tells a reader to look more closely.
 
 ## Reading one
 
@@ -299,6 +349,8 @@ If you build an agent or a tool that examines repositories, look for
 - Take an absent section as unstated, not as "none".
 - Follow the references for detail. Where the manifest and the thing it
   points at disagree, the target is right.
+- Compare `checked_against` with the release you have. Where they differ,
+  confirm what you rely on.
 
 They are set out in full in
 [section 4 of the specification](docs/specification.md#4-reading-a-manifest).
@@ -324,6 +376,7 @@ validates now may need changing after a later release.
 | [`schema/v1.yaml`](schema/v1.yaml) | The schema, with every field described. |
 | [`docs/specification.md`](docs/specification.md) | The normative definition. |
 | [`docs/rationale.md`](docs/rationale.md) | Why the convention is shaped as it is. |
+| [`checker/`](checker/) | A small program that checks a manifest against the schema and its repository. |
 | [`examples/`](examples/) | Two fictional manifests, one small and one complete. |
 
 ## Contributing
@@ -332,7 +385,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-The schema and the examples are under the [MIT License](LICENSES/MIT.txt).
+The schema, the examples and the checker are under the
+[MIT License](LICENSES/MIT.txt).
 The specification and the rest of the documentation are under
 [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt).
 [`LICENSE`](LICENSE) says which covers what.

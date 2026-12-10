@@ -29,6 +29,7 @@ project:
   license: CC-BY-4.0 AND MIT
   repository: https://github.com/tomdionysus/LLMS.yaml
   homepage: https://tomdionysus.github.io/LLMS.yaml/
+  checked_against: "0.6.0"
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
@@ -44,7 +45,7 @@ project:
       - If an engineer cannot comfortably read a manifest, the format has failed.
       - Unknown fields are kept and never rejected.
       - Reading a manifest never requires running anything.
-      - The convention uses existing standards and tools and invents no machinery of its own.
+      - The convention uses existing standards and needs no tool of its own.
     audience:
       - Maintainers who want their project understood and integrated correctly.
       - Developers of coding agents and of tools that read repositories.
@@ -91,12 +92,15 @@ integration:
     name: Validate a manifest
     description: >-
       Check a manifest against the schema with any JSON Schema 2020-12
-      validator, or let an editor that runs the YAML language server do it
-      from the manifest's "$schema" line.
+      validator, or in an editor that runs the YAML language server. The
+      checker in this repository does that, and also finds broken paths and
+      names that match nothing.
     use_when: You are writing a manifest, or checking one in continuous integration.
-    interfaces: [LLMS.yaml schema]
+    interfaces: [LLMS.yaml schema, Checker command line]
     entry_point: schema/v1.yaml
-    documentation: README.md
+    documentation:
+      path: README.md
+      section: 6. Check it
 
 interfaces:
   - name: LLMS.yaml manifest
@@ -117,6 +121,15 @@ interfaces:
     versions: ["1"]
     specification: schema/v1.yaml
     standards: [JSON Schema 2020-12, YAML 1.2]
+  - name: Checker command line
+    kind: command-line
+    direction: provides
+    description: >-
+      Takes the manifests to check, prints each problem with its line, and
+      reports the outcome in its exit status.
+    requirements:
+      - Python 3.9 or later, and the packages in checker/requirements.txt.
+    specification: checker/check.py
 
 standards:
   - name: YAML 1.2
@@ -162,6 +175,20 @@ standards:
     description: The meaning of MUST, SHOULD and MAY in the specification, as updated by RFC 8174.
 
 dependencies:
+  - name: jsonschema
+    kind: library
+    relationship: optional
+    needed_for: [runtime]
+    version: ">=4.18 <5"
+    url: https://github.com/python-jsonschema/jsonschema
+    description: Validates against the schema, in the checker only.
+  - name: ruamel.yaml
+    kind: library
+    relationship: optional
+    needed_for: [runtime]
+    version: ">=0.18 <0.20"
+    url: https://pypi.org/project/ruamel.yaml/
+    description: Reads YAML 1.2, in the checker only.
   - name: YAML Language Server
     kind: tool
     relationship: optional
@@ -200,6 +227,10 @@ components:
   - name: Examples
     description: Fictional manifests, one minimal and one complete, that validate against the schema.
     path: examples/
+  - name: Checker
+    description: Checks a manifest against the schema and against the repository it is in.
+    path: checker/
+    interfaces: [Checker command line]
 
 documentation:
   - title: Explanation and adoption guide
@@ -236,3 +267,7 @@ verification:
     kind: test-vectors
     authority: reference
     description: Every manifest here, and this file, must validate against the schema.
+  - title: Checker tests
+    path: checker/test_check.py
+    kind: tests
+    description: One altered manifest for each rule of section 3.6, and this repository's own manifests.

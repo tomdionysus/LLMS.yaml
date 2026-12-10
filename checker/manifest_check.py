@@ -1,0 +1,288 @@
+# Copyright (c) 2026 Tom Cully. MIT License; see LICENSE.
+"""The rules of section 3.6 of the specification, levels 1 and 2.
+
+Nothing here touches a disk, a network or a terminal. Files are reached through
+the Files port, which check.py implements for a real disk.
+"""
+
+from dataclasses import dataclass, field
+from typing import Optional, Protocol
+
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import best_match
+from ruamel.yaml import YAML
+from ruamel.yaml.error import MarkedYAMLError, YAMLError
+from ruamel.yaml.events import AliasEvent, DocumentStartEvent
+from ruamel.yaml.nodes import MappingNode, SequenceNode
+
+FILE_NAME = "LLMS.yaml"
+MAXIMUM_BYTES = 1_000_000
+
+SCHEMA = "schema"
+MANIFEST = "manifest"
+
+_TAG = "tag:yaml.org,2002:"
+
+
+class Files(Protocol):
+    """The files the checker reads."""
+
+    def read(self, path: str) -> bytes:
+        """The contents of a file, or OSError."""
+
+    def kind(self, manifest: str, path: str) -> Optional[str]:
+        """What a path in a manifest names: "file", "directory" or None.
+
+        The path is relative to the manifest's directory. It is matched with
+        its exact capitalisation, whatever the disk would accept.
+        """
+
+
+@dataclass(frozen=True)
+class Problem:
+    line: int
+    level: str
+    message: str
+
+
+@dataclass
+class Document:
+    """A manifest as plain data, with the line each part of it is on."""
+
+    data: object = None
+    lines: dict = field(default_factory=dict)
+    problems: list = field(default_factory=list)
+
+    def line(self, where: tuple) -> int:
+        while where and where not in self.lines:
+            where = where[:-1]
+        return self.lines.get(where, 1)
+
+    def report(self, line: int, message: str) -> None:
+        self.problems.append(Problem(line, MANIFEST, message))
+
+
+def parse(raw: bytes) -> Document:
+    """Read a manifest as plain data, reporting what sections 3.2 to 3.5 forbid.
+
+    The document's data is None when it could not be read as far as its fields.
+    """
+    document = Document()
+    if len(raw) > MAXIMUM_BYTES:
+        document.report(1, f"the file is {len(raw)} bytes; the most is {MAXIMUM_BYTES}")
+        return document
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as error:
+        line = raw.count(b"\n", 0, error.start) + 1
+        document.report(line, "the file is not UTF-8")
+        return document
+
+    if not text.lstrip().startswith("#"):
+        document.report(1, "the file does not begin with a comment saying what it is")
+
+    try:
+        if not _is_plain(text, document):
+            return document
+        root = YAML(typ="safe", pure=True).compose(text)
+    except MarkedYAMLError as error:
+        mark = error.problem_mark or error.context_mark
+        document.report(mark.line + 1 if mark else 1, f"not valid YAML: {error.problem or error.context}")
+        return document
+    except YAMLError as error:
+        document.report(1, f"not valid YAML: {str(error).splitlines()[0]}")
+        return document
+
+    if not isinstance(root, MappingNode):
+        document.report(1, "the document is not a mapping")
+        return document
+    document.data = _construct(root, (), document)
+    if next(iter(document.data), None) != "$schema":
+        document.report(root.start_mark.line + 1, '"$schema" is not the first key')
+    return document
+
+
+def _is_plain(text: str, document: Document) -> bool:
+    """Report tags, anchors and aliases. False if the fields cannot be read."""
+    documents = 0
+    readable = True
+    for event in YAML(typ="safe", pure=True).parse(text):
+        line = event.start_mark.line + 1
+        if isinstance(event, DocumentStartEvent):
+            documents += 1
+            if documents == 2:
+                document.report(line, "the file holds more than one YAML document")
+                readable = False
+        elif isinstance(event, AliasEvent):
+            document.report(line, f'the alias "*{event.anchor}" is used; write the value out')
+            readable = False
+        else:
+            if getattr(event, "anchor", None):
+                document.report(line, f'the anchor "&{event.anchor}" is used')
+            if getattr(event, "tag", None):
+                document.report(line, f'the tag "{event.tag}" is used')
+    return readable
+
+
+def _construct(node, where: tuple, document: Document):
+    document.lines.setdefault(where, node.start_mark.line + 1)
+    if isinstance(node, MappingNode):
+        result = {}
+        for key_node, value_node in node.value:
+            line = key_node.start_mark.line + 1
+            if isinstance(key_node, (MappingNode, SequenceNode)):
+                document.report(line, "a key is not a plain word")
+                continue
+            key = key_node.value
+            if str(key_node.tag) == _TAG + "merge":
+                document.report(line, 'the merge key "<<" is used; write the fields out')
+                continue
+            if key in result:
+                document.report(line, f'the key "{key}" is given twice')
+                continue
+            document.lines[where + (key,)] = line
+            result[key] = _construct(value_node, where + (key,), document)
+        return result
+    if isinstance(node, SequenceNode):
+        return [_construct(item, where + (index,), document) for index, item in enumerate(node.value)]
+    if str(node.tag) in (_TAG + "null", _TAG + "bool", _TAG + "int", _TAG + "float"):
+        return YAML(typ="safe", pure=True).constructor.construct_object(node)
+    return node.value
+
+
+def check_schema(document: Document, schema: dict) -> list:
+    """Level 1: the manifest validates against the schema it names."""
+    problems = []
+    named = document.data.get("$schema")
+    if isinstance(named, str) and named != schema["$id"]:
+        line = document.line(("$schema",))
+        return [Problem(line, SCHEMA, f'"$schema" is {named}; this checker knows {schema["$id"]}')]
+    for error in Draft202012Validator(schema).iter_errors(document.data):
+        cause = best_match([error])
+        where = tuple(cause.absolute_path)
+        problems.append(Problem(document.line(where), SCHEMA, f"{_show(where)}: {_explain(cause)}"))
+    return problems
+
+
+def _explain(error) -> str:
+    if error.validator == "not":
+        return f'"{error.instance}" is not a path inside the repository'
+    if error.validator == "pattern":
+        return f'"{error.instance}" is not an absolute URL'
+    return error.message
+
+
+def _show(where: tuple) -> str:
+    shown = ""
+    for part in where:
+        shown += f"[{part}]" if isinstance(part, int) else f".{part}" if shown else part
+    return shown or "the manifest"
+
+
+def check_names(document: Document) -> list:
+    """Level 2: names are unique, and a name that refers to an entry matches it."""
+    problems = []
+    known = {}
+    for section in ("interfaces", "standards"):
+        names = known[section] = set()
+        for where, entry in _entries(document.data, section):
+            name = entry.get("name")
+            if not isinstance(name, str):
+                continue
+            if name in names:
+                line = document.line(where + ("name",))
+                problems.append(Problem(line, MANIFEST, f'two entries under "{section}" are named "{name}"'))
+            names.add(name)
+    for section, target in (("integration", "interfaces"), ("interfaces", "standards"), ("components", "interfaces")):
+        for where, entry in _entries(document.data, section):
+            for at, name in _listed(entry.get(target), where + (target,)):
+                if isinstance(name, str) and name not in known[target]:
+                    message = f'{_show(at)}: no entry under "{target}" is named "{name}"'
+                    problems.append(Problem(document.line(at), MANIFEST, message))
+    return problems
+
+
+def check_paths(document: Document, files: Files, manifest: str) -> list:
+    """Level 2: every path names something that exists."""
+    problems = []
+    for where, path in _paths(document.data):
+        if path.startswith("/") or ".." in path.split("/"):
+            continue  # Level 1 reports it, and it is not to be followed.
+        found = files.kind(manifest, path)
+        if found is None:
+            message = f'"{path}" does not exist'
+        elif found == "directory" and not path.endswith("/"):
+            message = f'"{path}" is a directory, so it ends in "/"'
+        elif found == "file" and path.endswith("/"):
+            message = f'"{path}" is a file, so it does not end in "/"'
+        else:
+            continue
+        problems.append(Problem(document.line(where), MANIFEST, f"{_show(where)}: {message}"))
+    return problems
+
+
+_REFERENCES = (
+    ("integration", "entry_point"),
+    ("integration", "documentation"),
+    ("integration", "examples"),
+    ("interfaces", "specification"),
+    ("standards", "references"),
+    ("components", "documentation"),
+)
+
+
+def _paths(data: dict):
+    for section, name in _REFERENCES:
+        for where, entry in _entries(data, section):
+            value = entry.get(name)
+            listed = value if isinstance(value, list) else None
+            if listed is None:
+                yield from _target(value, where + (name,))
+            for at, item in _listed(listed, where + (name,)):
+                yield from _target(item, at)
+    for where, entry in _entries(data, "components"):
+        if isinstance(entry.get("path"), str):
+            yield where + ("path",), entry["path"]
+    for section in ("documentation", "verification"):
+        for at, item in _listed(data.get(section), (section,)):
+            yield from _target(item, at)
+
+
+def _target(reference, where: tuple):
+    if isinstance(reference, str) and "://" not in reference:
+        yield where, reference
+    elif isinstance(reference, dict) and isinstance(reference.get("path"), str):
+        yield where + ("path",), reference["path"]
+
+
+def _listed(value, where: tuple):
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            yield where + (index,), item
+
+
+def _entries(data: dict, section: str):
+    for where, entry in _listed(data.get(section), (section,)):
+        if isinstance(entry, dict):
+            yield where, entry
+
+
+class Checker:
+    """Checks manifests at levels 1 and 2."""
+
+    def __init__(self, files: Files, schema: dict):
+        self._files = files
+        self._schema = schema
+
+    def check(self, manifest: str, paths: bool = True) -> list:
+        document = parse(self._files.read(manifest))
+        problems = list(document.problems)
+        name = manifest.replace("\\", "/").rsplit("/", 1)[-1]
+        if name != FILE_NAME:
+            problems.append(Problem(1, MANIFEST, f'the file is named "{name}", not "{FILE_NAME}"'))
+        if document.data is not None:
+            problems += check_schema(document, self._schema)
+            problems += check_names(document)
+            if paths:
+                problems += check_paths(document, self._files, manifest)
+        return sorted(problems, key=lambda problem: problem.line)

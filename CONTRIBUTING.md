@@ -1,8 +1,8 @@
 # Contributing to LLMS.yaml
 
 This repository is the home of the LLMS.yaml convention: the specification,
-the schema and the examples. A change here changes what every manifest means,
-so the rules are few and strict.
+the schema, the examples and a checker. A change here changes what every
+manifest means, so the rules are few and strict.
 
 ## Read first
 
@@ -40,11 +40,15 @@ one is a change to all three, in one commit:
 
   ```
   check-jsonschema --check-metaschema schema/v1.yaml
-  check-jsonschema --schemafile schema/v1.yaml LLMS.yaml examples/*/LLMS.yaml
+  python checker/check.py LLMS.yaml
+  python checker/check.py --skip-paths examples/*/LLMS.yaml
   ```
 
-- `PROMPT.md` still describes the sections and the rules correctly;
-- every path in the root `LLMS.yaml` names something that exists.
+  The examples are fictional, so their paths name nothing;
+
+- a rule added to section 3.6 of the specification is added to `checker/`,
+  with a test, and `python -m unittest discover -s checker` passes;
+- `PROMPT.md` still describes the sections and the rules correctly.
 
 The example projects are fictional and stay so. A manifest for a real project
 belongs in that project's repository.

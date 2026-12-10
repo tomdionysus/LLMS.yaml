@@ -50,6 +50,16 @@ format therefore sets a maximum size, so that a reader can refuse a file that
 is plainly not an index. The pointers are what keep a manifest small; the
 maximum only bounds the worst case.
 
+## How old a description is
+
+A manifest leaves out what changes with every release, because a stale fact
+misleads. A reader still needs to know how old the description is, and nothing
+in the repository's history answers that for someone who has only the file.
+
+`checked_against` answers it. It records something that happened, that somebody
+compared the manifest with that release, so it does not become false when the
+next release is made. A field for the current version would.
+
 ## Description, not instruction
 
 A manifest describes a project. It gives no orders to its reader and grants no
@@ -141,8 +151,8 @@ A lower-case `llms.yaml` would read as incidental configuration.
 
 ## Existing machinery only
 
-The convention defines a vocabulary and its meaning. It invents no syntax, no
-schema language and no tooling.
+The convention defines a vocabulary and its meaning. It invents no syntax and
+no schema language, and it needs no tooling of its own.
 
 - **YAML**, because a person reads and writes it without effort, it carries
   comments, and every language has a parser.
@@ -152,6 +162,11 @@ schema language and no tooling.
 - **A top-level `$schema` key**, because editors already use it to find a
   schema, and because it puts the version of the convention in the manifest
   with no second field.
+
+A schema cannot say that a path exists or that two names match. The
+specification defines that as a second level of checking, so that anyone can
+write a program for it, and this repository keeps a small one. A manifest
+needs neither it nor any other program to be written or read.
 
 The schema's URL carries its version, and a published version never changes
 meaning. A manifest written today reads the same in ten years.

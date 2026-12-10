@@ -1,0 +1,224 @@
+# Copyright (c) 2026 Tom Cully. MIT License; see LICENSE.
+"""Run with: python -m unittest discover -s checker"""
+
+import ast
+import os
+import tempfile
+import unittest
+
+from ruamel.yaml import YAML
+
+import check
+from manifest_check import MAXIMUM_BYTES, Checker
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+GOOD = """\
+# LLMS.yaml: a map of this project.
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+project:
+  name: Pebble
+  description: A store.
+  checked_against: "0.5.2"
+integration:
+  - kind: protocol
+    description: Talk to a node.
+    interfaces: [Wire]
+    entry_point: docs/wire.md
+    examples: [examples/, https://example.org/more]
+interfaces:
+  - name: Wire
+    specification:
+      path: docs/wire.md
+    standards: [TLS 1.3]
+standards:
+  - name: TLS 1.3
+    url: https://www.rfc-editor.org/rfc/rfc8446
+components:
+  - name: Documents
+    description: The documents.
+    path: docs/
+    interfaces: [Wire]
+documentation:
+  - docs/wire.md
+"""
+
+
+class FakeFiles:
+    def __init__(self, manifest):
+        self._manifest = manifest
+        self._kinds = {"docs/": "directory", "docs/wire.md": "file", "examples/": "directory"}
+        self.asked = []
+
+    def read(self, path):
+        return self._manifest
+
+    def kind(self, manifest, path):
+        self.asked.append(path)
+        return self._kinds.get(path) or self._kinds.get(path + "/") or self._kinds.get(path.rstrip("/"))
+
+
+def load_schema():
+    with open(os.path.join(ROOT, "schema", "v1.yaml"), "rb") as file:
+        return YAML(typ="safe", pure=True).load(file.read())
+
+
+class Rules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = load_schema()
+
+    def problems(self, manifest, name="LLMS.yaml", paths=True):
+        raw = manifest if isinstance(manifest, bytes) else manifest.encode()
+        found = Checker(FakeFiles(raw), self.schema).check(name, paths)
+        return [(problem.line, problem.level, problem.message) for problem in found]
+
+    def altered(self, old, new):
+        self.assertEqual(GOOD.count(old), 1, old)
+        return GOOD.replace(old, new)
+
+    def only(self, manifest, line, level, text, **options):
+        found = self.problems(manifest, **options)
+        self.assertEqual(len(found), 1, found)
+        self.assertEqual(found[0][:2], (line, level), found)
+        self.assertIn(text, found[0][2])
+
+    def test_a_good_manifest_passes(self):
+        self.assertEqual(self.problems(GOOD), [])
+
+    def test_unknown_fields_and_words_pass(self):
+        self.assertEqual(self.problems(GOOD + "x-own: {since: 2026-01-01}\nextra: [1, true]\n"), [])
+
+    def test_file_name(self):
+        self.only(GOOD, 1, "manifest", "named", name="some/llms.yaml")
+
+    def test_opening_comment(self):
+        self.only(GOOD.split("\n", 1)[1], 1, "manifest", "comment")
+
+    def test_schema_line_is_first(self):
+        lines = GOOD.splitlines(keepends=True)
+        self.only("".join([lines[0], *lines[2:], lines[1]]), 2, "manifest", "first key")
+
+    def test_size(self):
+        comment = "# " + "a" * MAXIMUM_BYTES + "\n"
+        self.only(comment + GOOD, 1, "manifest", "bytes")
+        room = MAXIMUM_BYTES - len(GOOD) - 3
+        self.assertEqual(self.problems("# " + "a" * room + "\n" + GOOD), [])
+
+    def test_encoding(self):
+        self.only(GOOD.replace("A store", "A café").encode("latin-1"), 5, "manifest", "UTF-8")
+
+    def test_broken_yaml(self):
+        self.only("# a\nproject: [\n", 3, "manifest", "not valid YAML")
+
+    def test_root_is_a_mapping(self):
+        self.only("# a\n- one\n", 1, "manifest", "not a mapping")
+        self.only("# only a comment\n", 1, "manifest", "not a mapping")
+
+    def test_one_document(self):
+        self.only(GOOD + "---\na: b\n", 28, "manifest", "more than one")
+
+    def test_anchor_alias_tag_and_merge_key(self):
+        self.only(self.altered("name: Pebble", "name: &n Pebble"), 4, "manifest", "&n")
+        self.only(self.altered("name: Pebble", "name: !!str Pebble"), 4, "manifest", "tag")
+        self.only(self.altered("  name: Pebble", "  name: Pebble\n  <<: {a: b}"), 5, "manifest", "merge")
+        found = self.problems(self.altered("A store.", "&d A store.").replace("The documents.", "*d"))
+        self.assertTrue(any("*d" in message for _, _, message in found), found)
+
+    def test_key_twice(self):
+        self.only(self.altered("  name: Pebble", "  name: Pebble\n  name: Other"), 5, "manifest", "twice")
+
+    def test_schema_problems_carry_their_line(self):
+        self.only(self.altered('checked_against: "0.5.2"', "checked_against: 0.5"), 6, "schema", "0.5")
+        self.only(self.altered("  description: A store.\n", ""), 3, "schema", "description")
+        self.only(self.altered("url: https://www", "url: www"), 20, "schema", "absolute URL")
+
+    def test_unknown_schema(self):
+        self.only(self.altered("schema/v1.yaml", "schema/v9.yaml"), 2, "schema", "v9")
+
+    def test_names_that_match_nothing(self):
+        self.only(self.altered("standards: [TLS 1.3]", "standards: [TLS 1.2]"), 17, "manifest", "TLS 1.2")
+        found = self.problems(self.altered("- name: Wire", "- name: wire"))
+        self.assertEqual([line for line, _, _ in found], [10, 25])
+
+    def test_name_twice(self):
+        extra = "standards:\n  - name: TLS 1.3\n    url: https://example.org/\n"
+        self.only(self.altered("standards:\n", extra), 21, "manifest", "two entries")
+
+    def test_paths(self):
+        self.only(self.altered("  - docs/wire.md", "  - docs/lost.md"), 27, "manifest", "does not exist")
+        self.only(self.altered("path: docs/\n", "path: docs\n"), 24, "manifest", "is a directory")
+        self.only(self.altered("  - docs/wire.md", "  - docs/wire.md/"), 27, "manifest", "is a file")
+        lost = self.altered("  - docs/wire.md", "  - docs/lost.md")
+        self.assertEqual(self.problems(lost, paths=False), [])
+
+    def test_a_path_out_of_the_repository_is_not_followed(self):
+        files = FakeFiles(self.altered("  - docs/wire.md", "  - ../secret").encode())
+        found = Checker(files, self.schema).check("LLMS.yaml")
+        self.assertEqual([problem.level for problem in found], ["schema"])
+        self.assertNotIn("../secret", files.asked)
+
+    def test_malformed_sections_do_not_stop_it(self):
+        found = self.problems(self.altered("documentation:\n  - docs/wire.md", "documentation: 5\nverification: [3]"))
+        self.assertTrue(found)
+        self.assertEqual({level for _, level, _ in found}, {"schema"})
+
+
+class Disk(unittest.TestCase):
+    def test_kind_matches_capitals_exactly(self):
+        with tempfile.TemporaryDirectory() as place:
+            os.mkdir(os.path.join(place, "docs"))
+            with open(os.path.join(place, "docs", "Wire.md"), "w"):
+                pass
+            manifest = os.path.join(place, "LLMS.yaml")
+            kind = lambda path: check.DiskFiles().kind(manifest, path)
+            self.assertEqual(kind("docs/"), "directory")
+            self.assertEqual(kind("./docs/Wire.md"), "file")
+            self.assertIsNone(kind("docs/wire.md"))
+            self.assertIsNone(kind("docs/Wire.md/more"))
+
+
+class Repository(unittest.TestCase):
+    """This repository's own manifests pass."""
+
+    def check(self, manifests, paths):
+        lines = []
+        status = check.run(Checker(check.DiskFiles(), load_schema()), manifests, paths, lines.append)
+        self.assertEqual(status, 0, lines)
+
+    def test_root(self):
+        self.check([os.path.join(ROOT, "LLMS.yaml")], True)
+
+    def test_examples(self):
+        examples = os.path.join(ROOT, "examples")
+        self.check([os.path.join(examples, name, "LLMS.yaml") for name in sorted(os.listdir(examples))], False)
+
+    def test_status(self):
+        lines = []
+        files = check.DiskFiles()
+        checker = Checker(files, load_schema())
+        self.assertEqual(check.run(checker, [os.path.join(ROOT, "none.yaml")], True, lines.append), 2)
+        flint = os.path.join(ROOT, "examples", "flint", "LLMS.yaml")
+        self.assertEqual(check.run(checker, [flint], True, lines.append), 1)
+
+
+class InversionOfControl(unittest.TestCase):
+    """The rules reach the outside only through what they are handed."""
+
+    def test_rules_name_nothing_outside(self):
+        with open(os.path.join(HERE, "manifest_check.py"), encoding="utf-8") as file:
+            tree = ast.parse(file.read())
+        imported = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                imported |= {alias.name.split(".")[0] for alias in node.names}
+            elif isinstance(node, ast.ImportFrom):
+                imported.add(node.module.split(".")[0])
+        self.assertEqual(imported, {"dataclasses", "typing", "jsonschema", "ruamel"})
+        named = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+        self.assertFalse(named & {"open", "print", "input", "eval", "exec", "__import__", "DiskFiles"})
+
+
+if __name__ == "__main__":
+    unittest.main()
