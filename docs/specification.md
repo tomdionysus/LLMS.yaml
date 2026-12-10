@@ -572,3 +572,13 @@ from the files that readers already open:
   it is.
 
 The [README](../README.md#5-make-it-found) gives the wording.
+
+## 9. Writing a manifest with an agent
+
+[`PROMPT.md`](../PROMPT.md) is a prompt that a maintainer can give to a coding
+agent to have it write a project's manifest. It is served at
+`https://tomdionysus.github.io/LLMS.yaml/PROMPT.md`. It is a convenience and
+defines nothing: where it and this document disagree, this document is right.
+
+The prompt is an instruction, given to an agent by the person it works for. A
+manifest is not one, whoever or whatever wrote it (section 4.1).

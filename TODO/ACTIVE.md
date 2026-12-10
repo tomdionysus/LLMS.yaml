@@ -3,17 +3,17 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.2.0 released, real projects reporting)
+## Resume here (2026-12-10: 0.3.0 released, real projects reporting)
 
-**0.2.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
+**0.3.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
 Pages serves `main`, so `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`
 resolves.
 
 In progress, step 3: real projects are writing manifests, each in its own
 session, and reporting what the format could not say. The reports, the
 suggestions with a recommendation on each, and the state of the rollout are in
-`build/suggestions/SUGGESTIONS.md`, which is local and not in git. Read it first. Do not delete
-`build/suggestions/` or `build/skeleton/`.
+`build/suggestions/SUGGESTIONS.md`, which is local and not in git. Read it
+first. Do not delete `build/suggestions/` or `build/skeleton/`.
 
 Next, in order:
 
@@ -32,8 +32,8 @@ Next, in order:
 Known and unresolved:
 
 - The push of 0.1.1 to `main` did not start the Pages workflow, for a reason
-  not found; it was started with `gh workflow run pages.yml --ref main`. After
-  a push to `main`, check that a run appears, and start one if not.
+  not found; the push of 0.2.0 did. After a push to `main`, check that a run
+  appears, and start one with `gh workflow run pages.yml --ref main` if not.
 - Nobody has yet opened a manifest in a real editor to see it validate from
   its `$schema` line.
 
@@ -125,6 +125,9 @@ The project:
   real projects.
 - The README is the explanation and the adoption guide. There is no separate
   authoring guide.
+- `PROMPT.md` is a stock prompt that has a coding agent create a project's
+  manifest. The README's "Getting started" points to it by URL, and the
+  specification refers to it.
 - Work happens on `develop`; `main` is reserved for stable states.
 - Releases are `0.y.z` while version 1 is a draft; `1.0.0` is the release
   that publishes it. The draft was released as 0.1.0.

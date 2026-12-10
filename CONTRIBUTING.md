@@ -42,6 +42,7 @@ one is a change to all three, in one commit:
   check-jsonschema --schemafile schema/v1.yaml LLMS.yaml examples/*/LLMS.yaml
   ```
 
+- `PROMPT.md` still describes the sections and the rules correctly;
 - every path in the root `LLMS.yaml` names something that exists.
 
 The example projects are fictional and stay so. A manifest for a real project
