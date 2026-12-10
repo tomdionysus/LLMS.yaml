@@ -3,17 +3,39 @@
 Last updated: 2026-12-10. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-10: 0.1.1 released, the schema served from GitHub)
+## Resume here (2026-12-10: 0.2.0 released, real projects reporting)
 
-**0.1.1 is cut**: the draft of version 1 with its schema at
-`https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. GitHub Pages serves
-the `main` branch as a website, deployed by `.github/workflows/pages.yml` on
-every push to `main`, so a manifest's `$schema` line resolves. `main` and
-`develop` are level; both and the tags `0.1.0` and `0.1.1` are on `origin`.
+**0.2.0 is cut** and is on `origin` (`main`, `develop` and the tag). GitHub
+Pages serves `main`, so `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`
+resolves.
 
-Next is step 1 below, the Maintainer's review of the draft, and the CI of step 2. Not
-yet done by anyone: opening a manifest in a real editor to see it validate
-from its `$schema` line.
+In progress, step 3: real projects are writing manifests, each in its own
+session, and reporting what the format could not say. The reports, the
+suggestions with a recommendation on each, and the state of the rollout are in
+`build/suggestions/SUGGESTIONS.md`, which is local and not in git. Read it first. Do not delete
+`build/suggestions/` or `build/skeleton/`.
+
+Next, in order:
+
+1. This session: check each manifest that arrives (`check-jsonschema` against
+   the served schema, then `build/venv/bin/python build/review.py <root>` for
+   paths and names), add its points to the list and answer its session. Edit
+   nobody's tree.
+2. The Maintainer: rule on the suggestions, and review the draft (step 1). How often the
+   list is reviewed is the Maintainer's to say; the advice given is after the third
+   report, then before each release.
+3. This session, after the rulings: change the specification, schema and
+   examples in one commit. If a change makes a committed manifest invalid,
+   tell the session coordinating the rollout what to edit.
+4. This session, on the Maintainer's word: the CI of step 2.
+
+Known and unresolved:
+
+- The push of 0.1.1 to `main` did not start the Pages workflow, for a reason
+  not found; it was started with `gh workflow run pages.yml --ref main`. After
+  a push to `main`, check that a run appears, and start one if not.
+- Nobody has yet opened a manifest in a real editor to see it validate from
+  its `$schema` line.
 
 ## The aim
 
@@ -38,7 +60,8 @@ Each step has one gate. A step is done when its gate is met, and not before.
    a hardware or firmware project), each written by that project's own
    session in its own repository. Each session reports what it could not say,
    what it had to bend, and which fields it left empty. The schema changes
-   here, as often as it needs to.
+   here, as often as it needs to, each change after the Maintainer has reviewed the
+   suggestion behind it.
    Gate: three real manifests validate, and no report is left unanswered.
 4. **Cold read.** Give an agent with no knowledge of the convention a
    repository that holds a manifest, and ask it what the project is, how it
@@ -87,6 +110,14 @@ The project:
   Pages serving this repository's `main`. No other domain is
   used; the repository is the home.
 - Pages publishes the whole of `main`, the plan in `TODO/` included.
+- A manifest has a maximum size of 1 MB, set by the standard, to limit what an
+  agent loads into its context. It refers to detail and does not hold it: a
+  full list of an interface's members belongs in a document of the project's,
+  and the manifest points to that document.
+- Projects send schema suggestions to this session, which collates them for
+  the Maintainer's periodic review. They are kept out of git, because the repository and
+  its website are public and the entries name projects; only the generic
+  change that follows from a ruling is committed.
 - Licence: the specification and documentation are CC BY 4.0; the schema and
   the examples are MIT.
 - Checking is by the stock validator (`check-jsonschema`) and by eye. The

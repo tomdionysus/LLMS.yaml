@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-10: 0.2.0, a maximum size
+
+On the Maintainer's word: a manifest is at most 1 MB, and refers to detail in place of
+holding it.
+
+- The specification gained sections 3.5 (the limit, for authors) and 4.6 (what
+  a reader may do with it), and says in 6.4 that an interface's members are
+  listed in the document its `specification` points to.
+- The schema says the same in its descriptions. No field changed, so every
+  manifest that validated before still does.
+- The README, the rationale and the contribution tests follow.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests validate
+against it; all paths in the root manifest exist; each manifest is under 10 KB.
+
 ## 2026-12-10: 0.1.1, the schema served from GitHub Pages
 
 On the Maintainer's word: the schema's address moved from another domain to GitHub

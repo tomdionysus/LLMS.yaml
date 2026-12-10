@@ -18,6 +18,10 @@
 #      unstated, which is not the same as empty: "packages: []" says nothing
 #      is published, and no "distribution" section says nothing either way.
 #
+# A manifest is at most 1 MB (1,000,000 bytes), and should be far smaller: it
+# points to detail and does not hold it. A schema cannot measure a file, so
+# validation does not check this.
+#
 # The specification in docs/specification.md is the normative text. Where it
 # and this schema disagree, the specification wins and this file is wrong.
 
@@ -281,7 +285,9 @@ properties:
       protocols, wire and file formats, command lines. An interface is what a
       consumer integrates against; "integration" lists the routes that lead to
       it. Each name is unique among interfaces, because other sections
-      refer to interfaces by name.
+      refer to interfaces by name. An entry describes a contract as a whole;
+      its members (functions, routes, messages, settings) are listed in the
+      document that "specification" points to, and not here.
     type: array
     items:
       type: object

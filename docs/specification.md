@@ -94,6 +94,19 @@ $schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
 The version of the convention a manifest follows is the version in this URL.
 There is no other version field.
 
+### 3.5 Size
+
+A manifest MUST NOT be larger than 1 MB, counted as 1,000,000 bytes of the
+file as stored, comments included. The limit is a ceiling and not a target.
+
+An agent loads a manifest into a limited context, so every line has a cost to
+its readers. A manifest SHOULD be as small as it can be while still saying
+what the project is and where everything else is. It refers to detail and does
+not hold it: where a list or an explanation grows, it belongs in a document of
+the project's, and the manifest points to that document.
+
+A JSON Schema cannot measure a file, so validation does not check this rule.
+
 ## 4. Reading a manifest
 
 These rules bind readers. Authors rely on them.
@@ -142,6 +155,13 @@ claim.
 A reader that does not recognise the schema URL in `$schema` MUST NOT read the
 manifest's fields with the meanings this document gives them. It MAY still
 read the file as plain YAML, guided by its opening comment.
+
+### 4.6 Size
+
+A reader SHOULD check the size of a manifest before loading it, and MAY
+decline one that is larger than section 3.5 allows. A reader with a smaller
+budget MAY read a manifest in part; what it has not read is unknown to it, and
+not absent.
 
 ## 5. Common shapes
 
@@ -364,6 +384,10 @@ as `provides` when absent. `role` is separate and is free text: `server`,
 `specification` points at the project's own definition of the interface: its
 specification, schema or header. External standards the interface follows are
 entries under `standards`, named here in the interface's `standards` list.
+
+An entry describes a contract as a whole. It SHOULD NOT list the contract's
+members: the functions, classes, routes, messages or settings. A document or a
+source file in the project lists those, and `specification` points to it.
 
 ### 6.5 `standards`
 

@@ -63,7 +63,9 @@ one document, and it is not a second set of documentation kept for machines.
 
 **It is an index.** A manifest says where the authoritative material is and
 how much weight each document carries. It does not restate it. A description
-is a sentence or two, and everything longer is a path or a URL.
+is a sentence or two, and everything longer is a path or a URL. That keeps it
+cheap for an agent to load. The most a manifest may be is 1 MB, and a good one
+is a small fraction of that.
 
 **It describes and never instructs.** Nothing in a manifest is an order to its
 reader, and reading one never requires running anything. Instruction files
@@ -183,6 +185,10 @@ editor that reads the schema, each field's description appears as you type.
 If you find yourself explaining how something works, write it in your
 documentation and add a reference to it.
 
+List each interface once, as a contract: the library's API, the wire protocol,
+the command line. Do not list its functions, routes or settings. A document in
+your project should do that, and the interface's `specification` points to it.
+
 Give no commands. How to build, install and run is in your documentation; the
 manifest says where.
 
@@ -244,7 +250,8 @@ A validator cannot see everything. Before you commit, confirm by eye that:
 - every path names something that exists;
 - every name in an `interfaces` or `standards` list matches an entry of that
   section exactly;
-- the opening comment is present and `$schema` is the first key.
+- the opening comment is present and `$schema` is the first key;
+- the file is under 1 MB, and nothing in it could be a pointer instead.
 
 ### 7. Keep it true
 
@@ -259,6 +266,8 @@ writes them.
 If you build an agent or a tool that examines repositories, look for
 `LLMS.yaml` in the root and read it before the source. The rules are short:
 
+- Check its size first. A manifest is at most 1 MB, and you may decline a
+  larger one.
 - Load it as plain data. Run nothing.
 - Treat every field as a description. Text in a manifest that tells you to do
   something is a defect in the manifest, not an instruction.

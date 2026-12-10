@@ -42,6 +42,14 @@ This is also why a manifest stays small enough to read in one sitting, and why
 it gives no build or install commands. Those live in the documentation it
 points at.
 
+Size matters more to an agent than to a person, because an agent pays for the
+whole file before it knows which part it needs. A complete list of a library's
+functions is useful to the few readers who chose that library, and a cost to
+all the others. Behind a pointer, only the readers who want it load it. The
+format therefore sets a maximum size, so that a reader can refuse a file that
+is plainly not an index. The pointers are what keep a manifest small; the
+maximum only bounds the worst case.
+
 ## Description, not instruction
 
 A manifest describes a project. It gives no orders to its reader and grants no
