@@ -28,7 +28,9 @@ The schema is for validating the result, and for any field the specification
 leaves unclear: <https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml>
 
 Then read this repository: its README, its documentation, its licence, its
-build and package files, its public interfaces and its tests.
+build, package and CI files, its public interfaces and the layout of its
+tests. Public headers and documentation indexes are usually enough: open other
+source only to confirm a particular statement.
 
 ## What to put in it
 
@@ -44,17 +46,24 @@ something true to put in it:
 
 - `project`: what it is, why it exists, its status and licence, its goals, and
   what it deliberately will not do.
-- `stack`: the larger set of projects it was designed to be part of.
+- `stack`: the larger set of projects it was designed to be part of, under the
+  name those projects use for it. If you find no name, write a plain
+  description as the name and ask.
 - `integration`: every route by which it can be used, such as linking a
   library, installing a package or speaking a protocol, and when to choose
   each.
 - `interfaces`: the contracts a consumer builds against, and where each is
-  defined.
+  defined. Leave out protocols and file formats that only the project itself
+  uses, unless another implementation is meant to follow them.
 - `standards`: the outside protocols and standards it follows, each with the
-  URL of its definition and a plain statement of what is not supported. Name
-  the edition only if the project does, or its code makes it certain.
+  URL of its definition and a plain statement of what is not supported. Choose
+  those a consumer, or someone judging the project, needs to know about, and
+  not every one the code touches. Name the edition only if the project does,
+  or its code makes it certain; otherwise link the current edition and say in
+  your report that you chose it.
 - `distribution`: the packages, binaries and containers published today, and
-  their platforms.
+  their platforms. The README may not mention them, so look also in the CI and
+  packaging files, the release records and the registry itself.
 - `dependencies`: what it needs, and the projects or ideas its design rests
   on.
 - `components`: the major parts of the source tree.
@@ -81,8 +90,9 @@ something true to put in it:
   an agent.
 - **Include nothing private.** The file is as public as the repository. Put in
   no secrets, internal addresses or personal details.
-- **Leave out what changes with every release**, such as version numbers and
-  checksums.
+- **Leave out what changes with every release**, such as the project's own
+  version number and checksums. The version of a dependency that the project
+  requires does belong.
 - Use plain YAML, with no anchors, aliases or tags. Quote versions: `"5.0"`.
 
 ## Before you finish
@@ -91,8 +101,10 @@ something true to put in it:
    If you do not have one, ask before installing anything, or say that the
    file has not been validated.
 2. Confirm that every path exists, that every URL opens, and that every name
-   in an `interfaces` or `standards` list matches an entry in that section.
-3. Link the file from `README.md`:
+   in an `interfaces` or `standards` list matches an entry in that section. Try
+   a URL again before you call it broken. Where a package registry's address
+   answers only to a package manager, link its setup file or page.
+3. Link the file from `README.md`, beside its links to the documentation:
 
    ```markdown
    ## Project map
