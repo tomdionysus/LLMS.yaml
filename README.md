@@ -59,6 +59,26 @@ Pebble is, the two ways to use it, where its protocol is defined and which
 outside standard it rests on. So can an agent, which is the point: there is
 one document, and it is not a second set of documentation kept for machines.
 
+## Getting started
+
+Point your coding agent at the prompt. From inside your repository, tell it:
+
+```
+Read https://tomdionysus.github.io/LLMS.yaml/PROMPT.md and follow it to set up
+this project's LLMS.yaml.
+```
+
+[`PROMPT.md`](PROMPT.md) tells the agent what the file is for, what to put in
+it and how to check it. If your agent cannot open URLs, paste the file's
+contents instead.
+
+Then read the result. The agent can find your interfaces and your documents,
+but only you know why the project exists, what it will not do and which route
+you would choose. Those are the lines most worth correcting.
+
+To write one by hand, or to understand what the agent wrote, see
+[Adopting it](#adopting-it).
+
 ## How it works
 
 **It is an index.** A manifest says where the authoritative material is and
@@ -296,6 +316,7 @@ validates now may need changing after a later release.
 | Path | What it is |
 |---|---|
 | [`LLMS.yaml`](LLMS.yaml) | This project's own manifest. |
+| [`PROMPT.md`](PROMPT.md) | A prompt that has a coding agent write a manifest. |
 | [`schema/v1.yaml`](schema/v1.yaml) | The schema, with every field described. |
 | [`docs/specification.md`](docs/specification.md) | The normative definition. |
 | [`docs/rationale.md`](docs/rationale.md) | Why the convention is shaped as it is. |

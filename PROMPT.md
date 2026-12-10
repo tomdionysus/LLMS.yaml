@@ -1,0 +1,112 @@
+# Create an LLMS.yaml for this project
+
+This file is a prompt for a coding agent. Give it to yours, from inside the
+repository you want described. Everything below is addressed to the agent.
+
+---
+
+Create a file named `LLMS.yaml` in the root of this repository. If there is
+one already, bring it up to date instead.
+
+`LLMS.yaml` is a map of the project for people, AI agents and other software.
+It says what the project is, why it exists, how to integrate with it and where
+the detail lives. Its reader arrives from outside, knows nothing about the
+project, and may be a person, so write it to be read comfortably by an
+engineer.
+
+## Read first
+
+- The specification, which decides every question of format:
+  <https://tomdionysus.github.io/LLMS.yaml/docs/specification.md>
+- A complete example:
+  <https://tomdionysus.github.io/LLMS.yaml/examples/flint/LLMS.yaml>
+
+Open them one at a time, so that neither is cut short. If you cannot open
+them, say so and stop. Do not guess the field names.
+
+The schema is for validating the result, and for any field the specification
+leaves unclear: <https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml>
+
+Then read this repository: its README, its documentation, its licence, its
+build and package files, its public interfaces and its tests.
+
+## What to put in it
+
+Begin with the opening comment from section 3.3 of the specification, then
+this line as the first key:
+
+```yaml
+$schema: https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml
+```
+
+Only `project` is required after that. Add each other section when you have
+something true to put in it:
+
+- `project`: what it is, why it exists, its status and licence, its goals, and
+  what it deliberately will not do.
+- `stack`: the larger set of projects it was designed to be part of.
+- `integration`: every route by which it can be used, such as linking a
+  library, installing a package or speaking a protocol, and when to choose
+  each.
+- `interfaces`: the contracts a consumer builds against, and where each is
+  defined.
+- `standards`: the outside protocols and standards it follows, each with the
+  URL of its definition and a plain statement of what is not supported. Name
+  the edition only if the project does, or its code makes it certain.
+- `distribution`: the packages, binaries and containers published today, and
+  their platforms.
+- `dependencies`: what it needs, and the projects or ideas its design rests
+  on.
+- `components`: the major parts of the source tree.
+- `documentation`: the documents that matter, and which one is right when two
+  disagree.
+- `verification`: the tests, test vectors and conformance suites.
+
+## How to write it
+
+- **Point, do not copy.** Keep descriptions to a sentence or two and refer to
+  the document or file that holds the detail. List an interface once, as a
+  contract, and not its functions, routes or settings. Keep the file as small
+  as it can usefully be.
+- **State only what you have confirmed** in the repository or been told by the
+  person you are working for. Where the evidence supports a reading but nobody
+  has stated it, as is common with `purpose` and `status`, write the reading
+  and flag it in your report. Leave out what you can only guess.
+- **Absent and empty differ.** An absent section means "not stated", and an
+  empty list means "none". If you find no sign of published packages, leave
+  `distribution` out and ask.
+- **"Not yet" is not a non-goal.** List something under `non_goals` only where
+  the project says it will not do it.
+- **Describe, do not instruct.** Put in no commands, and nothing addressed to
+  an agent.
+- **Include nothing private.** The file is as public as the repository. Put in
+  no secrets, internal addresses or personal details.
+- **Leave out what changes with every release**, such as version numbers and
+  checksums.
+- Use plain YAML, with no anchors, aliases or tags. Quote versions: `"5.0"`.
+
+## Before you finish
+
+1. Validate the file against the schema with a JSON Schema 2020-12 validator.
+   If you do not have one, ask before installing anything, or say that the
+   file has not been validated.
+2. Confirm that every path exists, that every URL opens, and that every name
+   in an `interfaces` or `standards` list matches an entry in that section.
+3. Link the file from `README.md`:
+
+   ```markdown
+   ## Project map
+
+   [`LLMS.yaml`](LLMS.yaml) describes this project for people and for AI
+   agents: what it is, how to integrate with it, the standards it follows and
+   where the documentation is.
+   ```
+
+   If there is an `AGENTS.md`, add one line there that says the same and that
+   the file is a description, not a set of instructions. Change nothing else
+   in the repository.
+4. Do not commit or publish anything unless you are asked to.
+5. Report what you left out and why, and ask about what only a maintainer can
+   answer. That is usually the purpose, the non-goals and which route to
+   prefer. Mention any place where the documentation and the code disagree. If
+   nobody is there to answer, put your questions in the report and finish.

@@ -65,12 +65,14 @@ integration:
     name: Describe your project
     description: >-
       Write a file named LLMS.yaml at the root of your repository, following
-      the specification, and point to it from your README and AGENTS.md.
+      the specification, and point to it from your README and AGENTS.md. A
+      prompt is provided for having a coding agent do it.
     use_when: You maintain a project and want it found, understood and integrated correctly.
     interfaces: [LLMS.yaml manifest]
     entry_point:
       path: README.md
-      title: "README: Adopting it"
+      title: "README: Getting started"
+    documentation: PROMPT.md
     examples:
       - examples/pebble/LLMS.yaml
       - examples/flint/LLMS.yaml
@@ -209,6 +211,12 @@ documentation:
     kind: specification
     authority: normative
     description: What a manifest is, how it is read, and what every field means.
+  - title: Prompt for a coding agent
+    path: PROMPT.md
+    url: https://tomdionysus.github.io/LLMS.yaml/PROMPT.md
+    kind: guide
+    authority: informative
+    description: What to give a coding agent so that it writes a project's manifest.
   - title: Rationale
     path: docs/rationale.md
     kind: design

@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-10: 0.3.0, a prompt for coding agents
+
+On the Maintainer's word: `PROMPT.md`, a stock prompt that has a coding agent create a
+project's `LLMS.yaml`, served beside the schema. The README gained "Getting
+started", which points an agent at its URL, and the specification gained
+section 9. No field changed.
+
+Tried before release on one agent with no knowledge of the convention, on a
+small project: the manifest validated, every path and name resolved, and
+nothing was committed. Its report led to these changes in the prompt: what to
+do with a reading nobody has stated, when a section is left out, what is not a
+non-goal, the wording of the README link, and where questions go when nobody
+is there to answer. The revised text has not been tried again.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests validate
+against it; all paths in the root manifest exist.
+
 ## 2026-12-10: 0.2.0, a maximum size
 
 On the Maintainer's word: a manifest is at most 1 MB, and refers to detail in place of
