@@ -9,8 +9,10 @@ manifest means, so the rules are few and strict.
 - [`docs/specification.md`](docs/specification.md) is the normative text.
 - [`docs/rationale.md`](docs/rationale.md) gives the reasons behind it. A
   proposal is weighed against those reasons, so say which of them it serves.
-- The [README](README.md) explains the convention and is the adoption guide.
-  A change to the format changes it too.
+- The [README](README.md) introduces the convention and stays short. The guides
+  are in `docs/`: [agents](docs/agents.md), [writing](docs/writing.md),
+  [checking](docs/checking.md) and [reading](docs/reading.md). A change to the
+  format changes those it touches, and [`PROMPT.md`](PROMPT.md).
 - `TODO/ACTIVE.md` is the plan and the list of decisions already taken.
 
 ## The tests a change must pass
@@ -33,8 +35,8 @@ The specification, the schema and the examples say the same thing. A change to
 one is a change to all three, in one commit:
 
 - a field added to `schema/v1.yaml` has a description there, a row in the
-  specification, and a use in `examples/flint/LLMS.yaml`; the README's own
-  examples are kept valid;
+  specification, and a use in `examples/flint/LLMS.yaml`; the
+  examples in the README and the guides are kept valid;
 - every manifest in the repository, the root `LLMS.yaml` included, validates
   against the schema:
 

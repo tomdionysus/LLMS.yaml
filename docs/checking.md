@@ -1,0 +1,55 @@
+# Checking a manifest
+
+There are [three levels](specification.md#36-checking-a-manifest) of checking.
+The first is enough to start with.
+
+## Against the schema
+
+Any JSON Schema 2020-12 validator does this. With
+[check-jsonschema](https://github.com/python-jsonschema/check-jsonschema):
+
+```
+check-jsonschema \
+  --schemafile https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml \
+  LLMS.yaml
+```
+
+An editor that runs the [YAML Language Server][yls], version 1.24.0 or later,
+validates and completes a manifest from its `$schema` line with no
+configuration.
+
+[yls]: https://github.com/redhat-developer/yaml-language-server
+
+## Against the repository
+
+A schema cannot see that a path is broken or that a name matches nothing. The
+[checker](../checker/) in this repository can, and it checks the schema as well.
+It needs Python 3.9 or later. From a checkout of this repository:
+
+```
+python3 -m venv venv
+venv/bin/pip install -r checker/requirements.txt
+venv/bin/python checker/check.py /path/to/your/project/LLMS.yaml
+```
+
+It opens no URL and runs nothing from your project. It ends with status 0 when
+the manifest passes and 1 when it does not, so it can run in continuous
+integration.
+
+Without it, confirm by eye that:
+
+- every path names something that exists;
+- every name in an `interfaces` or `standards` list matches an entry of that
+  section exactly, and every `provided_by` names one dependency;
+- the opening comment is present and `$schema` is the first key;
+- the file is under 1 MB.
+
+## The links
+
+Open each URL, or run any link checker you already use. A site may refuse a
+program and answer a person, so look before you call a link broken.
+
+## What no tool can check
+
+That the manifest is true, and that nothing in it could be a link instead. Read
+it for that.
