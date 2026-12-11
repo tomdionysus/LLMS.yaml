@@ -120,6 +120,7 @@ interfaces:
     versions: ["1"]
     specification:
       - path: docs/specification.md
+        # When two documents disagree, normative wins, then reference, then informative.
         authority: normative
       - path: schema/v1.yaml
         authority: reference

@@ -61,6 +61,16 @@ reader:
 - **Ideas you depend on.** If your design follows a paper or another project,
   list it as a `conceptual` dependency. No build file will.
 
+If you give a document an `authority`, explain the word in a comment the first
+time, for a reader who has never seen the schema:
+
+```yaml
+documentation:
+  - path: docs/protocol.md
+    # When two documents disagree, normative wins, then reference, then informative.
+    authority: normative
+```
+
 Leave out what a user of the project never meets, such as libraries that only
 the tests need.
 
