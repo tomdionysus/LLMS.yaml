@@ -54,6 +54,10 @@ reader:
 - **What does not work.** Say what you leave out of a standard in
   `conformance`, what you refuse on purpose in `deviations`, and what cannot be
   used yet in `availability`. Readers trust a manifest that admits a gap.
+- **Known faults.** In `constraints`, say in words that a limit is a fault to
+  be fixed, and link the issue, so that nobody takes it for a choice.
+- **Where an interface is really defined.** If that is a header's comments or
+  the code itself, point `specification` at the file and mark it `normative`.
 - **Dependency versions**, as a number or a range and not in words.
 - **What an upgrade breaks.** List your changelog under `documentation`.
 - **Evidence.** List the test behind a limit or a guarantee under
