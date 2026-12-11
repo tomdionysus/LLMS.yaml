@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-11: step 5, identity across repositories
+
+The Maintainer ruled on the design on 2026-12-10, and real projects now use it.
+
+Gate: of the 19 published manifests read, Dannan's and Mimir's name each other
+by the URL of the other's manifest, as do two packages of Macha. Three
+interfaces name a provider and an interface that is in the provider's own
+manifest.
+
 ## 2026-12-11: the visualiser holds still, and can be linked to
 
 On the Maintainer's word, on `develop` and at `https://tomcully.com/llms/`. No
