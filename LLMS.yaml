@@ -26,12 +26,12 @@ project:
     source and without knowing the convention beforehand.
   kind: specification
   status: experimental
-  version: "0.8.0"
+  version: "0.9.0"
   license: CC-BY-4.0 AND MIT
   repository: https://github.com/tomdionysus/LLMS.yaml
   homepage: https://tomdionysus.github.io/LLMS.yaml/
   manifest: https://raw.githubusercontent.com/tomdionysus/LLMS.yaml/HEAD/LLMS.yaml
-  checked_against: "0.8.0"
+  checked_against: "0.9.0"
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
@@ -95,8 +95,8 @@ integration:
     description: >-
       Check a manifest against the schema with any JSON Schema 2020-12
       validator, or in an editor that runs the YAML language server. The
-      checker in this repository does that, and also finds broken paths and
-      names that match nothing.
+      checker in this repository does that, finds broken paths and names that
+      match nothing, and notes fields that the schema does not define.
     use_when: You are writing a manifest, or checking one in continuous integration.
     interfaces: [LLMS.yaml schema, Checker command line]
     entry_point: schema/v1.yaml
@@ -320,3 +320,10 @@ verification:
     path: checker/test_check.py
     kind: tests
     description: One altered manifest for each rule of section 3.6, and this repository's own manifests.
+  - title: Visualiser tests
+    path: visualiser/test/
+    kind: tests
+  - title: Checks on GitHub
+    path: .github/workflows/checks.yml
+    kind: tests
+    description: Runs every check above on each change to develop, and before anything is published.
