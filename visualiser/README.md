@@ -37,6 +37,7 @@ from its release on GitHub.
 | Open out a crowded graph        | Move the "Distance" slider to the right  |
 | Have a plain floor              | Turn "Reflections" off                   |
 | Return to where you were        | Press "Back", in the detail or browser   |
+| Send someone a project          | Press the share icon beside it           |
 | Take a project out              | Press "Remove" beside it in the list     |
 | Take everything out             | Press "Remove all"                       |
 
@@ -56,8 +57,13 @@ names it says of it, and says which. A picture is shown if there is one.
 pages read it. The detail of every project that has an address has a button that
 goes there.
 
-To send someone a project, add `?repo=owner/name` to the page's address. It
-takes whatever the box does, and more than one if you repeat it:
+The share icon copies a link that opens a project. There is one beside each
+project in the detail, and one beside "Open" for the project in view, or for
+what you have typed. A project with no repository or manifest of its own has
+none, as a link could not open it.
+
+You can write such a link yourself. `?repo=` takes whatever the box does, and
+more than one if you repeat it:
 
 ```
 https://tomcully.com/llms/?repo=tomdionysus/lir

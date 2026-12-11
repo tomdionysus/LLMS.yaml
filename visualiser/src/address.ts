@@ -58,3 +58,12 @@ export function addressTyped(text: string): Address | undefined {
   if (/^[\w-]+\/[\w.-]+$/.test(typed)) return addressOf(`https://github.com/${typed}`);
   return addressOf(/^[a-z][a-z0-9+.-]*:/i.test(typed) ? typed : `https://${typed}`);
 }
+
+/** A link to the visualiser's own page that opens the project with this manifest, if a link can. */
+export function linkTo(page: string, manifest: string | undefined): string | undefined {
+  if (manifest === undefined) return undefined;
+  // The shortest way to write it that leads back to the same manifest.
+  const home = repositoryOf(manifest);
+  const asked = [home?.replace("https://github.com/", ""), home, manifest].find((one) => one !== undefined && addressTyped(one)?.manifest === manifest);
+  return asked === undefined ? undefined : `${page}?repo=${encodeURIComponent(asked).replaceAll("%2F", "/").replaceAll("%3A", ":")}`;
+}

@@ -17,6 +17,7 @@
     <input id="typed" type="text" required autocomplete="off" autocapitalize="off" spellcheck="false"
       aria-label="A repository" placeholder="github.com/owner/repository">
     <button type="submit">Open</button>
+    <button id="share" class="share" type="button" hidden></button>
   </form>
   <p id="refused" role="alert" hidden></p>
   <details id="loaded" open hidden>
@@ -56,6 +57,8 @@
   </nav>
   <div id="body"></div>
 </aside>
+
+<p id="said" role="status"></p>
 
 <footer>
   <nav id="trail" aria-label="Where you have been"></nav>

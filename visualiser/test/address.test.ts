@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Tom Cully. MIT License; see LICENSE in the repository root.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addressOf, addressTyped, webLink } from "../src/address.ts";
+import { addressOf, addressTyped, linkTo, webLink } from "../src/address.ts";
 import { readView, writeView } from "../src/view.ts";
 
 const RAW = "https://raw.githubusercontent.com/stone/flint/HEAD/LLMS.yaml";
@@ -24,6 +24,17 @@ test("what is not a place to look is refused", () => {
     assert.equal(addressTyped(typed), undefined, typed);
   for (const link of ["javascript:alert(1)", "http://example.org/", "https://a:b@example.org/", "/docs", undefined])
     assert.equal(webLink(link), undefined, link);
+});
+
+test("a link to a project is short, and opens the same manifest", () => {
+  const page = "https://example.org/see/";
+  assert.equal(linkTo(page, RAW), `${page}?repo=stone/flint`);
+  assert.equal(linkTo(page, "https://bitbucket.org/stone/flint/raw/HEAD/LLMS.yaml"), `${page}?repo=https://bitbucket.org/stone/flint`);
+  for (const manifest of [RAW, RAW.replace("HEAD", "develop"), "https://example.org/a/LLMS.yaml", "https://example.org/a%20b&c/LLMS.yaml"]) {
+    const asked = new URL(linkTo(page, manifest)!).searchParams.getAll("repo");
+    assert.deepEqual(asked.map((one) => addressTyped(one)?.manifest), [manifest]);
+  }
+  for (const manifest of [undefined, "file:flint", "https://example.org/flint"]) assert.equal(linkTo(page, manifest), undefined, manifest);
 });
 
 test("a view survives the page's address", () => {

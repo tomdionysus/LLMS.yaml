@@ -2,6 +2,7 @@
 // The composition root: it builds every part, joins them, and runs the page.
 
 import { OrbitCamera, Pointer } from "tenkai";
+import { linkTo } from "./address.ts";
 import { Faces } from "./adapters/faces.ts";
 import { Page } from "./adapters/page.ts";
 import { Picture } from "./adapters/picture.ts";
@@ -199,6 +200,16 @@ const page = new Page(document, graph, {
     dirty = true;
   },
   closed: () => show(true),
+  link: (manifest) => linkTo(location.origin + location.pathname, manifest),
+  // A page that is not served securely has no clipboard.
+  copy: async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  },
   back: () => history.back(),
   forward: () => history.forward(),
 });
