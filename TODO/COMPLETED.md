@@ -11,8 +11,10 @@ release. `visualiser.md` has the reasons.
   third of the window, with nothing in front of it.
 - `?repo=owner/name` opens a project. Distance reaches five times farther. The
   detail has Back and Forward, and a switch stops every animation.
+- Share buttons copy a link to a project. Pictures used a stand-in for the
+  clipboard, so the copy itself is untried.
 
-Gate: the visualiser's 66 tests and its typecheck pass; pictures of the page
+Gate: the visualiser's 67 tests and its typecheck pass; pictures of the page
 were looked at by night and day, at three widths and at both ends of Distance;
 the four files served in public have the sums of the build, also with a query.
 

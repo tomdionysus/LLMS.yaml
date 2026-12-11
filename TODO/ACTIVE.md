@@ -9,8 +9,6 @@ they land.
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-0. This session: ask the Maintainer whether to commit, push and put live the
-   share buttons of `visualiser.md`.
 1. This session: answer the projects' questions about the format, and tell the
    session that coordinates them of a live file that fails the checker or of a
    `manifest` link that does not open. Every project the Maintainer ordered to
