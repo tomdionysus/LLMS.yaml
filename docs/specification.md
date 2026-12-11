@@ -676,7 +676,7 @@ list. It is a table of contents for the source tree, not a design document.
 |---|---|---|
 | `name` | yes | The component's name. |
 | `description` | yes | What it is responsible for. |
-| `path` | | Where it lives in the repository. A path. |
+| `path` | | Where it lives in the repository. A path, or a list of paths. |
 | `interfaces` | | Names of the entries under `interfaces` it provides or uses. |
 | `documentation` | | Where it is documented. References. |
 

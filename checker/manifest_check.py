@@ -256,8 +256,12 @@ def _paths(data: dict):
             for at, item in _listed(listed, where + (name,)):
                 yield from _target(item, at)
     for where, entry in _entries(data, "components"):
+        at = where + ("path",)
         if isinstance(entry.get("path"), str):
-            yield where + ("path",), entry["path"]
+            yield at, entry["path"]
+        for item_at, item in _listed(entry.get("path"), at):
+            if isinstance(item, str):
+                yield item_at, item
     for section in ("documentation", "verification"):
         for at, item in _listed(data.get(section), (section,)):
             yield from _target(item, at)
