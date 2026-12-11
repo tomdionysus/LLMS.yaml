@@ -3,27 +3,22 @@
 Last updated: 2026-12-11. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-11: 0.9.0 is out)
+## Resume here (2026-12-11: 0.10.0 is out)
 
-**0.9.0 is the latest release**, on `origin` and `forge`, and served by GitHub
+**0.10.0 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
 1. This session: answer the projects' questions about the format, and tell the
    session that coordinates them of a live file that fails the checker or of a
    `manifest` link that does not open. Every project the Maintainer ordered to
-   have a live `LLMS.yaml` has one. The 19 copies fetched by
+   have a live `LLMS.yaml` has one. The 20 copies fetched by
    2026-12-11 pass; `build/live.py` with the repository names fetches and
    checks again.
-2. The Maintainer: the word for the next release. `distribution.images`, seven
-   words for `transports` and the advice on hardware are not published: the
-   served schema is still 0.9.0, where `images` is an unknown field.
-3. Projects use 0.10.0 once it is out, `distribution.images` above all, since
+2. Projects use 0.10.0, `distribution.images` above all, since
    only one has tried it. This session then asks the Maintainer again about step
    6, version 1.0.0. Steps 1 to 5 are met, every suggestion and open question is
    ruled on, and the editor check passes.
-4. The Maintainer, in the corvus-radioberry session: that project's manifest
-   passes the checker and is not committed.
 
 Three local files, not in git and with no other copy, hold the projects' reports
 on the format, so do not delete `build/suggestions/` or `build/skeleton/`:
