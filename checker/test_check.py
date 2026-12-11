@@ -162,6 +162,15 @@ class Rules(unittest.TestCase):
         lost = self.altered("  - docs/wire.md", "  - docs/lost.md")
         self.assertEqual(self.problems(lost, paths=False), [])
 
+    def test_a_component_in_several_directories(self):
+        self.assertEqual(self.problems(self.altered("path: docs/\n", "path: [docs/, examples/]\n")), [])
+        listed = "path:\n      - docs/\n      - {}\n"
+        self.only(self.altered("path: docs/\n", listed.format("lost/")), 26, "manifest", "does not exist")
+        self.only(self.altered("path: docs/\n", listed.format("examples")), 26, "manifest", "is a directory")
+        self.only(self.altered("path: docs/\n", listed.format("../secret/")), 26, "schema", "inside the repository")
+        self.only(self.altered("path: docs/\n", "path: ../secret/\n"), 24, "schema", "inside the repository")
+        self.only(self.altered("path: docs/\n", "path: []\n"), 24, "schema", "path")
+
     def test_a_path_out_of_the_repository_is_not_followed(self):
         files = FakeFiles(self.altered("  - docs/wire.md", "  - ../secret").encode())
         found = Checker(files, self.schema).check("LLMS.yaml")

@@ -829,8 +829,13 @@ properties:
           type: string
           minLength: 1
         path:
-          description: Where it lives in the repository.
-          $ref: "#/$defs/path"
+          description: Where it lives in the repository. One path, or a list of paths.
+          oneOf:
+            - $ref: "#/$defs/path"
+            - type: array
+              minItems: 1
+              items:
+                $ref: "#/$defs/path"
         interfaces:
           description: The names of the entries under "interfaces" it provides or uses.
           $ref: "#/$defs/strings"

@@ -255,7 +255,7 @@ components:
     interfaces: [MQTT listener, MQTT listener for browsers]
   - name: Sessions
     description: Keeps each client's session and subscriptions in Pebble.
-    path: flint/session/
+    path: [flint/session/, flint/subscription/]
     interfaces: [State store]
   - name: Router
     description: Carries a published message to every node with a matching subscriber.
