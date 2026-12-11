@@ -19,6 +19,10 @@ const FOV = Math.PI / 4;
 const FARTHEST = 21;
 const FARTHEST_OF_ALL = 70;
 const GLIDE = 1.6;
+/** Seconds for a light on a line to reach the place of the next. */
+const FLOW = 3.6;
+/** Milliseconds between pictures when only those lights move, which is slow enough to spare the battery. */
+const SPARE = 30;
 
 const canvas = document.querySelector("canvas")!;
 const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -42,8 +46,10 @@ let night = wanted;
 let ground = -6;
 let reflecting = 1;
 let reflection = 1;
+let flow = 0;
 let dirty = true;
 let last = 0;
+let drawn = 0;
 /** All the projects are shown, and not the focus. */
 let whole = false;
 /** The person has moved the view themselves, so that it is theirs to place. */
@@ -243,7 +249,10 @@ function draw(now: number): void {
   requestAnimationFrame(draw);
   const seconds = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;
-  if (!dirty && !stage.moving && !camera.moving) return;
+  const flowing = !calm.matches && graph.projects().length > 1 && now - drawn >= SPARE;
+  if (!dirty && !stage.moving && !camera.moving && !flowing) return;
+  if (!calm.matches) flow = (flow + Math.min(100, now - drawn) / 1000 / FLOW) % 1;
+  drawn = now;
   dirty = false;
   stage.step(seconds);
   // The panels have just come to rest: look again for the clearest place, unless the person chose one.
@@ -269,7 +278,7 @@ function draw(now: number): void {
   }
   picture.draw(
     { matrix: camera.matrix(matrix), eye: camera.eye, ...camera.axes, fov: FOV, distance: camera.distance },
-    { sheets, threads: stage.threads(), agents: stage.agents(), look: between(night), ground, spread: layout.spread, reflection },
+    { sheets, threads: stage.threads(), agents: stage.agents(), look: between(night), ground, spread: layout.spread, reflection, flow },
   );
 }
 

@@ -28,6 +28,8 @@ export interface Room {
   spread: number;
   /** How much of the panels the floor gives back, from 0 to 1. */
   reflection: number;
+  /** How far the lights on the lines have run towards the place of the next, from 0 to 1. */
+  flow: number;
 }
 
 const PIECES = 40;
@@ -165,10 +167,10 @@ export class Picture {
     });
   }
 
-  #line(view: Eye, { look, spread }: Room, thread: Thread, window: readonly [number, number]): void {
+  #line(view: Eye, { look, spread, flow }: Room, thread: Thread, window: readonly [number, number]): void {
     const { from, middle, to, shown, near, stack } = thread;
     const strength = (stack ? 0.85 : 0.5) * (0.3 + 0.7 * near) * this.#fade(view, spread, middle);
-    this.#ribbon(view, look, { from, middle, to }, [0, shown], look.thread, strength, stack ? 0.05 : 0.03, 0, window);
+    this.#ribbon(view, look, { from, middle, to }, [0, shown], look.thread, strength, stack ? 0.05 : 0.03, 0, window, flow);
   }
 
   #errand(view: Eye, look: Look, agent: Agent, window: readonly [number, number]): void {
@@ -181,8 +183,8 @@ export class Picture {
   }
 
   #ribbon(view: Eye, look: Look, line: { from: Point; middle: Point; to: Point }, span: readonly number[], tint: Colour,
-    strength: number, wide: number, tail: number, window: readonly [number, number]): void {
+    strength: number, wide: number, tail: number, window: readonly [number, number], flow = 0): void {
     const thin = 5 * Math.max(1, window[1] / 1100);
-    this.#thread.draw(view.matrix, { ...line, span, window, tint, strength, wide, thin, tail, shine: look.shine });
+    this.#thread.draw(view.matrix, { ...line, span, window, tint, strength, wide, thin, tail, flow, shine: look.shine });
   }
 }
