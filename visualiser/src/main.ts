@@ -13,6 +13,7 @@ import { face, frame, type Lens, type Place } from "./frame.ts";
 import { Graph } from "./graph.ts";
 import { Layout, type Point } from "./layout.ts";
 import { between } from "./look.ts";
+import { Settings } from "./settings.ts";
 import { Stage } from "./stage.ts";
 import { Visit } from "./visit.ts";
 
@@ -36,6 +37,9 @@ const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPre
 if (!gl) throw new Error("This page needs WebGL 2.");
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const store = new BrowserStore(() => localStorage, "llms-yaml-visualiser.");
+const settings = new Settings(store);
+const chosen = settings.chosen;
 const graph = new Graph();
 const layout = new Layout();
 const stage = new Stage(graph, layout);
@@ -44,20 +48,20 @@ const visit = new Visit(graph, crawler, stage, {
     push: (hash, step) => history.pushState(step, "", hash),
     replace: (hash, step) => history.replaceState(step, "", location.pathname + hash),
   },
-  new BrowserStore(() => localStorage, "llms-yaml-visualiser."));
+  store);
 const picture = new Picture(gl, new Faces(gl, document.createElement("canvas"), document.createElement("canvas"), () => { dirty = true; }));
 const camera = new OrbitCamera({ distance: 26, yaw: 0.35, pitch: 0.3, fov: FOV, nearest: 3, farthest: FARTHEST_OF_ALL, lowest: -0.25, highest: 1.3, far: 5000 });
 
 /** How many times as far apart as they settle the panels are to hang. */
-let spread = USUAL;
-/** 1 with the light off, which is how the page begins, and 0 with it on. */
-let wanted = 1;
+let spread = spreadAt(chosen.distance ?? 0);
+/** 1 with the light off, which is how a first visit begins, and 0 with it on. */
+let wanted = chosen.night === false ? 0 : 1;
 let night = wanted;
-let reflecting = 1;
-let reflection = 1;
+let reflecting = chosen.reflections === false ? 0 : 1;
+let reflection = reflecting;
 let flow = 0;
 /** Things move smoothly. Otherwise each is at once where it goes. */
-let animated = !calm.matches;
+let animated = chosen.animations ?? !calm.matches;
 let dirty = true;
 let last = 0;
 let drawn = 0;
@@ -69,6 +73,11 @@ let touched = false;
 let framed = "";
 let home = true;
 let clicked: string | undefined;
+
+/** What a place on the slider, from -1 to 1, stands for. */
+function spreadAt(slide: number): number {
+  return USUAL * RANGE ** slide;
+}
 
 /** The number of a step, as the browser kept it. */
 const stepOf = (state: unknown): number | undefined => (typeof state === "number" ? state : undefined);
@@ -184,6 +193,7 @@ const page = new Page(document, graph, {
   light: () => {
     wanted = 1 - wanted;
     page.night(wanted === 1);
+    settings.choose({ night: wanted === 1 });
     dirty = true;
   },
   remove: (id) => leave(() => visit.remove(id)),
@@ -193,10 +203,17 @@ const page = new Page(document, graph, {
     page.close();
     show();
   },
-  spread: (slide) => apart(USUAL * RANGE ** slide),
-  animate,
+  spread: (slide) => {
+    apart(spreadAt(slide));
+    settings.choose({ distance: slide });
+  },
+  animate: (on) => {
+    animate(on);
+    settings.choose({ animations: on });
+  },
   reflect: (on) => {
     reflecting = on ? 1 : 0;
+    settings.choose({ reflections: on });
     dirty = true;
   },
   closed: () => show(true),
@@ -274,7 +291,11 @@ function animate(on: boolean): void {
   page.moving(on);
   dirty = true;
 }
-calm.addEventListener("change", () => animate(!calm.matches));
+// What the person now asks of the whole system comes after what they chose here before.
+calm.addEventListener("change", () => {
+  animate(!calm.matches);
+  settings.choose({ animations: undefined });
+});
 
 const matrix = new Float32Array(16);
 let told = "";
@@ -318,10 +339,13 @@ function draw(now: number): void {
   );
 }
 
+page.night(wanted === 1);
+page.apart(chosen.distance ?? 0);
+page.reflecting(reflecting === 1);
 animate(animated);
 resize();
-layout.spreadTo(USUAL, true);
-camera.farthest = FARTHEST_OF_ALL * USUAL;
+layout.spreadTo(spread, true);
+camera.farthest = FARTHEST_OF_ALL * Math.max(1, spread);
 stage.facing(camera.yaw);
 const step = stepOf(history.state) ?? 0;
 history.replaceState(step, "");

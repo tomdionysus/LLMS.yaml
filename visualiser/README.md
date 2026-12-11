@@ -71,7 +71,8 @@ https://tomcully.com/llms/?repo=tomdionysus/lir
 
 The address of the page also holds what you opened, so it can be kept or sent to
 someone. The browser also keeps what is loaded, so it is there again on your
-next visit. "Remove all" clears it.
+next visit. "Remove all" clears it. Day or Night, Distance, Reflections and
+Animations stay as you set them.
 
 A file that you drop is read and kept in your browser and sent nowhere, though
 the page then fetches the manifests of the projects it names. It takes the place
