@@ -9,19 +9,21 @@ they land.
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
+0. This session, in this order, all ruled on 2026-12-11:
+   - CI (step 2): `.github/workflows/checks.yml`, pushed to `develop`.
+   - `path` on a component may be a list of directories: specification, schema,
+     an example and the checker in one commit.
+   - The visualiser keeps Day or Night, Distance, Reflections and Animations
+     between visits. The Maintainer sees it before it goes live.
+   - Step 1 in short rounds: the draft choices are put to the Maintainer as
+     questions, a few at a time, each with a recommendation and an example.
 1. This session: answer the projects' questions about the format, and tell the
    session that coordinates them of a live file that fails the checker or of a
    `manifest` link that does not open. Every project the Maintainer ordered to
    have a live `LLMS.yaml` has one. The 15 checked on 2026-12-11 pass and all
    their links open; `build/live.py` with the repository names checks again.
-2. Two real projects, for step 5's gate: refer to each other by the new fields.
-   The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
-   and `transports` on 2026-12-10, to relay. Each project updates its manifest
-   in its own time.
-3. The Maintainer: the review of step 1, and the next review of the
+2. The Maintainer: the review of step 1, and the next review of the
    suggestions.
-4. This session, on the Maintainer's word: the CI of step 2, which runs the
-   checker too.
 
 Running beside this, step 3: real projects are writing manifests, each in its
 own session, and reporting what the format could not say. None reported so far
@@ -91,6 +93,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
    the same one, and change the schema for it.
    Gate: the Maintainer has ruled on the design, and the manifests of two real
    projects refer to each other by it.
+   Met on 2026-12-11: see `COMPLETED.md`.
 6. **Publish version 1.** The Maintainer's act, on their word: merge to `main`
    and tag `1.0.0`. The draft is already served at the schema's URL; this step
    is the promise that it stops changing. Before it, confirm in an editor that a
@@ -157,7 +160,7 @@ The project:
 - From the same review, declined: a field for a specification that only a
   running instance serves, and lists of authorisation scopes. Waiting for a
   second request: a standard's optional features, an interface's URL prefixes,
-  a component in several directories.
+  a component in several directories (since accepted, see below).
 - An interface that only the project itself uses is not listed, and an
   interface's specification may be a planning document where that is what
   defines it today.
@@ -236,6 +239,14 @@ The checker, chosen by this session and open to change:
   examples are.
 - The field is `project.checked_against`, and the README and the specification
   say to check the whole manifest before each release and then set it.
+
+From the questions of 2026-12-11:
+
+- CI runs the project's checks on each push to `develop`, and before `main` is
+  published. The reason: a push to `main` puts the schema at its URL.
+- A component's `path` may be one directory or a list. Two projects had a part
+  in several directories, and no manifest becomes invalid.
+- The visualiser's settings are kept in the browser, like the loaded projects.
 
 ## Draft choices
 
