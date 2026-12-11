@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-12-11: the visualiser holds still, and can be linked to
+
+On the Maintainer's word, on `develop` and at `https://tomcully.com/llms/`. No
+release. `visualiser.md` has the reasons.
+
+- Panels keep their places as others are found. The project in view takes a
+  third of the window, with nothing in front of it.
+- `?repo=owner/name` opens a project. Distance reaches five times farther. The
+  detail has Back and Forward, and a switch stops every animation.
+
+Gate: the visualiser's 66 tests and its typecheck pass; pictures of the page
+were looked at by night and day, at three widths and at both ends of Distance;
+the four files served in public have the sums of the build, also with a query.
+
 ## 2026-12-10: 0.8.0, the visualiser and a project's version
 
 On the Maintainer's word.
