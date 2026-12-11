@@ -43,6 +43,10 @@ The list holds what you opened and every project whose manifest was read.
 Removing one also takes out what only it named. It stays out until you open it
 again, and the browser's "back" undoes a removal.
 
+A line joins two projects when one names the other. The light that runs along it
+goes from the one that names to the one that is named, and stands still if your
+system is set to reduce motion.
+
 A blue panel is a project with an `LLMS.yaml`, and gives its version if the
 manifest does. A gold one has none: the panel then shows what its README says,
 or else its repository's description, its web page's, or what the manifest that

@@ -103,7 +103,10 @@ void main() {
 }`,
 };
 
-/** A line, or with `tail` the light that an agent leaves on it, as a ribbon that always faces the viewer. */
+/**
+ * A line, or with `tail` the light that an agent leaves on it, as a ribbon that always faces the viewer.
+ * Faint lights run along a line to show which way it goes. `flow` is how far they are to the next one's place.
+ */
 export const THREAD = {
   vertex: `${HEAD}
 uniform mat4 view; uniform vec3 from, middle, to; uniform vec2 window, span; uniform float wide, thin;
@@ -121,16 +124,23 @@ void main() {
   gl_Position = here + vec4(side * corner.y * pixels / window * here.w, 0.0, 0.0);
 }`,
   fragment: `${HEAD}
-uniform vec3 tint; uniform float strength, tail, shine;
+uniform vec3 tint; uniform float strength, tail, shine, flow;
 in vec2 at; in float start, end; out vec4 colour;
+const float APART = 5.0;
 void main() {
   float off = abs(at.y);
   float light = exp(-off * off * 40.0) + exp(-off * off * 5.0) * mix(0.16, 0.30, shine);
   light *= 1.0 - smoothstep(0.8, 1.0, off);
+  float run = 0.0;
   if (tail > 0.5) light *= at.x * at.x * at.x * smoothstep(0.5, 1.4, start);
-  else light *= smoothstep(0.7, 2.1, start) * smoothstep(0.7, 2.1, end);
+  else {
+    float place = fract(start / APART - flow);
+    run = pow(place, 6.0) * (1.0 - smoothstep(0.94, 1.0, place));
+    light += exp(-off * off * 12.0) * run * 0.8;
+    light *= smoothstep(0.7, 2.1, start) * smoothstep(0.7, 2.1, end) * (0.5 + 1.6 * run);
+  }
   float cover = min(light * strength, 1.0);
-  colour = vec4(tint * cover, cover * (1.0 - shine));
+  colour = vec4(mix(tint, vec3(1.0), run * 0.55 * shine) * cover, cover * (1.0 - shine));
 }`,
 };
 
