@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 Tom Cully. MIT License; see LICENSE in the repository root. */
 
-:root {
+:root[data-light="day"] {
   --ink: #16303f;
   --soft: #4d6878;
   --accent: #0a6c96;
@@ -9,12 +9,10 @@
   --glass: rgb(250 253 255 / 0.74);
   --edge: rgb(47 131 168 / 0.38);
   --room: #fff;
-  color: var(--ink);
-  background: var(--room);
-  font: 400 15px/1.5 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
 }
 
-:root[data-light="night"] {
+:root {
   --ink: #e2f5ff;
   --soft: #93b6c8;
   --accent: #6ed3fb;
@@ -24,6 +22,9 @@
   --edge: rgb(143 220 255 / 0.30);
   --room: #060d15;
   color-scheme: dark;
+  color: var(--ink);
+  background: var(--room);
+  font: 400 15px/1.5 "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Inter, "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }

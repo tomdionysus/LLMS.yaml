@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en-GB" data-light="day">
+<html lang="en-GB" data-light="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <title>LLMS.yaml visualiser</title>
 <link rel="icon" href="data:,">
@@ -35,10 +36,10 @@
     </label>
   </div>
   <button id="overview" type="button" hidden>See all</button>
-  <button id="light" type="button">Night</button>
+  <button id="light" type="button">Day</button>
 </div>
 
-<main id="welcome">
+<main id="welcome" hidden>
   <h1>See how projects fit together</h1>
   <p>Give it a repository that has an <code>LLMS.yaml</code>, or drop one anywhere on this page. It reads the
   file, then follows it to the projects it names.</p>
