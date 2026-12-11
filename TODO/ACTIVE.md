@@ -9,12 +9,11 @@ they land.
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-1. The Maintainer has ordered every project to put a live `LLMS.yaml` on its
-   default branch. Each project does its own. This session answers questions
-   about the format, and tells the session that coordinates the projects of a
-   live file that fails the checker or of a `manifest` link that does not open.
-   All the public projects that have reported have one, and all pass;
-   `build/live.py` with their repository names checks them again.
+1. This session: answer the projects' questions about the format, and tell the
+   session that coordinates them of a live file that fails the checker or of a
+   `manifest` link that does not open. Every project the Maintainer ordered to
+   have a live `LLMS.yaml` has one. The 15 checked on 2026-12-11 pass and all
+   their links open; `build/live.py` with the repository names checks again.
 2. Two real projects, for step 5's gate: refer to each other by the new fields.
    The session that coordinates the projects was sent the news of 0.6.0, 0.7.0
    and `transports` on 2026-12-10, to relay. Each project updates its manifest

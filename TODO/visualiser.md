@@ -15,7 +15,7 @@ Added since, at the Maintainer's word: a list of the loaded projects, each with
 button that opened Lir is gone; projects with no manifest are gold, with their
 README, description or picture; "BLOCKED" in red for a site that refuses; and a
 button to its site on every detail. `npm run typecheck` is clean
-and `npm test` passes 54 tests, the inversion of control check among them. Seen
+and `npm test` passes 61 tests, the inversion of control check among them. Seen
 by night, by day and at phone width, and with a README's picture, from a clean
 `npm ci`, under the policy it will have in public.
 
@@ -65,10 +65,28 @@ Since 0.8.0, at the Maintainer's word:
 My choices: both controls start afresh on each visit, and at phone width they
 sit at the foot of the page.
 
-The page at `https://tomcully.com/llms/` is the 0.8.0 build until the session
-that keeps tomcully.com puts up `build/llms-prod-3/`, made from `develop` with
-the changes above. To update it, give that session a new directory and its sums,
-then compare the served files with them. The policy it is served under:
+Also since 0.8.0 (the Maintainer, 2026-12-11):
+
+- "Default should be dark mode, and avoid the flash at the start." The page
+  begins by night whatever the system prefers. The HTML, the style and the
+  `color-scheme` all start dark, and the welcome stays hidden until the page
+  knows that nothing is loaded.
+- "Store the loaded modules in LocalStorage." `src/adapters/store.ts` keeps it
+  and `src/visit.ts` says what: every loaded project, what was taken out, the
+  focus, and the text of dropped files, as they can be read nowhere else.
+  Manifests from the web are fetched again, so they are never out of date. A
+  link that somebody sent comes before what was kept, and "Remove all" clears
+  it.
+- "Some subtle animation in the links, to show direction." Faint
+  light runs along each line from the project that names another to the one it
+  names. This replaces, for the lines only, the rule that nothing moves for
+  show. It stands still for a person who asks for reduced motion. The page
+  draws about 30 times a second while only these lights move.
+
+The page at `https://tomcully.com/llms/` is the build in `build/llms-prod-4/`,
+made from `develop` at ff84210, and its served files have the sums.
+To update it, give the session that keeps tomcully.com a new directory and its
+sums, then compare the served files with them. The policy it is served under:
 `default-src 'none'; script-src 'self'; style-src 'self'; img-src data:;
 connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors
 'none'`.
