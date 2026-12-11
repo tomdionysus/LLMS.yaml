@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-11: 0.9.0, what the review settled
+
+On the Maintainer's word. It holds every entry below, down to 0.8.0: a
+component's list of paths, two kinds of interface, the checker's note on unknown
+fields, the explained `authority`, the checks on GitHub, and the visualiser's
+work since 0.8.0. No manifest becomes invalid.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests pass the
+checker; its 27 tests and the visualiser's 72 pass.
+
+## 2026-12-11: the suggestions, second review
+
+The Maintainer ruled on every suggestion received so far. `filesystem` and
+`stylesheet` are Well Known kinds of interface, and the guide and the prompt say
+how to write a known fault and an interface that code defines. No field was
+added.
+
+Gate: the schema is valid, the three manifests here validate, and 27 checker
+tests pass.
+
 ## 2026-12-11: step 1, the review
 
 The Maintainer was asked about the draft choices a few at a time, and confirmed

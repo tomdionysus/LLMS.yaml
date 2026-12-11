@@ -3,9 +3,9 @@
 Last updated: 2026-12-11. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-11: 0.8.0 is out)
+## Resume here (2026-12-11: 0.9.0 is out)
 
-**0.8.0 is the latest release**, on `origin` and `forge`, and served by GitHub
+**0.9.0 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
@@ -15,14 +15,14 @@ order:
    have a live `LLMS.yaml` has one. The 19 copies fetched by
    2026-12-11 pass; `build/live.py` with the repository names fetches and
    checks again.
-2. The Maintainer: the next review of the suggestions, and the word for the next
-   release, which would publish the component paths and the explained
-   `authority`.
-3. Steps 1, 2, 4 and 5 are met. Step 3 is the only gate left before step 6.
+2. Steps 1, 2, 4 and 5 are met, and every suggestion received so far is ruled
+   on. Step 3 is the only gate left before step 6. For it the Maintainer named
+   corvus-radioberry, which is hardware, software and gateware, on 2026-12-11.
+   Its own session writes the manifest, in its own repository, and reports what
+   the format could not say. No such session was open when it was named.
 
 Running beside this, step 3: real projects are writing manifests, each in its
-own session, and reporting what the format could not say. None reported so far
-is a hardware or firmware project, which the gate needs. Three local files, not
+own session, and reporting what the format could not say. Three local files, not
 in git and with no other copy, hold this work, so do not delete
 `build/suggestions/` or `build/skeleton/`:
 
@@ -241,6 +241,14 @@ From the questions of 2026-12-11:
 - A component's `path` may be one directory or a list. Two projects had a part
   in several directories, and no manifest becomes invalid.
 - The visualiser's settings are kept in the browser, like the loaded projects.
+- `filesystem` and `stylesheet` are Well Known kinds of interface. A testing
+  library is an `api`.
+- A file of code may be the normative definition of an interface. The guides
+  say so, and `authority` gains no word for it.
+- Constraints stay plain sentences, and one says in words that it is a known
+  fault. The reason: faults change often and would make a manifest stale.
+- The suggestions that only one project has made gain no field. Each returns if
+  a second project asks for the same thing.
 - The words of `authority` stay, as standards bodies use them, and a comment
   beside the first use explains them to a reader who has no schema.
 - The checker points out a field that the schema does not define, unless its
