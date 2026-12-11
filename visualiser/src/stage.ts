@@ -105,6 +105,7 @@ export class Stage implements Witness {
   #beside = new Map<string, number>();
   #placed = 0;
   #whole = false;
+  #yaw: number | undefined;
   #changing = true;
 
   constructor(graph: Graph, layout: Layout) {
@@ -124,7 +125,7 @@ export class Stage implements Witness {
 
   focus(id: string | undefined): void {
     this.#focus = id === undefined ? undefined : this.#graph.project(id)?.id;
-    this.#layout.hold(this.#focus);
+    if (this.#focus !== undefined && !this.#sheets.has(this.#focus)) this.#hang();
     this.#beside = this.#focus === undefined ? new Map<string, number>() : this.#graph.distances(this.#focus, 1);
     this.#changing = true;
   }
@@ -135,9 +136,26 @@ export class Stage implements Witness {
     this.#changing = true;
   }
 
+  /** Which way the viewer is from the focus. Nothing new hangs in between. Undefined if the focus is not what they look at. */
+  facing(yaw: number | undefined): void {
+    this.#yaw = yaw;
+  }
+
   /** Takes the graph as it is now. */
   refresh(): void {
-    const projects = this.#graph.projects();
+    this.#hang();
+    this.focus(this.#focus);
+  }
+
+  /**
+   * Hangs every project whose place is known. One that was only opened, and is neither read nor linked
+   * yet, has none: it would stay far from the projects that it turns out to be linked to.
+   */
+  #hang(): void {
+    const edges = this.#graph.edges();
+    const linked = new Set(edges.flatMap((edge) => [edge.from, edge.to]));
+    const projects = this.#graph.projects().filter(({ id, state }) =>
+      id === this.#focus || linked.has(id) || (state !== "named" && state !== "reading"));
     const ids = projects.map((project) => project.id);
     const wanted = new Set(ids);
     for (const [id, sheet] of this.#sheets) {
@@ -160,8 +178,8 @@ export class Stage implements Witness {
       });
       this.#placed += 1;
     }
-    this.#layout.arrange(ids, this.#graph.edges());
-    this.focus(this.#focus);
+    const sight = this.#focus === undefined || this.#yaw === undefined ? undefined : { id: this.#focus, yaw: this.#yaw };
+    this.#layout.arrange(ids, edges, sight);
   }
 
   departed(errand: Errand): void {

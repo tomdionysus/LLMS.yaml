@@ -57,7 +57,7 @@ header { left: 20px; width: min(400px, calc(100vw - 40px)); }
 #switches button { padding: 9px 15px; font-weight: 500; }
 #view { display: contents; }
 #view label { display: flex; align-items: center; gap: 10px; padding: 9px 15px; font-weight: 500; }
-#reflections { margin: 0; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+#reflections, #animations { margin: 0; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
 #distance { width: 130px; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
 #switches button:hover, #trail button:hover { border-color: var(--accent); }
 #refused { white-space: pre-line; margin-top: 8px; padding-left: 13px; font-size: 14px; }
@@ -87,11 +87,15 @@ footer { position: fixed; left: 20px; right: 20px; bottom: 18px; display: flex; 
 #trail [aria-current] { color: var(--accent); border-color: var(--accent); }
 #told { font-size: 13px; color: var(--soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-#detail { position: fixed; top: 76px; right: 20px; bottom: 62px; width: min(400px, calc(100vw - 40px)); animation: arrive 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+#detail { position: fixed; display: flex; flex-direction: column; top: 76px; right: 20px; bottom: 62px; width: min(400px, calc(100vw - 40px)); animation: arrive 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
 #close { position: absolute; top: 14px; right: 12px; padding: 4px 8px; font-size: 13px; color: var(--soft); z-index: 1; }
-#body { height: 100%; overflow-y: auto; padding: 22px 24px 28px; overflow-wrap: anywhere; }
+#steps { display: flex; gap: 6px; padding: 12px 60px 0 24px; }
+#steps button { padding: 3px 11px; border: 1px solid var(--edge); border-radius: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+#steps button:hover:enabled { border-color: var(--accent); }
+#steps button:disabled { color: var(--soft); opacity: 0.5; cursor: default; }
+#body { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 24px 28px; overflow-wrap: anywhere; }
 @keyframes arrive { from { opacity: 0; transform: translateX(24px); } }
-@media (prefers-reduced-motion: reduce) { #detail { animation: none; } }
+:root[data-motion="off"] * { animation: none !important; transition: none !important; }
 
 .kind { color: var(--accent); font-size: 13px; font-weight: 600; padding-right: 60px; }
 .kind.bare { color: var(--bare); }
@@ -121,12 +125,17 @@ h3 { margin: 26px 0 4px; font-size: 14px; font-weight: 600; color: var(--soft); 
 .note { color: var(--soft); font-size: 13px; }
 li > .note:not(p) { margin-left: 8px; }
 
+@media (max-width: 1140px) {
+  #view { position: fixed; left: 20px; bottom: 58px; display: flex; gap: 8px; }
+}
+@media (max-width: 900px) {
+  body:has(#detail:not([hidden])) #view { display: none; }
+}
 @media (max-width: 620px) {
   header { top: 68px; }
   #switches { left: 20px; justify-content: flex-end; }
-  #view { position: fixed; left: 20px; right: 20px; bottom: 58px; display: flex; gap: 8px; }
-  #apart { flex: 1; min-width: 0; }
+  #view { right: 20px; flex-wrap: wrap; }
+  #apart { flex: 1 0 100%; }
   #distance { flex: 1; }
-  body:has(#detail:not([hidden])) #view { display: none; }
   #detail { top: 124px; }
 }

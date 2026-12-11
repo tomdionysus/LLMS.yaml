@@ -20,9 +20,13 @@ export interface Wishes {
   overview(): void;
   /** Has the floor give back the panels, or not. */
   reflect(on: boolean): void;
-  /** Hangs the panels this many times as far apart as they settle. */
+  /** Moves things smoothly, or puts them where they go at once. */
+  animate(on: boolean): void;
+  /** Hangs the panels closer or farther apart: from -1, the closest, to 1. */
   spread(amount: number): void;
   closed(): void;
+  back(): void;
+  forward(): void;
 }
 
 /** The most of a README that is shown. The rest is at the repository. */
@@ -55,7 +59,8 @@ export class Page {
     this.#find("open").addEventListener("submit", (event) => {
       event.preventDefault();
       const opened = wishes.open(typed.value);
-      this.#refuse(opened ? "" : "Give a GitHub or Bitbucket repository, or the https URL of an LLMS.yaml.");
+      if (opened) this.#refuse("");
+      else this.misread();
       if (opened) typed.value = "";
       if (opened) typed.blur();
     });
@@ -65,10 +70,14 @@ export class Page {
     distance.addEventListener("input", () => wishes.spread(distance.valueAsNumber / 100));
     const reflections = this.#find<HTMLInputElement>("reflections");
     reflections.addEventListener("change", () => wishes.reflect(reflections.checked));
+    const animations = this.#find<HTMLInputElement>("animations");
+    animations.addEventListener("change", () => wishes.animate(animations.checked));
     this.#find("close").addEventListener("click", () => {
       this.close();
       wishes.closed();
     });
+    this.#find("back").addEventListener("click", () => wishes.back());
+    this.#find("forward").addEventListener("click", () => wishes.forward());
     this.#receive();
     this.#find("clear").addEventListener("click", () => {
       this.#refuse("");
@@ -80,9 +89,19 @@ export class Page {
     return !this.#find("detail").hidden;
   }
 
+  /** What was typed, or a link asked for, is not the address of a project. */
+  misread(): void {
+    this.#refuse("Give a GitHub or Bitbucket repository, or the https URL of an LLMS.yaml.");
+  }
+
   night(on: boolean): void {
     this.#document.documentElement.dataset["light"] = on ? "night" : "day";
     this.#find("light").textContent = on ? "Day" : "Night";
+  }
+
+  moving(on: boolean): void {
+    this.#document.documentElement.dataset["motion"] = on ? "on" : "off";
+    this.#find<HTMLInputElement>("animations").checked = on;
   }
 
   /** What is under the mouse can be pressed. */
@@ -99,6 +118,7 @@ export class Page {
     this.#find("overview").hidden = projects.length < 2;
     this.#find("apart").hidden = projects.length < 2;
     this.#find("floor").hidden = projects.length === 0;
+    this.#find("motion").hidden = projects.length === 0;
   }
 
   /** The projects that are loaded, each with a way to take it out. */
@@ -128,6 +148,16 @@ export class Page {
       if (project === focus) step.setAttribute("aria-current", "true");
       return step;
     }));
+  }
+
+  /** Where "back" and "forward" lead, if anywhere. */
+  steps(back: string | undefined, forward: string | undefined): void {
+    this.#find("steps").hidden = back === undefined && forward === undefined;
+    for (const [id, name, words] of [["back", back, "Back to"], ["forward", forward, "Forward to"]] as const) {
+      const button = this.#find<HTMLButtonElement>(id);
+      button.disabled = name === undefined;
+      button.title = name === undefined ? "" : `${words} ${name}`;
+    }
   }
 
   close(): void {
