@@ -15,7 +15,7 @@ Added since, at the Maintainer's word: a list of the loaded projects, each with
 button that opened Lir is gone; projects with no manifest are gold, with their
 README, description or picture; "BLOCKED" in red for a site that refuses; and a
 button to its site on every detail. `npm run typecheck` is clean
-and `npm test` passes 61 tests, the inversion of control check among them. Seen
+and `npm test` passes 67 tests, the inversion of control check among them. Seen
 by night, by day and at phone width, and with a README's picture, from a clean
 `npm ci`, under the policy it will have in public.
 
@@ -123,12 +123,20 @@ sums, then compare the served files with them. The policy it is served under:
 connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors
 'none'`.
 
+Written and tested on 2026-12-11, neither committed nor live: "Each project in
+the right sidebar needs a share icon link, and there should be another to the
+right of the main Open button, which copies a link to the current domain and
+that project into the clipboard." The one beside "Open" shares what is typed, or
+else the project in view. A project that a link cannot open, because it has no
+repository or manifest address, has no icon. If the browser does not allow the
+copy, the page shows the link instead.
+
 Known: `https://tomcully.com/llms?repo=...`, without the slash after `llms`,
 loses its query on the way to the page. The session that keeps tomcully.com has
 asked the Maintainer whether to mend that now. Links with the slash work.
 
-Also known: a page opened at an address whose focus is not yet read starts at what
-was opened, and not at that focus.
+Also known: a page opened at an address whose focus is not yet read starts at
+what was opened, and not at that focus.
 
 A build that contains the engine is under the engine's licence, the GPL; the
 visualiser's own source stays MIT.
