@@ -3,7 +3,7 @@
 A page that shows projects as a graph built from their manifests, and lets a
 person travel across them. It lives in `visualiser/`.
 
-## Where it stands (2026-12-10)
+## Where it stands (2026-12-11)
 
 Released in 0.8.0. It draws, and the Maintainer has
 approved the look and the movement. Opened on Lir, it reads the published
@@ -15,7 +15,7 @@ Added since, at the Maintainer's word: a list of the loaded projects, each with
 button that opened Lir is gone; projects with no manifest are gold, with their
 README, description or picture; "BLOCKED" in red for a site that refuses; and a
 button to its site on every detail. `npm run typecheck` is clean
-and `npm test` passes 52 tests, the inversion of control check among them. Seen
+and `npm test` passes 54 tests, the inversion of control check among them. Seen
 by night, by day and at phone width, and with a README's picture, from a clean
 `npm ci`, under the policy it will have in public.
 
@@ -51,16 +51,27 @@ Choices made while drawing, for the Maintainer to overrule:
 - Agents are amber, projects with a manifest are blue and those without are a
   pale gold, so that they stand out by day and by night.
 
-Next, in order:
+Since 0.8.0, at the Maintainer's word:
 
-1. The session that keeps tomcully.com: replace the page at
-   `https://tomcully.com/llms/` with the build in `build/llms-prod-2/` (sums in
-   `build/llms-prod-2.sha256`), which shows versions. The Maintainer chose this.
-   The build before it is live and was checked: its files have their sums. The
-   policy it is served under: `default-src 'none'; script-src 'self'; style-src
-   'self'; img-src data:; connect-src https:; base-uri 'none'; form-action
-   'none'; frame-ancestors 'none'`.
-2. This session: compare the served files with the new sums.
+- A "Distance" slider, because complex graphs look cluttered. It sets how far
+  apart the panels hang, from 0.6 to 3 times as far as they settle. Their size
+  and the shape of the graph stay as they are, so nothing has to settle again.
+  The view follows, and a view that the person moved keeps what it shows.
+- The reflections in the floor are half as strong, and a switch turns them off.
+- An entry with no address is taken for the project of the same name elsewhere
+  in the same manifest, so that it does not hang twice. Names are not matched
+  between manifests, where one name may be two projects.
+
+My choices: both controls start afresh on each visit, and at phone width they
+sit at the foot of the page.
+
+The page at `https://tomcully.com/llms/` is the 0.8.0 build until the session
+that keeps tomcully.com puts up `build/llms-prod-3/`, made from `develop` with
+the changes above. To update it, give that session a new directory and its sums,
+then compare the served files with them. The policy it is served under:
+`default-src 'none'; script-src 'self'; style-src 'self'; img-src data:;
+connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors
+'none'`.
 
 Known: a page opened at an address whose focus is not yet read starts at what
 was opened, and not at that focus.
