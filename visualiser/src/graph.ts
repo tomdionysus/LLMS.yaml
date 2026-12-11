@@ -27,6 +27,14 @@ export interface Project {
 export const bare = (project: Project): boolean =>
   project.state === "absent" || (project.address === undefined && project.state !== "read");
 
+/** The URL of the manifest that an entry leads to, and failing that the entry's own web address. */
+function whereabouts(link: Link): { address: string | undefined; page: string | undefined } {
+  return {
+    address: webLink(link.manifest) ?? addressOf(link.repository ?? "")?.manifest ?? addressOf(link.url ?? "")?.manifest,
+    page: webLink(link.repository) ?? webLink(link.url),
+  };
+}
+
 /** All that one project says of another. */
 export interface Edge {
   from: string;
@@ -153,10 +161,12 @@ export class Graph {
     }
   }
 
+  /** An entry with no address of its own is the project that another entry of the manifest gives that name to. */
   #named(by: Project, link: Link): Project | undefined {
-    const address = webLink(link.manifest) ?? addressOf(link.repository ?? "")?.manifest ?? addressOf(link.url ?? "")?.manifest;
-    const id = address ?? webLink(link.repository) ?? webLink(link.url) ?? `${by.id}#${link.name}`;
-    return this.#removed.has(this.#now(id)) ? undefined : this.#add(id, link.name, address, (address && repositoryOf(address)) ?? webLink(link.repository) ?? webLink(link.url));
+    const entries = [link, ...(by.manifest?.links ?? []).filter((other) => other.name === link.name)].map(whereabouts);
+    const { address, page } = entries.find((one) => one.address ?? one.page) ?? whereabouts(link);
+    const id = address ?? page ?? `${by.id}#${link.name}`;
+    return this.#removed.has(this.#now(id)) ? undefined : this.#add(id, link.name, address, (address && repositoryOf(address)) ?? page);
   }
 
   #add(given: string, name: string, address: string | undefined, home: string | undefined): Project {
