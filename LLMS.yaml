@@ -204,7 +204,8 @@ dependencies:
     relationship: optional
     needed_for: [runtime]
     version: "0.5.0"
-    repository: https://github.com/tomdionysus/tenkai
+    url: https://github.com/tomdionysus/tenkai
+    manifest: https://raw.githubusercontent.com/tomdionysus/tenkai/HEAD/LLMS.yaml
     description: >-
       Draws the visualiser, and nothing else uses it. It is under the GPL,
       version 3 or later, and so is a built copy of the visualiser.
