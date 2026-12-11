@@ -258,6 +258,9 @@ Entries under `interfaces` and `standards` are referred to from other sections
 by their `name`. Each name MUST be unique within its section, and a name used
 to refer to an entry MUST match it exactly.
 
+The `package` of an image (section 6.6) MUST match the `name` of an entry under
+`packages`.
+
 An entry under `dependencies` may be referred to by `provided_by` (section
 6.4). The name used MUST then match exactly one dependency.
 
@@ -572,11 +575,11 @@ judging the project needs to know of, and not every one the code touches.
 ### 6.6 `distribution`
 
 What the project publishes for others to install or download. A mapping of
-four lists. Each entry names a real artefact that a reader could fetch, not a
+five lists. Each entry names a real artefact that a reader could fetch, not a
 platform the project might build on. An artefact that cannot be fetched yet is
 listed only with an `availability` that says so.
 
-An entry of any of the four lists may carry `availability` (section 10.6).
+An entry of any of the five lists may carry `availability` (section 10.6).
 
 **`packages`**: packages published through a package manager.
 
@@ -623,6 +626,45 @@ not listed.
 | `platforms` | | The platforms it is built for: `linux/amd64`. A list of strings. |
 | `description` | | What the image runs. |
 
+**`images`**: images that are written to a device or loaded into it, such as
+firmware, an FPGA configuration or a disk image.
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | The image's name. |
+| `targets` | | What the image is for: the board or part it is loaded into, and any host it works with. A list of strings. |
+| `format` | | The file format (section 10.14). |
+| `url` | | The download URL, or the page that lists the downloads. |
+| `path` | | Where the image is in the repository (section 5.1). |
+| `package` | | The name of the entry under `packages` that carries it. |
+| `version` | | The version. |
+| `checksum` | | A digest, written as algorithm and value. |
+| `signature` | | The URL of a detached signature. |
+| `description` | | What the image does, and how far it has been tried on its targets. |
+
+An image is for everything in its `targets` together: `[Raspberry Pi 5,
+10CL025]` is for that FPGA, when it is attached to that computer. Images for
+other combinations are other entries.
+An entry SHOULD give at least one of `url`, `path` and `package`, so that a
+reader can find the image.
+
+```yaml
+distribution:
+  packages:
+    - name: quartz-radio
+      manager: apt
+  images:
+    - name: quartz-pi5-10cl025
+      targets: [Raspberry Pi 5, 10CL025]
+      format: rbf
+      package: quartz-radio
+    - name: quartz-pi5-10cl016
+      targets: [Raspberry Pi 5, 10CL016]
+      format: rbf
+      package: quartz-radio
+      description: Built and released, and not yet tried on this part.
+```
+
 **`source`**: published source other than the repository itself, such as
 release archives and mirrors.
 
@@ -633,9 +675,9 @@ release archives and mirrors.
 | `checksum` | | A digest, written as algorithm and value. |
 | `signature` | | The URL of a detached signature. |
 
-An author SHOULD leave out a package's or binary's `version` and `checksum`
-unless they are kept current, for instance by the release process. A stale
-version misleads; a missing one does not.
+An author SHOULD leave out a package's, binary's or image's `version` and
+`checksum` unless they are kept current, for instance by the release process. A
+stale version misleads; a missing one does not.
 
 ### 6.7 `dependencies`
 
@@ -807,7 +849,8 @@ against), `user-interface` (pages or screens that a person uses).
 ### 10.9 `transports` in `interfaces`
 
 `tcp`, `udp`, `tls`, `quic`, `http`, `websocket`, `unix-socket`, `stdio`,
-`serial`.
+`serial`, `spi`, `i2c`, `i2s`, `gpio`, `usb`, `device-node` (a device that the
+operating system shows as a file, such as one under `/dev/`).
 
 ### 10.10 `relationship` in `standards`
 
@@ -836,9 +879,11 @@ The `platforms` of a package name a distribution and its release, such as
 
 `amd64`, `arm64`.
 
-### 10.14 `format` in `distribution.binaries`
+### 10.14 `format` in `distribution`
 
-`elf`, `mach-o`, `pe`, `tar.gz`, `appimage`.
+Of a binary: `elf`, `mach-o`, `pe`, `tar.gz`, `appimage`.
+
+Of an image: `bin`, `hex`, `uf2`, `rbf`, `bit`, `img`, `iso`.
 
 ### 10.15 `abi` in `distribution.binaries`
 

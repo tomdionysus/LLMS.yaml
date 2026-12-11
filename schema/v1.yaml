@@ -416,6 +416,12 @@ properties:
                   - unix-socket
                   - stdio
                   - serial
+                  - spi
+                  - i2c
+                  - i2s
+                  - gpio
+                  - usb
+                  - device-node
               - type: string
         authentication:
           description: >-
@@ -708,6 +714,63 @@ properties:
               $ref: "#/$defs/strings"
             description:
               description: What the image runs.
+              type: string
+            availability:
+              $ref: "#/$defs/availability"
+      images:
+        description: >-
+          Images that are written to a device or loaded into it, such as
+          firmware, an FPGA configuration or a disk image.
+        type: array
+        items:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              description: The image's name.
+              type: string
+              minLength: 1
+            targets:
+              description: >-
+                What the image is for, all of it together: the board or part
+                it is loaded into, and any host it works with. [Raspberry Pi 5,
+                10CL025] is for that FPGA, attached to that computer. Another
+                combination is another entry.
+              $ref: "#/$defs/strings"
+            format:
+              description: The file format.
+              anyOf:
+                - enum:
+                    - bin
+                    - hex
+                    - uf2
+                    - rbf
+                    - bit
+                    - img
+                    - iso
+                - type: string
+            url:
+              description: The URL it is downloaded from, or of the page that lists the downloads.
+              $ref: "#/$defs/url"
+            path:
+              description: Where the image is in the repository.
+              $ref: "#/$defs/path"
+            package:
+              description: The name of the entry under "packages" that carries it.
+              type: string
+              minLength: 1
+            version:
+              description: The version, if it will be kept current.
+              type: string
+            checksum:
+              description: A digest of the file, written as algorithm and value, for example "sha256:9f86d0...".
+              type: string
+            signature:
+              description: The URL of a detached signature for the file.
+              $ref: "#/$defs/url"
+            description:
+              description: What the image does, and how far it has been tried on its targets.
               type: string
             availability:
               $ref: "#/$defs/availability"

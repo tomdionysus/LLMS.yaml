@@ -78,6 +78,21 @@ documentation:
 Leave out what a user of the project never meets, such as libraries that only
 the tests need.
 
+## Describe hardware
+
+- List each firmware or FPGA image under `distribution.images`. Its `targets`
+  are the board or part it is loaded into, and any host it works with. Say in
+  its `description` if it has not been tried on them.
+- Where a limit depends on the board, write one entry for each under `limits`:
+  "Receivers on a Raspberry Pi 5" is 6, and "Receivers on a Raspberry Pi 4"
+  is 4.
+- Where either of two boards will do, write one dependency that names both.
+- Put under `project.context.constraints` what rules out other software on the
+  same machine, and any rule or limit that covers several interfaces.
+- List a connector as an interface of kind `hardware`, and point `specification`
+  at its pin table. List registers and pins only if others may build against
+  them.
+
 ## Point, do not copy
 
 A manifest is an index. If you find yourself explaining how something works,
