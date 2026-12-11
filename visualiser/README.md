@@ -44,20 +44,21 @@ Removing one also takes out what only it named. It stays out until you open it
 again, and the browser's "back" undoes a removal.
 
 A blue panel is a project with an `LLMS.yaml`, and gives its version if the
-manifest does. A gold one has none: the panel
-then shows what its README says, or else its repository's description, its web
-page's, or what the manifest that names it says of it, and says which. A picture
-is shown if there is one. "BLOCKED" in red means that the project's site answers
-but does not let other pages read it. The detail of every project that has an
-address has a button that goes there.
+manifest does. A gold one has none: the panel then shows what its README says,
+or else its repository's description, its web page's, or what the manifest that
+names it says of it, and says which. A picture is shown if there is one.
+"BLOCKED" in red means that the project's site answers but does not let other
+pages read it. The detail of every project that has an address has a button that
+goes there.
 
 The address of the page holds what you opened, so it can be kept or sent to
-someone.
+someone. The browser also keeps what is loaded, so it is there again on your
+next visit. "Remove all" clears it.
 
-A file that you drop is read in the page and sent nowhere, though the page then
-fetches the manifests of the projects it names. It takes the place of the
-project whose `manifest` or `repository` it gives. The page's address does not
-hold what is in it, so after a reload you drop it again.
+A file that you drop is read and kept in your browser and sent nowhere, though
+the page then fetches the manifests of the projects it names. It takes the place
+of the project whose `manifest` or `repository` it gives. The page's address
+does not hold what is in it, so a link that you send does not show it.
 
 ## Change it
 

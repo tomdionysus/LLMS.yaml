@@ -20,3 +20,9 @@ export interface Fetcher {
 export interface Addresses {
   push(hash: string): void;
 }
+
+/** Keeps texts from one visit to the next. What cannot be kept is lost, and nobody is told. */
+export interface Store {
+  read(name: string): string | undefined;
+  write(name: string, text: string): void;
+}
