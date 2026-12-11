@@ -8,6 +8,8 @@
 <title>LLMS.yaml visualiser</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<!-- Nothing is shown before it has run, so that a page kept in day mode does not begin dark. -->
+<script src="main.js" type="module" blocking="render"></script>
 </head>
 <body>
 <canvas aria-label="Projects as panels of glass, joined by lines"></canvas>
@@ -65,6 +67,5 @@
   <p id="told" role="status"></p>
 </footer>
 
-<script src="main.js" type="module"></script>
 </body>
 </html>

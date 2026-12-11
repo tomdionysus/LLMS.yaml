@@ -120,6 +120,15 @@ export class Page {
     this.#find<HTMLInputElement>("animations").checked = on;
   }
 
+  /** Puts the slider at a place from -1 to 1. */
+  apart(amount: number): void {
+    this.#find<HTMLInputElement>("distance").valueAsNumber = amount * 100;
+  }
+
+  reflecting(on: boolean): void {
+    this.#find<HTMLInputElement>("reflections").checked = on;
+  }
+
   /** What is under the mouse can be pressed. */
   pointing(on: boolean): void {
     this.#document.body.classList.toggle("pointing", on);
