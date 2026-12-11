@@ -44,7 +44,7 @@ Choices made while drawing, for the Maintainer to overrule:
   nothing moves merely for show.
 - The panel's own words are drawn in the scene, so that they fade and overlap
   as glass does. The detail and its links are HTML, as ruled.
-- The focus holds still and the rest settle around it; the layout is
+- Every panel holds still once it hangs; the layout is
   flattened, because screens are wide.
 - The view turns to where the panels hide one another least, until the person
   moves it themselves.
@@ -54,7 +54,7 @@ Choices made while drawing, for the Maintainer to overrule:
 Since 0.8.0, at the Maintainer's word:
 
 - A "Distance" slider, because complex graphs look cluttered. It sets how far
-  apart the panels hang, from 0.6 to 3 times as far as they settle. Their size
+  apart the panels hang, as many times as far as they settle. Their size
   and the shape of the graph stay as they are, so nothing has to settle again.
   The view follows, and a view that the person moved keeps what it shows.
 - The reflections in the floor are half as strong, and a switch turns them off.
@@ -83,15 +83,51 @@ Also since 0.8.0 (the Maintainer, 2026-12-11):
   show. It stands still for a person who asks for reduced motion. The page
   draws about 30 times a second while only these lights move.
 
-The page at `https://tomcully.com/llms/` is the build in `build/llms-prod-4/`,
-made from `develop` at ff84210, and its served files have the sums.
+Added and put live on 2026-12-11 (the Maintainer's words, then what was done):
+
+- "Stop the 'swim' effect when new panels are added through discovery, it's
+  distracting." A panel that hangs stays where it is. `src/layout.ts` works out
+  the place of a new one at once, around those that already hang, and it fades
+  in there. Height is bounded, so the floor stays still too. A project that was
+  only opened, and is neither read nor linked, hangs once its answer is in, as
+  its place is not known before. The view turns by itself when the focus has
+  been read, and not at each discovery.
+- "I should be able to send someone a link to the visualiser host with a repo
+  embedded as a query param and it loads it." `?repo=owner/name`, or anything
+  else the box takes, and more than one if repeated. It comes before what was
+  kept. The page's address then becomes the usual one, without the query, so
+  that "Remove all" and a reload do not bring it back.
+- "The range of the distance needs to be more - the default should be the
+  maximum current, and it should be able to go a lot wider." The slider begins
+  in its middle at 3, the old maximum, and goes from 0.6 to 15. Each step
+  multiplies, so that both halves are useful.
+- "The initial repo should take up 1/3rd of the screen, and avoid any repo card
+  opening in front of it." The focus takes a third of the width, or of the
+  height where that is larger, whichever project it is. So what is beside it
+  need no longer all be in view; "See all" is for that. A new panel is hung
+  behind the focus as the viewer sees it, and the view turns away from any
+  older one that is in front.
+- "Put a back button on the sidebar when the user has clicked through from
+  another project on screen. Forward, too, like a mini browser stack." The
+  buttons are the browser's own back and forward, named for where they lead.
+  After a reload they begin again, and the browser's own still work.
+- "Add an animations switch that stops the directional animation too." It stops
+  every movement that the page makes by itself, and starts off for a person
+  whose system asks for less motion.
+
+The page at `https://tomcully.com/llms/` is the build in `build/llms-prod-5/`,
+made from `develop` at 66f8761, and its served files have the sums.
 To update it, give the session that keeps tomcully.com a new directory and its
 sums, then compare the served files with them. The policy it is served under:
 `default-src 'none'; script-src 'self'; style-src 'self'; img-src data:;
 connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors
 'none'`.
 
-Known: a page opened at an address whose focus is not yet read starts at what
+Known: `https://tomcully.com/llms?repo=...`, without the slash after `llms`,
+loses its query on the way to the page. The session that keeps tomcully.com has
+asked the Maintainer whether to mend that now. Links with the slash work.
+
+Also known: a page opened at an address whose focus is not yet read starts at what
 was opened, and not at that focus.
 
 A build that contains the engine is under the engine's licence, the GPL; the
@@ -159,7 +195,7 @@ visualiser's own source stays MIT.
 - **Day is the film's white room; night is the same room with the light off.**
   One scene and two sets of colours, with a slow change between them.
 - **A node is a glass panel** with the project's name and kind. Focused, it
-  turns to the viewer and its neighbours settle around it. A project without a
+  turns to the viewer. A project without a
   manifest is a frosted panel: it has a name and leads nowhere.
 - **An agent is one fetch.** It leaves the panel that named the project, travels
   the line while the request runs, and the far panel clears when the manifest
