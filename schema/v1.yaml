@@ -410,6 +410,7 @@ properties:
                   - tcp
                   - udp
                   - tls
+                  - starttls
                   - quic
                   - http
                   - websocket
@@ -969,7 +970,8 @@ $defs:
       Whether this can be used yet. "planned": decided on, and not built.
       "unreleased": built, and in no release. "released": in a release, and
       there to use. "deprecated": still there, and to be removed or replaced.
-      Unstated when absent.
+      Under "distribution", a thing is "unreleased" until the place it is
+      fetched from serves it. Unstated when absent.
     anyOf:
       - enum:
           - planned

@@ -1,7 +1,9 @@
 # Reading a manifest
 
 For anyone who builds an agent or a tool that examines repositories. Look for
-`LLMS.yaml` in the root and read it before the source.
+`LLMS.yaml` in the root and read it before the source. If you have only an
+installed package, take the repository's address from the package's own details,
+and look there.
 
 - **Check its size first.** A manifest is at most 1 MB, and you may refuse a
   larger one.
