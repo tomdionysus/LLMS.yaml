@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-11: the checker points out unknown fields
+
+A misspelt field passed unseen, as unknown fields are allowed. The checker now
+names each one that does not begin with `x-`, and the manifest still passes.
+
+Gate: 27 checker tests pass. Its first run found a wrong field in this
+repository's own manifest, now corrected; no example or live manifest draws a
+note.
+
 ## 2026-12-11: a component in several directories
 
 A component's `path` is one path or a list of at least one. The specification,

@@ -10,7 +10,8 @@ Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
 0. This session, in this order, all ruled on 2026-12-11:
-   - Put the visualiser that keeps its settings live, at the Maintainer's word.
+   - A short YAML comment explains `authority` beside its first use, in the
+     writing guide, the prompt and the examples. The words stay as they are.
    - Step 1 in short rounds: the draft choices are put to the Maintainer as
      questions, a few at a time, each with a recommendation and an example.
 1. This session: answer the projects' questions about the format, and tell the
@@ -244,12 +245,20 @@ From the questions of 2026-12-11:
 - A component's `path` may be one directory or a list. Two projects had a part
   in several directories, and no manifest becomes invalid.
 - The visualiser's settings are kept in the browser, like the loaded projects.
+- The words of `authority` stay, as standards bodies use them, and a comment
+  beside the first use explains them to a reader who has no schema.
+- The checker points out a field that the schema does not define, unless its
+  name begins with `x-`. It is a note: unknown fields stay valid, so that a
+  reader with an older copy of the schema copes with a newer manifest.
 
 ## Draft choices
 
 Made in writing the draft and awaiting step 1. The reasons are in
-`docs/rationale.md`. The Maintainer confirmed three on 2026-12-11: Standards
-(their own section), Stack (both lists) and Commands (none in a manifest).
+`docs/rationale.md`. The Maintainer confirmed these on 2026-12-11:
+Standards, Stack, Commands, Dependencies, Required, Absence, Extension (with the
+checker's note), Placement, Interfaces and References. They also said that Flint
+reads well. Vocabularies were ruled on before. The rest still wait: Sections,
+Dropped, Lists, YAML, After publication and Examples.
 
 | Choice | What the draft does |
 |---|---|
@@ -275,7 +284,6 @@ Made in writing the draft and awaiting step 1. The reasons are in
 
 Expected to be answered by step 3, except where the Maintainer is named.
 
-- Monorepos: should a subdirectory be able to carry its own manifest?
 - Should `stack` be a list, for a project that belongs to more than one?
 - Is `status` worth keeping, given that it goes stale?
 - How does a reader with only an installed package, and no checkout, find the

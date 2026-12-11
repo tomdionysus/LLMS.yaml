@@ -83,7 +83,7 @@ Also since 0.8.0 (the Maintainer, 2026-12-11):
   show. It stands still for a person who asks for reduced motion. The page
   draws about 30 times a second while only these lights move.
 
-Built on 2026-12-11, not yet live: the browser keeps Day or Night, Distance,
+Put live on 2026-12-11, from 888bf6b: the browser keeps Day or Night, Distance,
 Reflections and Animations between visits, as the Maintainer ruled.
 `src/settings.ts` keeps only what the person chose, so a first visit is dark,
 and animations follow the system until the switch is used. A later change of
