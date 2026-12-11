@@ -24,6 +24,10 @@ export interface Room {
   agents: Agent[];
   look: Look;
   ground: number;
+  /** How far apart the panels hang. What is far is fainter, by this measure. */
+  spread: number;
+  /** How much of the panels the floor gives back, from 0 to 1. */
+  reflection: number;
 }
 
 const PIECES = 40;
@@ -126,25 +130,25 @@ export class Picture {
     const things: { depth: number; draw: (mirror: number) => void }[] = [];
     for (const sheet of room.sheets) {
       const face = this.#faces.of(sheet.project, sheet.about);
-      things.push({ depth: depth(sheet.centre), draw: (mirror) => this.#sheet(view, look, ground, sheet, face, mirror) });
+      things.push({ depth: depth(sheet.centre), draw: (mirror) => this.#sheet(view, room, sheet, face, mirror) });
     }
     for (const thread of room.threads) {
       const ends = Math.max(depth(thread.from), depth(thread.to));
-      things.push({ depth: ends + 0.01, draw: (mirror) => { if (mirror === 0) this.#line(view, look, thread, window); } });
+      things.push({ depth: ends + 0.01, draw: (mirror) => { if (mirror === 0) this.#line(view, room, thread, window); } });
     }
     things.sort((one, other) => other.depth - one.depth);
-    for (const thing of things) thing.draw(1);
+    if (room.reflection > 0) for (const thing of things) thing.draw(1);
     for (const thing of things) thing.draw(0);
     for (const agent of room.agents) this.#errand(view, look, agent, window);
   }
 
-  #fade(view: Eye, point: Point): number {
+  #fade(view: Eye, spread: number, point: Point): number {
     const away = dot(less(point, view.eye), view.forward);
-    const far = Math.exp(-Math.max(0, away - view.distance * 1.1) / 26);
+    const far = Math.exp(-Math.max(0, away - view.distance * 1.1) / (26 * Math.max(1, spread)));
     return far * Math.min(1, Math.max(0, (away - 1.2) / Math.max(1.5, view.distance * 0.35)));
   }
 
-  #sheet(view: Eye, look: Look, ground: number, sheet: Sheet, face: Face, mirror: number): void {
+  #sheet(view: Eye, { look, ground, spread, reflection }: Room, sheet: Sheet, face: Face, mirror: number): void {
     const gl = this.#gl;
     const from = less(view.eye, sheet.centre);
     const away = Math.hypot(from.x, from.y, from.z);
@@ -154,16 +158,16 @@ export class Picture {
     gl.bindTexture(gl.TEXTURE_2D, face.texture);
     const { centre, across, up, shown, clear, focus, near, flash } = sheet;
     this.#glass.draw(view.matrix, {
-      centre, across, up, size: [sheet.halfWidth, sheet.halfHeight], ground, mirror,
+      centre, across, up, size: [sheet.halfWidth, sheet.halfHeight], ground, mirror, reflection,
       lean: [dot(from, across) / away * 0.14 + 0.02, dot(from, up) / away * 0.14 - 0.02],
-      shown, clear, focus, near, flash, fade: this.#fade(view, centre), shine: look.shine,
+      shown, clear, focus, near, flash, fade: this.#fade(view, spread, centre), shine: look.shine,
       ...tint(look.panel, look.bare, sheet.bare), alarm: look.alarm, frame: FRAME, pictured: face.art ? 1 : 0,
     });
   }
 
-  #line(view: Eye, look: Look, thread: Thread, window: readonly [number, number]): void {
+  #line(view: Eye, { look, spread }: Room, thread: Thread, window: readonly [number, number]): void {
     const { from, middle, to, shown, near, stack } = thread;
-    const strength = (stack ? 0.85 : 0.5) * (0.3 + 0.7 * near) * this.#fade(view, middle);
+    const strength = (stack ? 0.85 : 0.5) * (0.3 + 0.7 * near) * this.#fade(view, spread, middle);
     this.#ribbon(view, look, { from, middle, to }, [0, shown], look.thread, strength, stack ? 0.05 : 0.03, 0, window);
   }
 

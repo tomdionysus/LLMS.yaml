@@ -33,6 +33,8 @@ from its release on GitHub.
 | Look from another side          | Drag with the right button               |
 | Come closer or draw back        | Scroll                                   |
 | See every project at once       | Press "See all"                          |
+| Open out a crowded graph        | Move the "Distance" slider to the right  |
+| Have a plain floor              | Turn "Reflections" off                   |
 | Return to where you were        | The browser's "back", or the names below |
 | Take a project out              | Press "Remove" beside it in the list     |
 | Take everything out             | Press "Remove all"                       |

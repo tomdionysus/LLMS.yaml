@@ -42,7 +42,7 @@ header, #switches { position: fixed; top: 20px; }
 header { left: 20px; width: min(400px, calc(100vw - 40px)); }
 #switches { right: 20px; display: flex; gap: 8px; }
 
-#open, #loaded, #switches button, #detail, #trail button {
+#open, #loaded, #view label, #switches button, #detail, #trail button {
   background: var(--glass);
   border: 1px solid var(--edge);
   border-radius: 6px;
@@ -54,6 +54,10 @@ header { left: 20px; width: min(400px, calc(100vw - 40px)); }
 #typed::placeholder { color: var(--soft); opacity: 1; }
 #open button { padding: 0 15px; border-left: 1px solid var(--edge); color: var(--accent); font-weight: 600; }
 #switches button { padding: 9px 15px; font-weight: 500; }
+#view { display: contents; }
+#view label { display: flex; align-items: center; gap: 10px; padding: 9px 15px; font-weight: 500; }
+#reflections { margin: 0; width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+#distance { width: 130px; min-width: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
 #switches button:hover, #trail button:hover { border-color: var(--accent); }
 #refused { white-space: pre-line; margin-top: 8px; padding-left: 13px; font-size: 14px; }
 
@@ -119,5 +123,9 @@ li > .note:not(p) { margin-left: 8px; }
 @media (max-width: 620px) {
   header { top: 68px; }
   #switches { left: 20px; justify-content: flex-end; }
+  #view { position: fixed; left: 20px; right: 20px; bottom: 58px; display: flex; gap: 8px; }
+  #apart { flex: 1; min-width: 0; }
+  #distance { flex: 1; }
+  body:has(#detail:not([hidden])) #view { display: none; }
   #detail { top: 124px; }
 }

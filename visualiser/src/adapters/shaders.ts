@@ -44,7 +44,7 @@ void main() {
   gl_Position = view * vec4(place, 1.0);
 }`,
   fragment: `${HEAD}
-uniform vec2 size, lean; uniform float pictured, mirror, shown, clear, focus, near, flash, fade, shine;
+uniform vec2 size, lean; uniform float pictured, mirror, reflection, shown, clear, focus, near, flash, fade, shine;
 uniform vec3 glass, edge, ink, accent, glow, alarm; uniform vec4 frame; uniform sampler2D face, art;
 in vec2 at; in float height; out vec4 colour;
 float box(vec2 p) { vec2 q = abs(p) - size + 0.09; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.09; }
@@ -97,7 +97,7 @@ void main() {
   over(c, mix(accent, vec3(1.0), shine * 0.4), inside * flash * (exp(-abs(sweep) * 34.0) * 0.9 + exp(-max(sweep, 0.0) * 5.0) * step(0.0, sweep) * 0.22), shine);
 
   float seen = shown * fade * mix(0.34, 1.0, near);
-  if (mirror > 0.5) seen *= mix(0.45, 0.55, shine) * exp(-max(height, 0.0) * 0.20) * step(0.0, height);
+  if (mirror > 0.5) seen *= reflection * mix(0.225, 0.275, shine) * exp(-max(height, 0.0) * 0.20) * step(0.0, height);
   colour = c * seen;
   if (mirror < 0.5) over(colour, alarm, marks.b * shown * fade * mix(0.85, 1.0, near), 0.0);
 }`,

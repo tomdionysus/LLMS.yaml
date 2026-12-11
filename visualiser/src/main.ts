@@ -17,6 +17,7 @@ import { Visit } from "./visit.ts";
 
 const FOV = Math.PI / 4;
 const FARTHEST = 21;
+const FARTHEST_OF_ALL = 70;
 const GLIDE = 1.6;
 
 const canvas = document.querySelector("canvas")!;
@@ -30,11 +31,15 @@ const stage = new Stage(graph, layout);
 const crawler = new Crawler(new WebFetcher(20_000), graph, stage, { parallel: 4, reach: 3 });
 const visit = new Visit(graph, crawler, stage, { push: (hash) => history.pushState(null, "", hash) });
 const picture = new Picture(gl, new Faces(gl, document.createElement("canvas"), document.createElement("canvas"), () => { dirty = true; }));
-const camera = new OrbitCamera({ distance: 26, yaw: 0.35, pitch: 0.3, fov: FOV, nearest: 3, farthest: 70, lowest: -0.25, highest: 1.3, far: 400 });
+const camera = new OrbitCamera({ distance: 26, yaw: 0.35, pitch: 0.3, fov: FOV, nearest: 3, farthest: FARTHEST_OF_ALL, lowest: -0.25, highest: 1.3, far: 1000 });
 
+/** How many times as far apart as they settle the panels are to hang. */
+let spread = 1;
 let wanted = matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0;
 let night = wanted;
 let ground = -6;
+let reflecting = 1;
+let reflection = 1;
 let dirty = true;
 let last = 0;
 /** All the projects are shown, and not the focus. */
@@ -50,38 +55,62 @@ const glideTime = (): number => (calm.matches ? 0 : GLIDE);
 const covered = (): number =>
   page.detailed && canvas.clientWidth >= 900 ? (document.getElementById("detail")!.offsetWidth + 20) / canvas.clientWidth : 0;
 
+const places = (ids: string[]): Point[] => ids.flatMap((id) => layout.heading(id) ?? []);
+
 /** Goes to a target, with what is wanted in the part of the view that the detail leaves free. */
-function go(target: Point, panels: Point[], nearest: number, pitch: number, stay: boolean): void {
+function go(target: Point, ids: string[], nearest: number, pitch: number, stay: boolean): void {
   const up = Math.tan(FOV / 2);
   const across = up * canvas.clientWidth / canvas.clientHeight;
   const free = 1 - covered();
-  const bystanders = graph.projects().flatMap((one) => layout.at(one.id) ?? []).filter((one) => !panels.includes(one));
+  const wide = Math.max(1, spread);
+  const panels = places(ids);
+  const bystanders = places(graph.projects().map((one) => one.id).filter((id) => !ids.includes(id)));
   const place = frame(target, panels, { yaw: camera.yaw, distance: camera.distance }, pitch, { across: across * free, up: up * 0.86 }, nearest, bystanders);
   const yaw = stay ? camera.yaw : place.yaw;
-  const distance = Math.min(place.distance, whole ? 68 : FARTHEST);
+  const distance = Math.min(place.distance, whole ? 68 * wide : FARTHEST * Math.sqrt(wide));
   const aside = across * (1 - free) * distance;
   camera.glide({ target: { x: target.x + Math.cos(yaw) * aside, y: target.y, z: target.z - Math.sin(yaw) * aside }, distance, yaw, pitch }, glideTime());
   dirty = true;
 }
 
-/** Shows the focus with what is beside it, or with the detail open the focus alone. */
+/** Turns the view to the focus with what is beside it, or with the detail open to the focus alone. */
+function aim(stay: boolean): void {
+  if (whole) {
+    const ids = graph.projects().map((one) => one.id);
+    const all = places(ids);
+    const middle = (axis: keyof Point): number =>
+      (Math.min(...all.map((one) => one[axis])) + Math.max(...all.map((one) => one[axis]))) / 2;
+    if (all.length > 0) go({ x: middle("x"), y: middle("y"), z: middle("z") }, ids, 10, 0.2, stay);
+    return;
+  }
+  const project = visit.focus;
+  const centre = project && layout.heading(project.id);
+  if (!project || !centre) return;
+  go(centre, page.detailed ? [project.id] : [...graph.distances(project.id, 1).keys()], page.detailed ? 8 : 10, 0.1, stay);
+}
+
+/** Shows what is looked at now, and gives the view back to the page if the person had moved it. */
 function show(stay = false): void {
   touched = false;
   stage.whole(whole);
   const project = visit.focus;
-  if (whole) {
-    const places = graph.projects().flatMap((one) => layout.at(one.id) ?? []);
-    const middle = (axis: keyof Point): number =>
-      (Math.min(...places.map((one) => one[axis])) + Math.max(...places.map((one) => one[axis]))) / 2;
-    if (places.length > 0) go({ x: middle("x"), y: middle("y"), z: middle("z") }, places, 10, 0.2, stay);
-    return;
+  if (!whole && project) {
+    if (page.detailed) page.detail(project);
+    page.trail(visit.trail, project);
   }
-  const centre = project && layout.at(project.id);
-  if (!project || !centre) return;
-  if (page.detailed) page.detail(project);
-  page.trail(visit.trail, project);
-  const beside = page.detailed ? [centre] : [...graph.distances(project.id, 1).keys()].flatMap((id) => layout.at(id) ?? []);
-  go(centre, beside, page.detailed ? 8 : 10, 0.1, stay);
+  aim(stay);
+}
+
+/** Hangs the panels closer or farther apart. A view that the person chose keeps what it shows. */
+function apart(amount: number): void {
+  const by = amount / spread;
+  spread = amount;
+  layout.spreadTo(amount, calm.matches);
+  camera.farthest = FARTHEST_OF_ALL * Math.max(1, amount);
+  dirty = true;
+  if (!touched) return aim(true);
+  const { target: { x, y, z }, distance } = camera.destination;
+  camera.glide({ target: { x: x * by, y: y * by, z: z * by }, distance: distance * by }, glideTime());
 }
 
 const look = (id: string): void => {
@@ -139,6 +168,11 @@ const page = new Page(document, graph, {
     whole = true;
     page.close();
     show();
+  },
+  spread: apart,
+  reflect: (on) => {
+    reflecting = on ? 1 : 0;
+    dirty = true;
   },
   closed: () => show(true),
 });
@@ -217,10 +251,11 @@ function draw(now: number): void {
   settled = rest;
   camera.step(seconds);
   night = Math.abs(wanted - night) < 0.002 ? wanted : night + (wanted - night) * (1 - Math.exp(-seconds / 0.45));
+  reflection = Math.abs(reflecting - reflection) < 0.002 ? reflecting : reflection + (reflecting - reflection) * (1 - Math.exp(-seconds / 0.3));
   const sheets = stage.sheets(camera.eye);
   const low = Math.min(-4, ...sheets.map((sheet) => sheet.centre.y - sheet.halfHeight)) - 1.6;
   ground += (low - ground) * (1 - Math.exp(-seconds / 0.8));
-  if (night !== wanted || Math.abs(low - ground) > 0.002) dirty = true;
+  if (night !== wanted || reflection !== reflecting || Math.abs(low - ground) > 0.002) dirty = true;
 
   const state = `${stage.out} ${graph.projects().map((project) => `${project.id} ${project.state}`).join()} ${visit.focus?.id} ${visit.focus?.name}`;
   if (state !== told) {
@@ -232,7 +267,7 @@ function draw(now: number): void {
   }
   picture.draw(
     { matrix: camera.matrix(matrix), eye: camera.eye, ...camera.axes, fov: FOV, distance: camera.distance },
-    { sheets, threads: stage.threads(), agents: stage.agents(), look: between(night), ground },
+    { sheets, threads: stage.threads(), agents: stage.agents(), look: between(night), ground, spread: layout.spread, reflection },
   );
 }
 
