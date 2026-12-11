@@ -36,6 +36,10 @@ It opens no URL and runs nothing from your project. It ends with status 0 when
 the manifest passes and 1 when it does not, so it can run in continuous
 integration.
 
+It also notes each field that the schema does not define, as it may be a
+misspelling. Such a field is allowed, so the manifest still passes. Begin the
+name of a field of your own with `x-`, and it is not noted.
+
 Without it, confirm by eye that:
 
 - every path names something that exists;

@@ -108,7 +108,9 @@ you include it:
 - `components`: the few major parts of the source tree, if their names do not
   already say what they are.
 - `documentation`: the documents that matter, and which one is right when two
-  disagree. Include the changelog or upgrade notes if there are any.
+  disagree. Include the changelog or upgrade notes if there are any. Beside the
+  first `authority` in the file, copy the comment that explains it in the
+  example.
 - `verification`: the tests, test vectors and conformance suites, and the test
   or measurement behind any limit or guarantee you state. Say in its
   description what it shows.

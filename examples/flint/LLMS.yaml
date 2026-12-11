@@ -149,6 +149,7 @@ interfaces:
     description: The C++ interface to an embedded broker.
     specification:
       path: flint/include/flint/
+      # When two documents disagree, normative wins, then reference, then informative.
       authority: reference
   - name: State store
     kind: protocol
