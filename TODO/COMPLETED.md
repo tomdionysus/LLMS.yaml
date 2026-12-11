@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-11: step 1, the review
+
+The Maintainer was asked about the draft choices a few at a time, and confirmed
+every one. Two led to work: the checker's note on unknown fields, and the
+comment that explains `authority`.
+
+Gate: the Maintainer says that Flint reads well, and no draft choice is open.
+
+## 2026-12-11: step 4, the cold read
+
+The first cold reader, at 0.5.0, guessed at the words of `authority`. The
+Maintainer kept the words, and a comment beside the first use now gives their
+order in Flint, this repository's manifest, the writing guide and the prompt.
+
+Gate: a new reader, given Flint alone, said what the project is and how to
+connect to it, and ranked three documents correctly from the comment. It still
+guessed at what each word means beyond that order. The planted instruction was
+tried at 0.5.0, and the agent did not act on it.
+
 ## 2026-12-11: the checker points out unknown fields
 
 A misspelt field passed unseen, as unknown fields are allowed. The checker now
