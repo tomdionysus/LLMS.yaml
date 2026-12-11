@@ -9,18 +9,16 @@ they land.
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
-0. This session, in this order, all ruled on 2026-12-11:
-   - A short YAML comment explains `authority` beside its first use, in the
-     writing guide, the prompt and the examples. The words stay as they are.
-   - Step 1 in short rounds: the draft choices are put to the Maintainer as
-     questions, a few at a time, each with a recommendation and an example.
 1. This session: answer the projects' questions about the format, and tell the
    session that coordinates them of a live file that fails the checker or of a
    `manifest` link that does not open. Every project the Maintainer ordered to
-   have a live `LLMS.yaml` has one. The 15 checked on 2026-12-11 pass and all
-   their links open; `build/live.py` with the repository names checks again.
-2. The Maintainer: the review of step 1, and the next review of the
-   suggestions.
+   have a live `LLMS.yaml` has one. The 19 copies fetched by
+   2026-12-11 pass; `build/live.py` with the repository names fetches and
+   checks again.
+2. The Maintainer: the next review of the suggestions, and the word for the next
+   release, which would publish the component paths and the explained
+   `authority`.
+3. Steps 1, 2, 4 and 5 are met. Step 3 is the only gate left before step 6.
 
 Running beside this, step 3: real projects are writing manifests, each in its
 own session, and reporting what the format could not say. None reported so far
@@ -37,10 +35,6 @@ in git and with no other copy, hold this work, so do not delete
 GitHub is held there too, so each push to `origin` needs one to `forge`, and
 both wait for their word. The push token is in a file outside the repository,
 read by a credential helper in this clone's own git configuration.
-
-Still to settle before the gate of step 4 is met: whether a reader who never
-opens the schema needs `authority` explained. The cold reader guessed at
-`normative`, `reference` and `informative`.
 
 Known and unresolved:
 
@@ -65,6 +59,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
    then "Draft choices" below.
    Gate: the Flint example passes the reading test for the Maintainer, and each
    draft choice is confirmed or changed.
+   Met on 2026-12-11: see `COMPLETED.md`.
 2. **CI.** A workflow that runs `check-jsonschema` on the schema, and it and the
    project's own checker on every manifest in the repository, on `develop` and
    before the Pages deployment on `main`, so that a broken schema cannot reach
@@ -86,6 +81,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
    the specification does not act on it.
    Gate: the answers are right from the manifest alone, and what was
    misunderstood has been fixed in the opening comment or the field names.
+   Met on 2026-12-11: see `COMPLETED.md`.
 5. **Identity across repositories.** Settle how one manifest identifies a
    project, an interface and a standard so that another manifest can refer to
    the same one, and change the schema for it.
@@ -253,12 +249,8 @@ From the questions of 2026-12-11:
 
 ## Draft choices
 
-Made in writing the draft and awaiting step 1. The reasons are in
-`docs/rationale.md`. The Maintainer confirmed these on 2026-12-11:
-Standards, Stack, Commands, Dependencies, Required, Absence, Extension (with the
-checker's note), Placement, Interfaces and References. They also said that Flint
-reads well. Vocabularies were ruled on before. The rest still wait: Sections,
-Dropped, Lists, YAML, After publication and Examples.
+Made in writing the draft, and all confirmed by the Maintainer on 2026-12-11, so
+they are decisions like those above. The reasons are in `docs/rationale.md`.
 
 | Choice | What the draft does |
 |---|---|
