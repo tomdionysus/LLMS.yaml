@@ -1,0 +1,49 @@
+# Checks the schema, every manifest in the repository, the checker and the
+# visualiser. The Pages workflow runs it too, before it publishes main.
+name: Checks
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Schema, manifests and checker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install check-jsonschema==0.40.0 -r checker/requirements.txt
+      - name: The schema is valid
+        run: check-jsonschema --check-metaschema schema/v1.yaml
+      - name: The manifests follow the schema
+        run: check-jsonschema --schemafile schema/v1.yaml LLMS.yaml examples/*/LLMS.yaml
+      - name: The project's own manifest passes the checker
+        run: python checker/check.py LLMS.yaml
+      - name: The examples pass the checker
+        run: python checker/check.py --skip-paths examples/*/LLMS.yaml
+      - name: The checker's tests pass
+        run: python -m unittest discover -s checker
+
+  visualiser:
+    name: Visualiser
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: visualiser
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
