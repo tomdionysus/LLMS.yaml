@@ -26,6 +26,14 @@
 </header>
 
 <div id="switches">
+  <div id="view">
+    <label id="apart" hidden>Distance
+      <input id="distance" type="range" min="60" max="300" step="5" value="100" autocomplete="off">
+    </label>
+    <label id="floor" hidden>Reflections
+      <input id="reflections" type="checkbox" role="switch" checked autocomplete="off">
+    </label>
+  </div>
   <button id="overview" type="button" hidden>See all</button>
   <button id="light" type="button">Night</button>
 </div>

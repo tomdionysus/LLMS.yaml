@@ -18,6 +18,10 @@ export interface Wishes {
   clear(): void;
   light(): void;
   overview(): void;
+  /** Has the floor give back the panels, or not. */
+  reflect(on: boolean): void;
+  /** Hangs the panels this many times as far apart as they settle. */
+  spread(amount: number): void;
   closed(): void;
 }
 
@@ -57,6 +61,10 @@ export class Page {
     });
     this.#find("light").addEventListener("click", () => wishes.light());
     this.#find("overview").addEventListener("click", () => wishes.overview());
+    const distance = this.#find<HTMLInputElement>("distance");
+    distance.addEventListener("input", () => wishes.spread(distance.valueAsNumber / 100));
+    const reflections = this.#find<HTMLInputElement>("reflections");
+    reflections.addEventListener("change", () => wishes.reflect(reflections.checked));
     this.#find("close").addEventListener("click", () => {
       this.close();
       wishes.closed();
@@ -89,6 +97,8 @@ export class Page {
     this.#set("told", out === 0 ? words : `${words}, ${out} ${out === 1 ? "agent" : "agents"} out`);
     this.#find("welcome").hidden = projects.length > 0;
     this.#find("overview").hidden = projects.length < 2;
+    this.#find("apart").hidden = projects.length < 2;
+    this.#find("floor").hidden = projects.length === 0;
   }
 
   /** The projects that are loaded, each with a way to take it out. */

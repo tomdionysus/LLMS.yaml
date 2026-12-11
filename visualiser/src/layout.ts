@@ -24,6 +24,8 @@ const STILL = 0.004;
 /** The forces hold for LIVELY seconds after a change and then fade, so that the graph comes to rest. */
 const LIVELY = 4;
 const FADE = 2.5;
+/** How long a new spread takes to go most of its way. */
+const SPREADING = 0.35;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 export class Layout {
@@ -34,9 +36,16 @@ export class Layout {
   #age = 0;
   #still = true;
   #held: string | undefined;
+  /** What every place is multiplied by, and what that is on its way to. */
+  #spread = 1;
+  #wanted = 1;
 
   get still(): boolean {
-    return this.#still;
+    return this.#still && this.#spread === this.#wanted;
+  }
+
+  get spread(): number {
+    return this.#spread;
   }
 
   /** The panels are almost where they will rest. */
@@ -44,8 +53,19 @@ export class Layout {
     return this.#still || this.#age > LIVELY * 0.75;
   }
 
-  at(id: string): Readonly<Point> | undefined {
-    return this.#bodies.get(id);
+  at(id: string): Point | undefined {
+    return this.#place(id, this.#spread);
+  }
+
+  /** Where it will be once the panels have spread as far as was asked. */
+  heading(id: string): Point | undefined {
+    return this.#place(id, this.#wanted);
+  }
+
+  /** Sets how far apart the panels hang: 1 is as they settle. The shape of the graph stays as it is. */
+  spreadTo(amount: number, atOnce: boolean): void {
+    this.#wanted = amount;
+    if (atOnce) this.#spread = amount;
   }
 
   /** Takes the graph as it is now. A new project starts beside one that it is linked to. */
@@ -65,11 +85,18 @@ export class Layout {
 
   /** Moves on by `seconds`, in fixed steps, so that the same graph always settles in the same way. */
   step(seconds: number): void {
+    const left = this.#wanted - this.#spread;
+    this.#spread = Math.abs(left) < 0.0005 ? this.#wanted : this.#spread + left * (1 - Math.exp(-seconds / SPREADING));
     this.#owed = Math.min(this.#owed + seconds, 0.1);
     while (this.#owed >= STEP && !this.#still) {
       this.#owed -= STEP;
       this.#advance();
     }
+  }
+
+  #place(id: string, spread: number): Point | undefined {
+    const body = this.#bodies.get(id);
+    return body && { x: body.x * spread, y: body.y * spread, z: body.z * spread };
   }
 
   #start(id: string): Body {

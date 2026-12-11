@@ -59,3 +59,21 @@ test("a long pause does not throw it about, and a project can leave", () => {
   assert.equal(layout.at("b"), undefined);
   layout.step(1);
 });
+
+test("the panels spread without the graph changing its shape, smoothly or at once, and come to rest", () => {
+  const { layout } = settled();
+  const before = layout.at("p9")!;
+  const apart = between(layout, "p1", "p9");
+  layout.spreadTo(2, false);
+  assert.deepEqual(layout.at("p9"), before);
+  assert.deepEqual(layout.heading("p9"), { x: before.x * 2, y: before.y * 2, z: before.z * 2 });
+  assert.equal(layout.still, false);
+  layout.step(1 / 60);
+  assert.ok(between(layout, "p1", "p9") > apart && between(layout, "p1", "p9") < apart * 1.1);
+  for (let frame = 0; frame < 300; frame += 1) layout.step(1 / 60);
+  assert.ok(layout.still);
+  assert.ok(Math.abs(between(layout, "p1", "p9") - apart * 2) < 1e-9);
+  layout.spreadTo(1, true);
+  assert.deepEqual(layout.at("p9"), before);
+  assert.ok(layout.still);
+});
