@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-11: 0.10.0, hardware
+
+On the Maintainer's word. It holds every entry below, down to 0.9.0:
+`distribution.images`, seven words for `transports`, the rule on `unreleased`,
+and the guides' advice on hardware and on installed packages. No manifest
+becomes invalid.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests here pass the
+checker, and the 20 live copies validate; the checker's 28 tests and the
+visualiser's 72 pass.
+
 ## 2026-12-11: the open questions
 
 The Maintainer answered the last five. `starttls` is a Well Known transport, the
