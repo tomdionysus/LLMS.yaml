@@ -35,7 +35,8 @@ const camera = new OrbitCamera({ distance: 26, yaw: 0.35, pitch: 0.3, fov: FOV, 
 
 /** How many times as far apart as they settle the panels are to hang. */
 let spread = 1;
-let wanted = matchMedia("(prefers-color-scheme: dark)").matches ? 1 : 0;
+/** 1 with the light off, which is how the page begins, and 0 with it on. */
+let wanted = 1;
 let night = wanted;
 let ground = -6;
 let reflecting = 1;
@@ -273,7 +274,6 @@ function draw(now: number): void {
 
 settle();
 resize();
-page.night(wanted === 1);
 visit.arrive(location.hash);
 page.tell(0);
 if (innerWidth <= 620) document.querySelector("details")!.open = false;
