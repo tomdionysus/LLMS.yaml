@@ -115,27 +115,27 @@ Added and put live on 2026-12-11 (the Maintainer's words, then what was done):
   every movement that the page makes by itself, and starts off for a person
   whose system asks for less motion.
 
-The page at `https://tomcully.com/llms/` is the build in `build/llms-prod-5/`,
-made from `develop` at 66f8761, and its served files have the sums.
+The page at `https://tomcully.com/llms/` is the build in `build/llms-prod-6/`,
+made from `develop` at e6d5dc0, and its served files have the sums.
 To update it, give the session that keeps tomcully.com a new directory and its
 sums, then compare the served files with them. The policy it is served under:
 `default-src 'none'; script-src 'self'; style-src 'self'; img-src data:;
 connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors
 'none'`.
 
-Written and tested on 2026-12-11, neither committed nor live: "Each project in
-the right sidebar needs a share icon link, and there should be another to the
-right of the main Open button, which copies a link to the current domain and
-that project into the clipboard." The one beside "Open" shares what is typed, or
-else the project in view. A project that a link cannot open, because it has no
-repository or manifest address, has no icon. If the browser does not allow the
-copy, the page shows the link instead.
+Put live on 2026-12-11 too: "Each project in the right sidebar needs a share
+icon link, and there should be another to the right of the main Open button,
+which copies a link to the current domain and that project into the clipboard."
+The one beside "Open" shares what is typed, or else the project in view. A
+project that a link cannot open, because it has no repository or manifest
+address, has no icon. If the browser does not allow the copy, the page shows the
+link instead.
 
-Known: `https://tomcully.com/llms?repo=...`, without the slash after `llms`,
-loses its query on the way to the page. The session that keeps tomcully.com has
-asked the Maintainer whether to mend that now. Links with the slash work.
+Every link to the page is written `https://tomcully.com/llms/`, with the slash
+before any query. Without it the site's redirect drops the query, and the
+Maintainer ruled that such a link is wrong and the redirect stays.
 
-Also known: a page opened at an address whose focus is not yet read starts at
+Known: a page opened at an address whose focus is not yet read starts at
 what was opened, and not at that focus.
 
 A build that contains the engine is under the engine's licence, the GPL; the
