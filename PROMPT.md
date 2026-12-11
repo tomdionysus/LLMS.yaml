@@ -99,7 +99,10 @@ you include it:
   report that you chose it.
 - `distribution`: the packages, binaries and containers published today, and
   their platforms. The README may not mention them, so look also in the CI and
-  packaging files, the release records and the registry itself.
+  packaging files, the release records and the registry itself. Firmware, FPGA
+  and disk images go under `images`. Each has in `targets` the board or part it
+  is loaded into and any host it works with, and names the package that carries
+  it, if one does.
 - `dependencies`: what it needs, and the projects or ideas its design rests
   on. Where the build files or the documentation require a version, give it in
   `version` as a number or a range. Leave out what only the tests need. Where

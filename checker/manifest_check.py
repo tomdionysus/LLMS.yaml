@@ -236,7 +236,19 @@ def check_names(document: Document) -> list:
                 if isinstance(name, str) and name not in known[target]:
                     message = f'{_show(at)}: no entry under "{target}" is named "{name}"'
                     problems.append(Problem(document.line(at), MANIFEST, message))
-    return problems + _check_providers(document)
+    return problems + _check_providers(document) + _check_carriers(document)
+
+
+def _check_carriers(document: Document) -> list:
+    problems = []
+    packages = [entry.get("name") for _, entry in _published(document.data, "packages")]
+    for where, entry in _published(document.data, "images"):
+        name = entry.get("package")
+        if isinstance(name, str) and name not in packages:
+            at = where + ("package",)
+            message = f'{_show(at)}: no entry under "packages" is named "{name}"'
+            problems.append(Problem(document.line(at), MANIFEST, message))
+    return problems
 
 
 def _check_providers(document: Document) -> list:
@@ -299,6 +311,8 @@ def _paths(data: dict):
         for item_at, item in _listed(entry.get("path"), at):
             if isinstance(item, str):
                 yield item_at, item
+    for where, entry in _published(data, "images"):
+        yield from _target(entry, where)
     for section in ("documentation", "verification"):
         for at, item in _listed(data.get(section), (section,)):
             yield from _target(item, at)
@@ -321,6 +335,14 @@ def _entries(data: dict, section: str):
     for where, entry in _listed(data.get(section), (section,)):
         if isinstance(entry, dict):
             yield where, entry
+
+
+def _published(data: dict, kind: str):
+    """The entries of one of the lists under "distribution"."""
+    distribution = data.get("distribution")
+    if isinstance(distribution, dict):
+        for where, entry in _entries(distribution, kind):
+            yield ("distribution", *where), entry
 
 
 class Checker:

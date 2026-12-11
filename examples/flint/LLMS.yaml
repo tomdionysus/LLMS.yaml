@@ -219,6 +219,12 @@ distribution:
   containers:
     - image: registry.example.org/stone/flint
       platforms: [linux/amd64, linux/arm64]
+  images:
+    - name: flint-appliance
+      targets: [Raspberry Pi 5]
+      format: img
+      url: https://example.org/stone/flint/releases/flint-appliance-pi5.img
+      description: A card image that starts a single node.
 
 dependencies:
   - name: Pebble

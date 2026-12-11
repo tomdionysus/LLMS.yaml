@@ -181,6 +181,15 @@ class Rules(unittest.TestCase):
         self.only(self.altered("path: docs/\n", "path: ../secret/\n"), 24, "schema", "inside the repository")
         self.only(self.altered("path: docs/\n", "path: []\n"), 24, "schema", "path")
 
+    def test_images(self):
+        start = "distribution:\n  packages: [{name: pebble}]\n  images:\n    - name: pebble-pi5\n      targets: [Pi 5]\n"
+        self.assertEqual(self.problems(GOOD + start + "      package: pebble\n      path: docs/wire.md\n"), [])
+        self.only(GOOD + start + "      package: flint\n", 33, "manifest", 'under "packages" is named "flint"')
+        self.only(GOOD + start + "      path: docs/lost.rbf\n", 33, "manifest", "does not exist")
+        self.only(GOOD + start + "      path: ../lost.rbf\n", 33, "schema", "inside the repository")
+        self.only(GOOD + "distribution:\n  images: [{targets: [Pi 5]}]\n", 29, "schema", "name")
+        self.only(GOOD + "distribution: 5\n", 28, "schema", "distribution")
+
     def test_a_path_out_of_the_repository_is_not_followed(self):
         files = FakeFiles(self.altered("  - docs/wire.md", "  - ../secret").encode())
         found = Checker(files, self.schema).check("LLMS.yaml")
