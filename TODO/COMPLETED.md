@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 2026-12-11: a component in several directories
+
+A component's `path` is one path or a list of at least one. The specification,
+the schema, Flint and the checker changed together. It is published with the
+next release.
+
+Gate: 26 checker tests pass, and so do the 13 live manifests checked.
+
+## 2026-12-11: the visualiser remembers its settings
+
+Day or Night, Distance, Reflections and Animations are kept between visits. See
+`visualiser.md`.
+
+Gate: 72 tests pass, and the local page keeps all four through a reload.
+
+## 2026-12-11: step 2, the checks on GitHub
+
+`.github/workflows/checks.yml` checks the schema, every manifest, the checker
+and the visualiser on each push to `develop` and on pull requests. The Pages
+workflow runs it before it publishes `main`.
+
+Gate: both jobs passed on their first run on `develop`. The run before a
+publication has not happened yet: it comes with the next push to `main`.
+
 ## 2026-12-11: step 5, identity across repositories
 
 The Maintainer ruled on the design on 2026-12-10, and real projects now use it.

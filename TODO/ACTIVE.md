@@ -10,11 +10,7 @@ Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
 order:
 
 0. This session, in this order, all ruled on 2026-12-11:
-   - CI (step 2): `.github/workflows/checks.yml`, pushed to `develop`.
-   - `path` on a component may be a list of directories: specification, schema,
-     an example and the checker in one commit.
-   - The visualiser keeps Day or Night, Distance, Reflections and Animations
-     between visits. The Maintainer sees it before it goes live.
+   - Put the visualiser that keeps its settings live, at the Maintainer's word.
    - Step 1 in short rounds: the draft choices are put to the Maintainer as
      questions, a few at a time, each with a recommendation and an example.
 1. This session: answer the projects' questions about the format, and tell the
@@ -73,6 +69,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
    before the Pages deployment on `main`, so that a broken schema cannot reach
    its URL.
    Gate: CI is green on `develop`.
+   Met on 2026-12-11: see `COMPLETED.md`.
 3. **Prove it on real projects.** A manifest for each of three projects of
    different kinds (a library, a service that implements an outside standard, a
    hardware or firmware project), each written by that project's own session in
@@ -251,7 +248,8 @@ From the questions of 2026-12-11:
 ## Draft choices
 
 Made in writing the draft and awaiting step 1. The reasons are in
-`docs/rationale.md`.
+`docs/rationale.md`. The Maintainer confirmed three on 2026-12-11: Standards
+(their own section), Stack (both lists) and Commands (none in a manifest).
 
 | Choice | What the draft does |
 |---|---|

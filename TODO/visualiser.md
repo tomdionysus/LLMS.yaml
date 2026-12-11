@@ -62,8 +62,8 @@ Since 0.8.0, at the Maintainer's word:
   in the same manifest, so that it does not hang twice. Names are not matched
   between manifests, where one name may be two projects.
 
-My choices: both controls start afresh on each visit, and at phone width they
-sit at the foot of the page.
+My choice: at phone width both controls sit at the foot of the page. They began
+afresh on each visit until the ruling on settings below.
 
 Also since 0.8.0 (the Maintainer, 2026-12-11):
 
@@ -82,6 +82,14 @@ Also since 0.8.0 (the Maintainer, 2026-12-11):
   names. This replaces, for the lines only, the rule that nothing moves for
   show. It stands still for a person who asks for reduced motion. The page
   draws about 30 times a second while only these lights move.
+
+Built on 2026-12-11, not yet live: the browser keeps Day or Night, Distance,
+Reflections and Animations between visits, as the Maintainer ruled.
+`src/settings.ts` keeps only what the person chose, so a first visit is dark,
+and animations follow the system until the switch is used. A later change of
+the system's own motion setting comes before the switch. The script holds back
+the first picture (`blocking="render"`), so that a page kept in day mode does
+not begin dark; a browser without that feature may show a dark moment first.
 
 Added and put live on 2026-12-11 (the Maintainer's words, then what was done):
 
