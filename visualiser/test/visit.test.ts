@@ -6,14 +6,13 @@ import { setImmediate as turn } from "node:timers/promises";
 import { Crawler } from "../src/crawl.ts";
 import { Graph } from "../src/graph.ts";
 import { Layout } from "../src/layout.ts";
-import { readManifest, type Manifest } from "../src/manifest.ts";
 import { Stage } from "../src/stage.ts";
 import { Visit } from "../src/visit.ts";
 
 const raw = (name: string): string => `https://raw.githubusercontent.com/someone/${name}/HEAD/LLMS.yaml`;
 
 /** Each manifest is the names of the projects it depends on. */
-function arrange(manifests: Record<string, string[]> = {}) {
+function arrange(manifests: Record<string, string[]> = {}, kept = new Map<string, string>()) {
   const graph = new Graph();
   const stage = new Stage(graph, new Layout());
   const fetched: string[] = [];
@@ -31,7 +30,8 @@ function arrange(manifests: Record<string, string[]> = {}) {
   };
   const addresses: string[] = [];
   const crawler = new Crawler(fetcher, graph, stage, { parallel: 4, reach: 3 });
-  const visit = new Visit(graph, crawler, stage, { push: (hash) => addresses.push(hash) });
+  const visit = new Visit(graph, crawler, stage, { push: (hash) => addresses.push(hash) },
+    { read: (name) => kept.get(name), write: (name, text) => void kept.set(name, text) });
   /** Runs the room until every agent is home. */
   const settle = async (): Promise<void> => {
     for (let quiet = 0; quiet < 5; quiet = stage.out === 0 ? quiet + 1 : 0) {
@@ -41,7 +41,7 @@ function arrange(manifests: Record<string, string[]> = {}) {
   };
   const room = (): string[] => graph.projects().map((project) => project.name).sort();
   const loaded = (): string[] => visit.loaded.map((project) => project.name).sort();
-  return { visit, stage, addresses, fetched, settle, room, loaded };
+  return { visit, stage, kept, addresses, fetched, settle, room, loaded };
 }
 
 /** A plant names a pump and a valve, and the pump names a motor and the valve. */
@@ -173,12 +173,10 @@ test("what is taken out while its agent is away does not come back with it", asy
   assert.deepEqual(run.room(), []);
 });
 
-function file(name: string, links: string[], repository?: string): Manifest {
+function file(name: string, links: string[], repository?: string): string {
   const named = links.map((one) => `  - {name: ${one}, repository: "https://github.com/someone/${one}"}\n`).join("");
-  const reading = readManifest(`project:\n  name: ${name}\n  description: A project.\n`
-    + `${repository ? `  repository: ${repository}\n` : ""}dependencies:\n${named}`);
-  assert.ok(reading.ok);
-  return reading.manifest;
+  return `project:\n  name: ${name}\n  description: A project.\n`
+    + `${repository ? `  repository: ${repository}\n` : ""}dependencies:\n${named}`;
 }
 
 test("a file with no address is drawn and followed, and is never fetched", async () => {
@@ -217,4 +215,71 @@ test("going back brings back a file that was taken out", async () => {
   other.visit.arrive(run.addresses[0]!);
   await other.settle();
   assert.deepEqual([other.room(), other.fetched], [[], []]);
+});
+
+test("what is wrong with a file is said, and nothing changes", () => {
+  const run = arrange();
+  assert.match(run.visit.give("nothing: here") ?? "", /name and a description/);
+  assert.deepEqual([run.room(), run.addresses], [[], []]);
+});
+
+/** A row of projects that each name the next, longer than an agent goes from what was opened. */
+const ROW = { one: ["two"], two: ["three"], three: ["four"], four: ["five"], five: ["six"], six: ["seven"], seven: ["eight"], eight: [] };
+
+test("a later visit finds everything that was loaded, and what was taken out stays out", async () => {
+  const run = arrange({ ...ROW, plant: ["pump"], pump: [] });
+  run.visit.open("github.com/someone/plant");
+  run.visit.open("github.com/someone/one");
+  await run.settle();
+  run.visit.look(raw("four"));
+  await run.settle();
+  run.visit.remove(raw("pump"));
+  run.visit.look(raw("seven"));
+  await run.settle();
+  run.visit.look(raw("one"));
+  run.visit.keep();
+  assert.deepEqual(run.loaded(), ["eight", "five", "four", "one", "plant", "seven", "six", "three", "two"]);
+  for (const hash of ["", run.addresses.at(-1)!]) {
+    const later = arrange({ ...ROW, plant: ["pump"], pump: [] }, new Map(run.kept));
+    later.visit.start(hash);
+    assert.deepEqual(later.loaded().length, 9);
+    await later.settle();
+    assert.deepEqual([later.room(), later.visit.focus?.name], [run.room(), "one"]);
+    assert.deepEqual(later.addresses, []);
+  }
+});
+
+test("a file is there on a later visit, until it is taken out", async () => {
+  const run = arrange({ pump: [] });
+  run.visit.give(file("sketch", ["pump"]));
+  await run.settle();
+  const later = arrange({ pump: [] }, run.kept);
+  later.visit.start("");
+  await later.settle();
+  assert.deepEqual([later.room(), later.visit.focus?.name], [["pump", "sketch"], "sketch"]);
+  later.visit.clear();
+  later.visit.keep();
+  assert.ok([...run.kept.values()].every((text) => !text.includes("sketch")));
+  const last = arrange({}, run.kept);
+  last.visit.start("");
+  assert.deepEqual(last.room(), []);
+});
+
+test("a link that somebody sent comes before what was kept", async () => {
+  const run = arrange();
+  run.visit.open("github.com/someone/pump");
+  run.visit.keep();
+  const other = arrange();
+  other.visit.open("github.com/someone/valve");
+  const later = arrange({}, run.kept);
+  later.visit.start(other.addresses[0]!);
+  assert.deepEqual(later.room(), ["valve"]);
+});
+
+test("what was kept and cannot be understood is left alone", () => {
+  for (const text of ["", "{", "null", "[1, 2]", '["", "#open=javascript:alert(1)"]', '["a: b: c"]']) {
+    const run = arrange({}, new Map([["view", text], ["files", text]]));
+    run.visit.start("");
+    assert.deepEqual(run.room(), [], text);
+  }
 });

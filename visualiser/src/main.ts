@@ -5,13 +5,13 @@ import { OrbitCamera, Pointer } from "tenkai";
 import { Faces } from "./adapters/faces.ts";
 import { Page } from "./adapters/page.ts";
 import { Picture } from "./adapters/picture.ts";
+import { BrowserStore } from "./adapters/store.ts";
 import { WebFetcher } from "./adapters/web.ts";
 import { Crawler } from "./crawl.ts";
 import { frame } from "./frame.ts";
 import { Graph } from "./graph.ts";
 import { Layout, type Point } from "./layout.ts";
 import { between } from "./look.ts";
-import { readManifest } from "./manifest.ts";
 import { Stage } from "./stage.ts";
 import { Visit } from "./visit.ts";
 
@@ -29,7 +29,8 @@ const graph = new Graph();
 const layout = new Layout();
 const stage = new Stage(graph, layout);
 const crawler = new Crawler(new WebFetcher(20_000), graph, stage, { parallel: 4, reach: 3 });
-const visit = new Visit(graph, crawler, stage, { push: (hash) => history.pushState(null, "", hash) });
+const visit = new Visit(graph, crawler, stage, { push: (hash) => history.pushState(null, "", hash) },
+  new BrowserStore(() => localStorage, "llms-yaml-visualiser."));
 const picture = new Picture(gl, new Faces(gl, document.createElement("canvas"), document.createElement("canvas"), () => { dirty = true; }));
 const camera = new OrbitCamera({ distance: 26, yaw: 0.35, pitch: 0.3, fov: FOV, nearest: 3, farthest: FARTHEST_OF_ALL, lowest: -0.25, highest: 1.3, far: 1000 });
 
@@ -145,9 +146,8 @@ const page = new Page(document, graph, {
     return opened;
   },
   give: (text) => {
-    const reading = readManifest(text);
-    if (!reading.ok) return reading.problem;
-    visit.give(reading.manifest);
+    const problem = visit.give(text);
+    if (problem !== undefined) return problem;
     whole = false;
     show();
     return undefined;
@@ -261,6 +261,7 @@ function draw(now: number): void {
   const state = `${stage.out} ${graph.projects().map((project) => `${project.id} ${project.state}`).join()} ${visit.focus?.id} ${visit.focus?.name}`;
   if (state !== told) {
     told = state;
+    visit.keep();
     page.tell(stage.out);
     page.trail(visit.trail, visit.focus);
     page.list(visit.loaded, visit.focus);
@@ -274,7 +275,7 @@ function draw(now: number): void {
 
 settle();
 resize();
-visit.arrive(location.hash);
+visit.start(location.hash);
 page.tell(0);
 if (innerWidth <= 620) document.querySelector("details")!.open = false;
 show();

@@ -4,29 +4,43 @@
 import { addressOf, addressTyped, webLink } from "./address.ts";
 import type { Crawler } from "./crawl.ts";
 import type { Graph, Project } from "./graph.ts";
-import type { Manifest } from "./manifest.ts";
-import type { Addresses } from "./ports.ts";
+import { readManifest, type Manifest } from "./manifest.ts";
+import type { Addresses, Store } from "./ports.ts";
 import type { Stage } from "./stage.ts";
 import { LOCAL, readView, writeView } from "./view.ts";
 
 const REMEMBERED = 8;
+
+/** A list of texts, as it was kept. Anything else in its place is no list. */
+function textsIn(kept: string | undefined): string[] {
+  try {
+    const list: unknown = JSON.parse(kept ?? "[]");
+    return Array.isArray(list) ? list.filter((one) => typeof one === "string") : [];
+  } catch {
+    return [];
+  }
+}
 
 export class Visit {
   readonly #graph: Graph;
   readonly #crawler: Crawler;
   readonly #stage: Stage;
   readonly #addresses: Addresses;
+  readonly #store: Store;
+  /** What the page's address says now. */
+  #address = "";
   #opened: string[] = [];
   #focus: string | undefined;
   #trail: string[] = [];
-  /** The manifests given as files, which "back" may need again. */
-  readonly #given = new Map<string, Manifest>();
+  /** The manifests given as files, which "back" may need again, each with its text. */
+  readonly #given = new Map<string, { manifest: Manifest; text: string }>();
 
-  constructor(graph: Graph, crawler: Crawler, stage: Stage, addresses: Addresses) {
+  constructor(graph: Graph, crawler: Crawler, stage: Stage, addresses: Addresses, store: Store) {
     this.#graph = graph;
     this.#crawler = crawler;
     this.#stage = stage;
     this.#addresses = addresses;
+    this.#store = store;
   }
 
   get focus(): Project | undefined {
@@ -59,18 +73,26 @@ export class Visit {
     return true;
   }
 
-  /** Takes a manifest from a file. It stands for the project at the address it gives, or else for itself. */
-  give(manifest: Manifest): void {
-    const id = webLink(manifest.manifest) ?? addressOf(manifest.repository ?? "")?.manifest ?? `${LOCAL}${manifest.name}`;
+  /**
+   * Takes the text of a manifest from a file. It stands for the project at the address it gives, or
+   * else for itself. Gives what is wrong with it, if it cannot be used.
+   */
+  give(text: string): string | undefined {
+    const reading = readManifest(text);
+    if (!reading.ok) return reading.problem;
+    const { manifest } = reading;
+    const id = this.#idOf(manifest);
     this.#graph.restore(id);
     const project = this.#graph.at(id, manifest.name);
     this.#graph.read(project, manifest);
-    this.#given.set(project.id, manifest);
+    this.#given.set(project.id, { manifest, text });
     if (!this.#opened.includes(project.id)) this.#opened.push(project.id);
     this.#tidy();
     this.#stage.arrived({ to: project.id });
     if (project === this.focus) this.#crawler.focus([project.id, ...this.#opened]);
     else this.look(project.id);
+    this.keep();
+    return undefined;
   }
 
   look(id: string): void {
@@ -97,8 +119,31 @@ export class Visit {
     if (this.#empty()) this.#push();
   }
 
-  /** Goes to where the page's address says, as it does at the start and on the browser's own "back". */
+  /** Keeps what is loaded for the next visit. A file is kept whole, as it can be read nowhere else. */
+  keep(): void {
+    const opened = [...new Set([...this.#opened, ...this.loaded.map((project) => project.id)])];
+    const view = opened.length === 0 ? "" : this.#written(opened);
+    this.#store.write("view", JSON.stringify([this.#address, view]));
+    this.#store.write("files", JSON.stringify(opened.flatMap((id) => this.#given.get(id)?.text ?? [])));
+  }
+
+  /**
+   * Begins where the last visit ended. An address with something else in it, such as a link that
+   * somebody sent, comes first.
+   */
+  start(hash: string): void {
+    for (const text of textsIn(this.#store.read("files"))) {
+      const reading = readManifest(text);
+      if (reading.ok) this.#given.set(this.#idOf(reading.manifest), { manifest: reading.manifest, text });
+    }
+    const [address, view] = textsIn(this.#store.read("view"));
+    this.arrive(view !== undefined && (hash === "" || hash === address) ? view : hash);
+    this.#address = hash;
+  }
+
+  /** Goes to where the page's address says, as it does on the browser's own "back". */
   arrive(hash: string): void {
+    this.#address = hash;
     const view = readView(hash);
     if (view.opened.length === 0 && view.focus === undefined) {
       this.#empty();
@@ -108,7 +153,7 @@ export class Visit {
     for (const id of view.removed) this.#graph.remove(id);
     for (const url of view.opened) this.#graph.restore(url);
     for (const url of view.opened) {
-      const given = this.#given.get(url);
+      const given = this.#given.get(url)?.manifest;
       if (given) {
         const project = this.#graph.at(url, given.name);
         if (project.state !== "read") this.#graph.read(project, given);
@@ -125,9 +170,16 @@ export class Visit {
   }
 
   #push(): void {
-    this.#addresses.push(writeView({
-      opened: this.#opened, removed: this.#graph.removed, ...(this.focus === undefined ? {} : { focus: this.focus.id }),
-    }));
+    this.#address = this.#written(this.#opened);
+    this.#addresses.push(this.#address);
+  }
+
+  #written(opened: string[]): string {
+    return writeView({ opened, removed: this.#graph.removed, ...(this.focus === undefined ? {} : { focus: this.focus.id }) });
+  }
+
+  #idOf(manifest: Manifest): string {
+    return webLink(manifest.manifest) ?? addressOf(manifest.repository ?? "")?.manifest ?? `${LOCAL}${manifest.name}`;
   }
 
   /** False if there was nothing to take out. */
