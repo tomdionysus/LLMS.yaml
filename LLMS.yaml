@@ -26,12 +26,12 @@ project:
     source and without knowing the convention beforehand.
   kind: specification
   status: experimental
-  version: "0.9.0"
+  version: "0.10.0"
   license: CC-BY-4.0 AND MIT
   repository: https://github.com/tomdionysus/LLMS.yaml
   homepage: https://tomdionysus.github.io/LLMS.yaml/
   manifest: https://raw.githubusercontent.com/tomdionysus/LLMS.yaml/HEAD/LLMS.yaml
-  checked_against: "0.9.0"
+  checked_against: "0.10.0"
   intent:
     goals:
       - One file serves a person choosing a project, an agent integrating it and a tool resolving its artefacts.
