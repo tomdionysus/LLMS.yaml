@@ -88,7 +88,17 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.problems(GOOD), [])
 
     def test_unknown_fields_and_words_pass(self):
-        self.assertEqual(self.problems(GOOD + "x-own: {since: 2026-01-01}\nextra: [1, true]\n"), [])
+        self.assertEqual(self.problems(GOOD + "x-own: {since: 2026-01-01}\n"), [])
+        self.assertEqual(self.problems(self.altered("kind: protocol", "kind: telepathy")), [])
+
+    def test_unknown_fields_are_noted(self):
+        self.only(GOOD + "extra: {more: [1, true]}\n", 28, "note", '"extra"')
+        self.only(self.altered("  name: Pebble", "  name: Pebble\n  licence: MIT"), 5, "note", "project.licence")
+        self.only(self.altered("  name: Pebble", "  name: Pebble\n  x-licence: {a: 1}")+"x-a: 1\nb: 1\n", 30, "note", '"b"')
+        self.only(self.altered("      path: docs/wire.md", "      path: docs/wire.md\n      page: 4"), 17, "note", "specification.page")
+        self.only(self.altered("  - docs/wire.md", "  - path: docs/wire.md\n    knd: guide"), 28, "note", "documentation[0].knd")
+        found = self.problems(self.altered("schema/v1.yaml", "schema/v9.yaml") + "extra: 1\n")
+        self.assertEqual([level for _, level, _ in found], ["schema"])
 
     def test_file_name(self):
         self.only(GOOD, 1, "manifest", "named", name="some/llms.yaml")
@@ -204,6 +214,7 @@ class Repository(unittest.TestCase):
         lines = []
         status = check.run(Checker(check.DiskFiles(), load_schema()), manifests, paths, lines.append)
         self.assertEqual(status, 0, lines)
+        self.assertEqual(len(lines), len(manifests), lines)
 
     def test_root(self):
         self.check([os.path.join(ROOT, "LLMS.yaml")], True)
@@ -217,6 +228,9 @@ class Repository(unittest.TestCase):
         files = check.DiskFiles()
         checker = Checker(files, load_schema())
         self.assertEqual(check.run(checker, [os.path.join(ROOT, "none.yaml")], True, lines.append), 2)
+        noted = check.run(Checker(FakeFiles((GOOD + "extra: 1\n").encode()), load_schema()), ["LLMS.yaml"], True, lines.append)
+        self.assertEqual((noted, lines[-1]), (0, "LLMS.yaml: passes"))
+        self.assertIn("note", lines[-2])
         flint = os.path.join(ROOT, "examples", "flint", "LLMS.yaml")
         self.assertEqual(check.run(checker, [flint], True, lines.append), 1)
 

@@ -3,7 +3,8 @@
 
 This is levels 1 and 2 of section 3.6 of the specification. It reads files and
 nothing else: it opens no URL and runs nothing. It ends with status 0 when every
-manifest passes, 1 when one does not, and 2 when a file cannot be read.
+manifest passes, 1 when one does not, and 2 when a file cannot be read. A note
+names something worth a look, and a manifest passes with it.
 """
 
 import argparse
@@ -12,7 +13,7 @@ import sys
 
 from ruamel.yaml import YAML
 
-from manifest_check import Checker
+from manifest_check import NOTE, Checker
 
 
 class DiskFiles:
@@ -47,7 +48,7 @@ def run(checker, manifests, paths, write):
             continue
         for problem in problems:
             write(f"{manifest}:{problem.line}: {problem.level}: {problem.message}")
-        if problems:
+        if any(problem.level != NOTE for problem in problems):
             status = max(status, 1)
         else:
             write(f"{manifest}: passes" + ("" if paths else ", paths not checked"))

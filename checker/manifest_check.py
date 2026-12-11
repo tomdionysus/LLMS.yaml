@@ -20,6 +20,8 @@ MAXIMUM_BYTES = 1_000_000
 
 SCHEMA = "schema"
 MANIFEST = "manifest"
+# Worth a look, and no reason for a manifest to fail.
+NOTE = "note"
 
 _TAG = "tag:yaml.org,2002:"
 
@@ -179,6 +181,41 @@ def _show(where: tuple) -> str:
     return shown or "the manifest"
 
 
+def note_unknown(document: Document, schema: dict) -> list:
+    """Fields that the schema does not define, which may be misspelt. They are allowed."""
+    notes = []
+    for where in _unknown(document.data, (), [schema], schema):
+        message = f'{_show(where)}: the schema has no field "{where[-1]}"; is it misspelt?'
+        notes.append(Problem(document.line(where), NOTE, message))
+    return notes
+
+
+def _unknown(value, where: tuple, schemas: list, root: dict):
+    shapes = [shape for schema in schemas for shape in _shapes(schema, root)]
+    if isinstance(value, list):
+        items = [shape["items"] for shape in shapes if "items" in shape]
+        for index, item in enumerate(value):
+            yield from _unknown(item, where + (index,), items, root)
+    elif isinstance(value, dict):
+        defined = [shape["properties"] for shape in shapes if "properties" in shape]
+        for key, item in value.items():
+            inner = [properties[key] for properties in defined if key in properties]
+            if inner:
+                yield from _unknown(item, where + (key,), inner, root)
+            elif defined and not str(key).startswith("x-"):
+                yield where + (key,)
+
+
+def _shapes(schema: dict, root: dict):
+    """A schema and every other that it applies to the same value."""
+    yield schema
+    if "$ref" in schema:
+        yield from _shapes(root["$defs"][schema["$ref"].rsplit("/", 1)[-1]], root)
+    for word in ("allOf", "anyOf", "oneOf"):
+        for part in schema.get(word, ()):
+            yield from _shapes(part, root)
+
+
 def check_names(document: Document) -> list:
     """Level 2: names are unique, and a name that refers to an entry matches it."""
     problems = []
@@ -301,6 +338,8 @@ class Checker:
             problems.append(Problem(1, MANIFEST, f'the file is named "{name}", not "{FILE_NAME}"'))
         if document.data is not None:
             problems += check_schema(document, self._schema)
+            if document.data.get("$schema") == self._schema["$id"]:
+                problems += note_unknown(document, self._schema)
             problems += check_names(document)
             if paths:
                 problems += check_paths(document, self._files, manifest)

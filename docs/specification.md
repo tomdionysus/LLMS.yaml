@@ -132,6 +132,10 @@ when it is given: a site may be down, or may refuse a program and answer a
 person. A link that fails is a reason to look and does not make a manifest
 invalid.
 
+A field that the schema does not define does not make a manifest invalid
+(section 4.2), but it may be a misspelling. A checker SHOULD point out each one
+whose name does not begin with `x-`, as a note and not as a failure.
+
 No level says that a manifest is true. That is for someone who knows the
 project to judge, and `checked_against` (section 6.1) records when it was last
 done.
