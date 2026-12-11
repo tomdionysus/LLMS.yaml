@@ -346,6 +346,8 @@ properties:
                 - event
                 - configuration
                 - hardware
+                - filesystem
+                - stylesheet
                 - user-interface
             - type: string
         direction:

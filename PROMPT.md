@@ -76,15 +76,17 @@ you include it:
 - `integration`: every route by which it can be used, such as linking a
   library, installing a package or speaking a protocol, and when to choose
   each. Running an instance of one's own is the `self-hosted` kind.
-- `interfaces`: the main contracts a consumer builds against, and where each is
-  defined. Leave out protocols and file formats that only the project itself
-  uses, unless another implementation is meant to follow them. Say how a
-  client authenticates, and what has to be set before an interface exists.
-  Link to the limits, and state only one that decides whether the interface
-  can be used at all. `transports` is a stack of layers, outermost first, so
-  an interface with two ways to connect is two entries. For an interface of
-  another project that this one uses, `provided_by` names the dependency and
-  the interface's name in that project's manifest.
+- `interfaces`: the main contracts a consumer builds against, and where each
+  is defined. If that is a header's comments or the code itself, point
+  `specification` at the file with `authority: normative`. Leave out protocols
+  and file formats that only the project itself uses, unless another
+  implementation is meant to follow them. Say how a client authenticates, and
+  what has to be set before an interface exists. Link to the limits, and state
+  only one that decides whether the interface can be used at all. `transports`
+  is a stack of layers, outermost first, so an interface with two ways to
+  connect is two entries. For an interface of another project that this one
+  uses, `provided_by` names the dependency and the interface's name in that
+  project's manifest.
 - `standards`: the outside protocols and standards it follows, each with the
   URL of its definition, its publisher's `identifier`, a plain statement of
   what is not supported, and under `deviations` what the project refuses on

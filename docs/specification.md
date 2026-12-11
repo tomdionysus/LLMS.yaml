@@ -795,8 +795,9 @@ because an entry otherwise reads as a claim that it works.
 ### 10.7 `kind` in `interfaces`
 
 `api`, `protocol`, `wire-format`, `file-format`, `command-line`, `abi`,
-`data-model`, `event`, `configuration`, `hardware`, `user-interface` (pages or
-screens that a person uses).
+`data-model`, `event`, `configuration`, `hardware`, `filesystem` (a tree of
+files that is mounted), `stylesheet` (styles that a consumer builds its pages
+against), `user-interface` (pages or screens that a person uses).
 
 ### 10.8 `direction` in `interfaces`
 
