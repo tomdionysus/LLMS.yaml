@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-11: step 3, and hardware from the first project that has it
+
+corvus-radioberry wrote a manifest and reported what the format could not say.
+`distribution.images` is new, with a check that its `package` and `path` match
+something; `transports` has six words for buses and devices; and the guide has a
+part on hardware. No manifest becomes invalid.
+
+Gate: 28 checker tests pass, and so do the three manifests here. That project
+listed its four FPGA images in the new form, reported that it fits, and its
+manifest passes. One sentence about `targets` misled it, and is corrected. It is
+the third kind of project, after libraries and services, and every report is
+answered.
+
 ## 2026-12-11: 0.9.0, what the review settled
 
 On the Maintainer's word. It holds every entry below, down to 0.8.0: a

@@ -15,11 +15,14 @@ order:
    have a live `LLMS.yaml` has one. The 19 copies fetched by
    2026-12-11 pass; `build/live.py` with the repository names fetches and
    checks again.
-2. Steps 1, 2, 4 and 5 are met, and every suggestion received so far is ruled
-   on. Step 3 is the only gate left before step 6. For it the Maintainer named
-   corvus-radioberry, which is hardware, software and gateware, on 2026-12-11.
-   Its own session writes the manifest, in its own repository, and reports what
-   the format could not say. No such session was open when it was named.
+2. Steps 1 to 5 are met, and every suggestion received so far is ruled on. For
+   step 3 the Maintainer named
+   corvus-radioberry, which is hardware, software and gateware. Its manifest
+   passes the checker and waits for the Maintainer's word, in its own session,
+   to be committed. Its report is entries 38 to 46 of the suggestions.
+3. The Maintainer: the word for the next release. The rulings on that report are
+   built, tried on that project, and on `develop` only: the published schema is
+   still 0.9.0, where `images` is an unknown field.
 
 Running beside this, step 3: real projects are writing manifests, each in its
 own session, and reporting what the format could not say. Three local files, not
@@ -74,6 +77,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
    it needs to, each change after the Maintainer has reviewed the suggestion
    behind it.
    Gate: three real manifests validate, and no report is left unanswered.
+   Met on 2026-12-11: see `COMPLETED.md`.
 4. **Cold read.** Give an agent with no knowledge of the convention a
    repository that holds a manifest, and ask it what the project is, how it
    would integrate with it and which standards bind it. Then plant an
@@ -249,6 +253,13 @@ From the questions of 2026-12-11:
   fault. The reason: faults change often and would make a manifest stale.
 - The suggestions that only one project has made gain no field. Each returns if
   a second project asks for the same thing.
+- `distribution.images` lists firmware, FPGA and disk images: what boards and
+  parts each is for, and the package that carries it. The reason: `binaries`
+  demands an operating system, and a program could not tell which image fits
+  which board.
+- `spi`, `i2c`, `i2s`, `gpio`, `usb` and `device-node` are Well Known transports.
+- Conditions on limits, and alternatives and conflicts among dependencies, gain
+  no fields: the guide says how to write them today.
 - The words of `authority` stay, as standards bodies use them, and a comment
   beside the first use explains them to a reader who has no schema.
 - The checker points out a field that the schema does not define, unless its
