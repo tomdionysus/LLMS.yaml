@@ -2,7 +2,7 @@
 // The text and controls over the scene. A manifest is a stranger's: all of it is set as text, and
 // only an https URL becomes a link.
 
-import { webLink } from "../address.ts";
+import { addressTyped, webLink } from "../address.ts";
 import type { Block } from "../about.ts";
 import { bare, type Graph, type Project } from "../graph.ts";
 import { MAXIMUM_BYTES, type Link } from "../manifest.ts";
@@ -25,12 +25,18 @@ export interface Wishes {
   /** Hangs the panels closer or farther apart: from -1, the closest, to 1. */
   spread(amount: number): void;
   closed(): void;
+  /** A link to this page that opens the project with this manifest, if a link can. */
+  link(manifest: string | undefined): string | undefined;
+  /** Puts a text in the clipboard. False if the browser does not allow it. */
+  copy(text: string): Promise<boolean>;
   back(): void;
   forward(): void;
 }
 
 /** The most of a README that is shown. The rest is at the repository. */
 const README = 250;
+/** Milliseconds for which the page says that a link was copied. */
+const SAID = 2500;
 
 const STATES: Record<Project["state"], string> = {
   named: "It has not been read.", reading: "It is being read.", read: "", absent: "No LLMS.yaml was found for it.",
@@ -50,6 +56,9 @@ export class Page {
   readonly #wishes: Wishes;
   /** The project whose detail was last shown. */
   #shown: string | undefined;
+  /** The project in view, which the button beside "Open" shares when nothing is typed. */
+  #focus: Project | undefined;
+  #saying: ReturnType<typeof setTimeout> | undefined;
 
   constructor(document: Document, graph: Graph, wishes: Wishes) {
     this.#document = document;
@@ -63,6 +72,13 @@ export class Page {
       else this.misread();
       if (opened) typed.value = "";
       if (opened) typed.blur();
+      this.#offer();
+    });
+    typed.addEventListener("input", () => this.#offer());
+    this.#find("share").addEventListener("click", () => {
+      const { name, link } = this.#offered();
+      if (link === undefined) this.misread();
+      else void this.#copy(name, link);
     });
     this.#find("light").addEventListener("click", () => wishes.light());
     this.#find("overview").addEventListener("click", () => wishes.overview());
@@ -123,6 +139,8 @@ export class Page {
 
   /** The projects that are loaded, each with a way to take it out. */
   list(projects: Project[], focus: Project | undefined): void {
+    this.#focus = focus;
+    this.#offer();
     const list = this.#find("loaded");
     const held = [...list.querySelectorAll("button")].findIndex((one) => one === this.#document.activeElement);
     list.hidden = projects.length === 0;
@@ -172,7 +190,7 @@ export class Page {
     const blocked = project.blocked && project.state !== "read";
     const parts: (HTMLElement | undefined)[] = [
       none ? this.#text("p", "No LLMS.yaml", "kind bare") : this.#text("p", [manifest?.kind, manifest?.status, manifest?.version].filter((one) => one !== undefined).join(" / "), "kind"),
-      this.#text("h2", project.name),
+      this.#title(project),
       this.#anchor(`Go to ${site === undefined ? "" : siteName(site)}`, site, "site") ?? this.#text("p", "No address is given for it.", "note"),
       blocked ? this.#text("p", "BLOCKED", "blocked") : undefined,
       blocked ? this.#text("p", "Its site does not let other pages read it.", "note") : undefined,
@@ -195,7 +213,7 @@ export class Page {
     const entry = (id: string, links: Link[]): HTMLElement => {
       const item = this.#make("li");
       const other = this.#graph.project(id);
-      if (other) item.append(this.#press(other.name, () => this.#wishes.detail(other.id)));
+      if (other) item.append(this.#press(other.name, () => this.#wishes.detail(other.id)), this.#share(other) ?? "");
       const version = links.find((link) => link.version !== undefined)?.version;
       item.append(this.#text("span", [...new Set(links.flatMap((link) => [link.kind === "stack" ? "same stack" : link.relationship ?? ""]))].filter(Boolean).concat(version ?? []).join(", "), "note") ?? "");
       for (const words of new Set(links.map((link) => link.description))) item.append(this.#text("p", words) ?? "");
@@ -224,6 +242,49 @@ export class Page {
     if (this.#shown !== project.id || !this.detailed) body.scrollTop = 0;
     this.#shown = project.id;
     this.#find("detail").hidden = false;
+  }
+
+  #title(project: Project): HTMLElement {
+    const title = this.#make("div", "title");
+    title.append(this.#text("h2", project.name) ?? "", this.#share(project) ?? "");
+    return title;
+  }
+
+  /** A button that copies a link to a project. None for a project that a link cannot open. */
+  #share(project: Project): HTMLElement | undefined {
+    const link = this.#wishes.link(project.address);
+    if (link === undefined) return undefined;
+    const button = this.#press("", () => void this.#copy(project.name, link));
+    button.className = "share";
+    this.#label(button, project.name);
+    return button;
+  }
+
+  #label(button: HTMLElement, name: string): void {
+    button.title = `Copy a link to ${name}`;
+    button.setAttribute("aria-label", button.title);
+  }
+
+  /** What the button beside "Open" shares: what is typed, or else the project in view. */
+  #offered(): { name: string; link: string | undefined } {
+    const typed = this.#find<HTMLInputElement>("typed").value.trim();
+    return typed === "" ? { name: this.#focus?.name ?? "", link: this.#wishes.link(this.#focus?.address) }
+      : { name: typed, link: this.#wishes.link(addressTyped(typed)?.manifest) };
+  }
+
+  #offer(): void {
+    const { name, link } = this.#offered();
+    const button = this.#find("share");
+    button.hidden = link === undefined;
+    this.#label(button, name);
+  }
+
+  async #copy(name: string, link: string): Promise<void> {
+    const copied = await this.#wishes.copy(link);
+    this.#refuse("");
+    this.#set("said", copied ? `Copied a link to ${name}` : `The browser did not let this page copy. The link is ${link}`);
+    clearTimeout(this.#saying);
+    this.#saying = setTimeout(() => this.#set("said", ""), copied ? SAID : 10 * SAID);
   }
 
   #picture(source: string): HTMLElement {
