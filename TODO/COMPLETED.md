@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-11: the open questions
+
+The Maintainer answered the last five. `starttls` is a Well Known transport, the
+specification says when a package is `unreleased`, and the reading guide says
+how to find a manifest from an installed package. `stack` and `status` stay.
+
+Gate: the schema is valid, the three manifests here and the 19 live copies
+validate, and 28 checker tests pass.
+
+## 2026-12-11: the editor check
+
+The YAML Language Server, which gives editors their YAML support, was run by a
+script that speaks to it as an editor does, with no settings. It found the
+published 0.9.0 schema from the `$schema` line alone. No editor window was
+opened.
+
+Gate: versions 1.24.0 and 2.0.0 give the same results. The three manifests here
+have no problems; a wrong type, a missing field and a bad URL are each reported
+on the right line; and field names, the words for `status` and the description
+on hover are offered.
+
 ## 2026-12-11: step 3, and hardware from the first project that has it
 
 corvus-radioberry wrote a manifest and reported what the format could not say.

@@ -15,22 +15,21 @@ order:
    have a live `LLMS.yaml` has one. The 19 copies fetched by
    2026-12-11 pass; `build/live.py` with the repository names fetches and
    checks again.
-2. Steps 1 to 5 are met, and every suggestion received so far is ruled on. For
-   step 3 the Maintainer named
-   corvus-radioberry, which is hardware, software and gateware. Its manifest
-   passes the checker and waits for the Maintainer's word, in its own session,
-   to be committed. Its report is entries 38 to 46 of the suggestions.
-3. The Maintainer: the word for the next release. The rulings on that report are
-   built, tried on that project, and on `develop` only: the published schema is
-   still 0.9.0, where `images` is an unknown field.
+2. The Maintainer: the word for the next release. `distribution.images`, seven
+   words for `transports` and the advice on hardware are not published: the
+   served schema is still 0.9.0, where `images` is an unknown field.
+3. Projects use 0.10.0 once it is out, `distribution.images` above all, since
+   only one has tried it. This session then asks the Maintainer again about step
+   6, version 1.0.0. Steps 1 to 5 are met, every suggestion and open question is
+   ruled on, and the editor check passes.
+4. The Maintainer, in the corvus-radioberry session: that project's manifest
+   passes the checker and is not committed.
 
-Running beside this, step 3: real projects are writing manifests, each in its
-own session, and reporting what the format could not say. Three local files, not
-in git and with no other copy, hold this work, so do not delete
-`build/suggestions/` or `build/skeleton/`:
+Three local files, not in git and with no other copy, hold the projects' reports
+on the format, so do not delete `build/suggestions/` or `build/skeleton/`:
 
-- `build/suggestions/SUGGESTIONS.md`: the reports and suggestions, with a
-  recommendation on each. Those still awaiting review are listed at its top.
+- `build/suggestions/SUGGESTIONS.md`: the reports and suggestions, each with its
+  ruling. New entries start at 47.
 - `build/suggestions/SURVEY.md`: the survey's replies and their collation.
 - `build/skeleton/LLMS.yaml`: the starting file the projects were given.
 
@@ -44,8 +43,6 @@ Known and unresolved:
 - The push of 0.1.1 to `main` did not start the Pages workflow, for a reason
   not found; later pushes did. After a push to `main`, check that a run
   appears, and start one with `gh workflow run pages.yml --ref main` if not.
-- Nobody has yet opened a manifest in a real editor to see it validate from
-  its `$schema` line.
 
 ## The aim
 
@@ -94,8 +91,7 @@ Each step has one gate. A step is done when its gate is met, and not before.
    Met on 2026-12-11: see `COMPLETED.md`.
 6. **Publish version 1.** The Maintainer's act, on their word: merge to `main`
    and tag `1.0.0`. The draft is already served at the schema's URL; this step
-   is the promise that it stops changing. Before it, confirm in an editor that a
-   manifest validates from its `$schema` line with no configuration.
+   is the promise that it stops changing.
    Gate: `1.0.0` is on `main` and the URL serves it. From then version 1
    changes only as section 7 of the specification allows.
 7. **Adoption.** The stack's projects carry manifests that name one another
@@ -257,9 +253,21 @@ From the questions of 2026-12-11:
   parts each is for, and the package that carries it. The reason: `binaries`
   demands an operating system, and a program could not tell which image fits
   which board.
-- `spi`, `i2c`, `i2s`, `gpio`, `usb` and `device-node` are Well Known transports.
+- `spi`, `i2c`, `i2s`, `gpio`, `usb` and `device-node` are Well Known
+  transports.
 - Conditions on limits, and alternatives and conflicts among dependencies, gain
   no fields: the guide says how to write them today.
+- `stack` stays one stack, and `status` stays. Of 20 real manifests, 17 are in
+  one stack and none is in two, and 18 give a status.
+- A reader with only an installed package follows the repository address in the
+  package's details. Nothing is shipped in the package, because the paths in a
+  manifest are true only in the repository.
+- Under `distribution`, a thing is `unreleased` until the place it is fetched
+  from serves it. No word was added for a state that lasts hours.
+- `starttls` is a Well Known transport, so that a program can tell it from TLS
+  from the start. A service that offers both has two entries.
+- 1.0.0 comes after a trial of 0.10.0, because `distribution.images` is new and
+  a fault in it can be mended only before the format is frozen.
 - The words of `authority` stay, as standards bodies use them, and a comment
   beside the first use explains them to a reader who has no schema.
 - The checker points out a field that the schema does not define, unless its
@@ -293,14 +301,4 @@ they are decisions like those above. The reasons are in `docs/rationale.md`.
 
 ## Open questions
 
-Expected to be answered by step 3, except where the Maintainer is named.
-
-- Should `stack` be a list, for a project that belongs to more than one?
-- Is `status` worth keeping, given that it goes stale?
-- How does a reader with only an installed package, and no checkout, find the
-  project's manifest?
-- What should `availability` say of something in a tagged release that the
-  package registry does not serve yet? Neither `released` nor `unreleased`
-  fits. Both trials on Lugh met this.
-- How is a connection that starts in plaintext and upgrades, such as StartTLS,
-  written in `transports`? The two trials on Lugh wrote it differently.
+None. The last five were answered on 2026-12-11: see "Decisions".
