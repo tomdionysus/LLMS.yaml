@@ -32,6 +32,9 @@ export class Visit {
   #opened: string[] = [];
   #focus: string | undefined;
   #trail: string[] = [];
+  /** The steps that "back" and "forward" go between, each with the project looked at there. */
+  readonly #steps = new Map<number, Project>();
+  #step = 0;
   /** The manifests given as files, which "back" may need again, each with its text. */
   readonly #given = new Map<string, { manifest: Manifest; text: string }>();
 
@@ -51,6 +54,15 @@ export class Visit {
   get trail(): Project[] {
     const projects = this.#trail.map((id) => this.#graph.project(id)).filter((one) => one !== undefined);
     return [...new Set(projects.reverse())].slice(0, REMEMBERED).reverse();
+  }
+
+  /** The name of the project that one step back, or one forward, looks at. */
+  get back(): string | undefined {
+    return this.#nameAt(this.#step - 1);
+  }
+
+  get forward(): string | undefined {
+    return this.#nameAt(this.#step + 1);
   }
 
   /** What the person opened, and every project whose manifest was read. */
@@ -129,20 +141,35 @@ export class Visit {
 
   /**
    * Begins where the last visit ended. An address with something else in it, such as a link that
-   * somebody sent, comes first.
+   * somebody sent, comes first. `asked` holds the repositories that a link names in words, as a
+   * person would type them. False if one of them is not an address.
    */
-  start(hash: string): void {
+  start(hash: string, asked: string[] = [], step = 0): boolean {
     for (const text of textsIn(this.#store.read("files"))) {
       const reading = readManifest(text);
       if (reading.ok) this.#given.set(this.#idOf(reading.manifest), { manifest: reading.manifest, text });
     }
+    const opened = asked.flatMap((typed) => addressTyped(typed)?.manifest ?? []);
+    if (opened[0] !== undefined) {
+      for (const url of opened) this.#given.delete(url);
+      this.arrive(writeView({ opened, removed: [], focus: opened[0] }), step);
+      this.#addresses.replace(this.#address, step);
+      return opened.length === asked.length;
+    }
     const [address, view] = textsIn(this.#store.read("view"));
-    this.arrive(view !== undefined && (hash === "" || hash === address) ? view : hash);
+    this.arrive(view !== undefined && (hash === "" || hash === address) ? view : hash, step);
     this.#address = hash;
+    return asked.length === 0;
   }
 
-  /** Goes to where the page's address says, as it does on the browser's own "back". */
-  arrive(hash: string): void {
+  /** Goes to where the page's address says, as on "back" and "forward". An address with no step is a new one. */
+  arrive(hash: string, step?: number): void {
+    this.#go(hash);
+    this.#reach(step ?? this.#step + 1, step === undefined);
+    if (step === undefined) this.#addresses.replace(hash, this.#step);
+  }
+
+  #go(hash: string): void {
     this.#address = hash;
     const view = readView(hash);
     if (view.opened.length === 0 && view.focus === undefined) {
@@ -171,7 +198,20 @@ export class Visit {
 
   #push(): void {
     this.#address = this.#written(this.#opened);
-    this.#addresses.push(this.#address);
+    this.#reach(this.#step + 1, true);
+    this.#addresses.push(this.#address, this.#step);
+  }
+
+  /** A new step takes the place of all that were ahead. */
+  #reach(step: number, fresh: boolean): void {
+    this.#step = step;
+    if (fresh) for (const one of this.#steps.keys()) if (one >= step) this.#steps.delete(one);
+    if (this.focus) this.#steps.set(step, this.focus);
+  }
+
+  #nameAt(step: number): string | undefined {
+    const project = this.#steps.get(step);
+    return project && (this.#graph.project(project.id) ?? project).name;
   }
 
   #written(opened: string[]): string {

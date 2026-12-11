@@ -33,9 +33,10 @@ from its release on GitHub.
 | Look from another side          | Drag with the right button               |
 | Come closer or draw back        | Scroll                                   |
 | See every project at once       | Press "See all"                          |
+| Stop everything that moves      | Switch "Animations" off                  |
 | Open out a crowded graph        | Move the "Distance" slider to the right  |
 | Have a plain floor              | Turn "Reflections" off                   |
-| Return to where you were        | The browser's "back", or the names below |
+| Return to where you were        | Press "Back", in the detail or browser   |
 | Take a project out              | Press "Remove" beside it in the list     |
 | Take everything out             | Press "Remove all"                       |
 
@@ -44,8 +45,8 @@ Removing one also takes out what only it named. It stays out until you open it
 again, and the browser's "back" undoes a removal.
 
 A line joins two projects when one names the other. The light that runs along it
-goes from the one that names to the one that is named, and stands still if your
-system is set to reduce motion.
+goes from the one that names to the one that is named, and stands still if you
+switch "Animations" off. They start off if your system is set to reduce motion.
 
 A blue panel is a project with an `LLMS.yaml`, and gives its version if the
 manifest does. A gold one has none: the panel then shows what its README says,
@@ -55,7 +56,14 @@ names it says of it, and says which. A picture is shown if there is one.
 pages read it. The detail of every project that has an address has a button that
 goes there.
 
-The address of the page holds what you opened, so it can be kept or sent to
+To send someone a project, add `?repo=owner/name` to the page's address. It
+takes whatever the box does, and more than one if you repeat it:
+
+```
+https://tomcully.com/llms/?repo=tomdionysus/lir
+```
+
+The address of the page also holds what you opened, so it can be kept or sent to
 someone. The browser also keeps what is loaded, so it is there again on your
 next visit. "Remove all" clears it.
 

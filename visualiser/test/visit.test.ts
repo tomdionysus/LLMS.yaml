@@ -29,8 +29,9 @@ function arrange(manifests: Record<string, string[]> = {}, kept = new Map<string
     picture: () => Promise.resolve(undefined),
   };
   const addresses: string[] = [];
+  const replaced: string[] = [];
   const crawler = new Crawler(fetcher, graph, stage, { parallel: 4, reach: 3 });
-  const visit = new Visit(graph, crawler, stage, { push: (hash) => addresses.push(hash) },
+  const visit = new Visit(graph, crawler, stage, { push: (hash) => addresses.push(hash), replace: (hash) => replaced.push(hash) },
     { read: (name) => kept.get(name), write: (name, text) => void kept.set(name, text) });
   /** Runs the room until every agent is home. */
   const settle = async (): Promise<void> => {
@@ -41,7 +42,7 @@ function arrange(manifests: Record<string, string[]> = {}, kept = new Map<string
   };
   const room = (): string[] => graph.projects().map((project) => project.name).sort();
   const loaded = (): string[] => visit.loaded.map((project) => project.name).sort();
-  return { visit, stage, kept, addresses, fetched, settle, room, loaded };
+  return { visit, stage, kept, addresses, replaced, fetched, settle, room, loaded };
 }
 
 /** A plant names a pump and a valve, and the pump names a motor and the valve. */
@@ -87,6 +88,25 @@ test("going back looks at what was looked at, and adds no address of its own", (
   visit.arrive(addresses[0]!);
   assert.equal(visit.focus?.name, "pump");
   assert.equal(addresses.length, 2);
+});
+
+test("a step back and a step forward are known by name, and a new step takes the place of those ahead", () => {
+  const { visit, addresses } = arrange();
+  visit.start("");
+  const around = (): (string | undefined)[] => [visit.back, visit.focus?.name, visit.forward];
+  visit.open("github.com/someone/pump");
+  assert.deepEqual(around(), [undefined, "pump", undefined]);
+  visit.open("github.com/someone/valve");
+  visit.open("github.com/someone/motor");
+  assert.deepEqual(around(), ["valve", "motor", undefined]);
+  visit.arrive(addresses[1]!, 2);
+  assert.deepEqual(around(), ["pump", "valve", "motor"]);
+  visit.arrive(addresses[0]!, 1);
+  assert.deepEqual(around(), [undefined, "pump", "valve"]);
+  visit.open("github.com/someone/gauge");
+  assert.deepEqual(around(), ["pump", "gauge", undefined]);
+  visit.clear();
+  assert.deepEqual(around(), ["gauge", undefined, undefined]);
 });
 
 test("a page's address opens the same projects for someone else", () => {
@@ -274,6 +294,54 @@ test("a link that somebody sent comes before what was kept", async () => {
   const later = arrange({}, run.kept);
   later.visit.start(other.addresses[0]!);
   assert.deepEqual(later.room(), ["valve"]);
+});
+
+test("a link may name repositories in words, and they come before what was kept", async () => {
+  const run = arrange();
+  run.visit.open("github.com/someone/pump");
+  run.visit.keep();
+  const later = arrange({ plant: ["valve"] }, run.kept);
+  assert.equal(later.visit.start("", ["someone/plant", "https://github.com/someone/gauge"]), true);
+  await later.settle();
+  assert.deepEqual([later.room(), later.visit.focus?.name], [["gauge", "plant", "valve"], "plant"]);
+  assert.deepEqual([later.addresses, later.replaced.length], [[], 1]);
+  const other = arrange({ plant: ["valve"] });
+  other.visit.start(later.replaced[0]!);
+  await other.settle();
+  assert.deepEqual(other.room(), later.room());
+});
+
+test("a link that names no repository says so, and what was kept is there", () => {
+  const run = arrange();
+  run.visit.open("github.com/someone/pump");
+  run.visit.keep();
+  const later = arrange({}, run.kept);
+  assert.equal(later.visit.start("", ["javascript:alert(1)"]), false);
+  assert.deepEqual([later.room(), later.replaced], [["pump"], []]);
+});
+
+test("what hangs stays where it is while others are found, also on a later visit", async () => {
+  const run = arrange(ROW);
+  run.visit.open("github.com/someone/one");
+  await run.settle();
+  run.visit.look(raw("four"));
+  await run.settle();
+  run.visit.keep();
+  for (const begin of [(visit: Visit) => visit.open("github.com/someone/one"), (visit: Visit) => visit.start("")]) {
+    const later = arrange(ROW, new Map(run.kept));
+    begin(later.visit);
+    const places = new Map<string, string>();
+    for (let round = 0; round < 60; round++) {
+      for (let step = 0; step < 4; step++) later.stage.step(0.1);
+      for (const { project, centre } of later.stage.sheets({ x: 0, y: 0, z: 9 })) {
+        const place = `${centre.x} ${centre.z}`;
+        assert.equal(places.get(project.id) ?? place, place, project.name);
+        places.set(project.id, place);
+      }
+      await turn();
+    }
+    assert.ok(places.size >= 4);
+  }
 });
 
 test("what was kept and cannot be understood is left alone", () => {

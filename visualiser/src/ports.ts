@@ -16,9 +16,11 @@ export interface Fetcher {
   picture(url: string, limit: number): Promise<string | undefined>;
 }
 
-/** The part of the page's address after the "#". A new one can be gone back from. */
+/** The part of the page's address after the "#", each with the number of its step. A new one can be gone back from. */
 export interface Addresses {
-  push(hash: string): void;
+  push(hash: string, step: number): void;
+  /** Takes the place of the whole of what came after the page's own path. */
+  replace(hash: string, step: number): void;
 }
 
 /** Keeps texts from one visit to the next. What cannot be kept is lost, and nobody is told. */
