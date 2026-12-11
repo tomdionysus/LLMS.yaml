@@ -509,7 +509,8 @@ it names.
 `transports` is one stack of layers and not a choice between them. It is read
 from the outermost layer inwards: `[tls, websocket]` is WebSocket inside TLS.
 An interface that can be reached in two ways, such as over TLS alone and over
-WebSocket inside TLS, is listed as two entries.
+WebSocket inside TLS, is listed as two entries. So is one that takes TLS from
+the start on one port (`tls`) and StartTLS on another (`starttls`).
 
 `requirements` says what has to be done before the interface exists, such as a
 setting without which it is off: "The operator has set an LDAP port."
@@ -831,6 +832,9 @@ when absent.
 - `released`: in a release, and there to use.
 - `deprecated`: still there, and to be removed or replaced.
 
+Under `distribution`, the place an artefact is fetched from decides: a package
+of a tagged release is `unreleased` until its registry serves it.
+
 An author who lists something that cannot be used yet SHOULD say so here,
 because an entry otherwise reads as a claim that it works.
 
@@ -848,9 +852,10 @@ against), `user-interface` (pages or screens that a person uses).
 
 ### 10.9 `transports` in `interfaces`
 
-`tcp`, `udp`, `tls`, `quic`, `http`, `websocket`, `unix-socket`, `stdio`,
-`serial`, `spi`, `i2c`, `i2s`, `gpio`, `usb`, `device-node` (a device that the
-operating system shows as a file, such as one under `/dev/`).
+`tcp`, `udp`, `tls`, `starttls` (a connection that starts in plaintext and
+changes to TLS), `quic`, `http`, `websocket`, `unix-socket`, `stdio`, `serial`,
+`spi`, `i2c`, `i2s`, `gpio`, `usb`, `device-node` (a device that the operating
+system shows as a file, such as one under `/dev/`).
 
 ### 10.10 `relationship` in `standards`
 
