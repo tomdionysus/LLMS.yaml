@@ -5,7 +5,8 @@ person travel across them. It lives in `visualiser/`.
 
 ## Where it stands (2026-12-11)
 
-Released in 0.8.0, and again in 0.9.0. It draws, and the Maintainer has approved the look and the movement. Opened on Lir, it reads the published
+Released in 0.8.0, and again in 0.9.0. It draws, and the Maintainer has
+approved the look and the movement. Opened on Lir, it reads the published
 manifests online and shows the stack by day and by night, with lines, agents,
 the detail, the trail and the box for repositories.
 
