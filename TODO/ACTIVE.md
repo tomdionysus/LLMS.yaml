@@ -1,13 +1,52 @@
 # LLMS.yaml - Active Work
 
-Last updated: 2026-12-11. `COMPLETED.md` is the record; items move across as
+Last updated: 2026-12-14. `COMPLETED.md` is the record; items move across as
 they land.
 
 ## Resume here (2026-12-11: 0.10.0 is out)
 
 **0.10.0 is the latest release**, on `origin` and `forge`, and served by GitHub
 Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
-order:
+order. All work stopped on 2026-12-11 on the Maintainer's order. On 2026-12-14
+they resumed this session for one piece only, below; the rest stays stopped.
+On 2026-12-14 the Maintainer said to push `develop` everywhere, `forge`
+included.
+
+0. **0.11.0 is prepared on `develop`, not released: contracts, a check
+   command, staleness and `project.technology`**, from an outside reader's suggestion (the Maintainer
+   pasted it; do not name the person or their tools in public files). Every
+   check passed on 2026-12-14: metaschema; schema on our manifest, both
+   examples and the 20 live copies; checker on ours (also with `--stale`) and
+   the examples; 32 checker tests; visualiser typecheck, 72 tests and build.
+   Committed as 7e3656f, with "Describe 0.11.0" after it, and `develop` pushed
+   to `origin` and `forge`. To release: on the Maintainer's word, merge
+   `develop` into `main`, tag `0.11.0`, push both to both remotes, confirm
+   Pages served it, then move this item to `COMPLETED.md`. The design:
+   - `verification` entries gain `interfaces` (names of interfaces the evidence
+     covers; checked like `components`), `obligations` (ids in the contract),
+     `tools` (names of the tools that check it, listed under `dependencies`
+     with kind `tool` where a URL is wanted; Flint lists TLC) and `check`
+     (the command line the project runs to check it, from the repository
+     root). Kinds `contract` and `proof` join 10.20.
+   - `check` is the one command a manifest may hold. Section 4.1 says a reader
+     MUST NOT run it because it read it; running it is for a person or the
+     project's own hooks and CI. 6.3 becomes "no build or install commands".
+     Update `rationale.md` (line 42), `writing.md` (line 103), `PROMPT.md`
+     (line 141).
+   - `project.technology`: `languages`, `platforms`, `runtimes`, `frameworks`,
+     `build`, each a list of strings; platforms have Well Known words in a new
+     10.21. Say how it differs from `context.environment` (sentences) and
+     `dependencies` (versions and reasons).
+   - The checker's `--stale` option notes a normative document the manifest
+     points at that changed after the manifest did, by a `History` port in
+     `manifest_check.py` (fake in the tests) and a read-only git adapter in
+     `check.py`, with repository settings that could run a program turned off.
+     It says nothing while the manifest itself has an uncommitted change.
+     Default runs stay git-free. `checking.md` gains a sample
+     pre-commit hook running the checker and the project's own tools.
+   - Flint gains `technology` and a contract entry; our own `LLMS.yaml` gains
+     `technology` and `check` on its two test entries. The visualiser is not
+     changed now: showing proven edges is later work.
 
 1. This session: answer the projects' questions about the format, and tell the
    session that coordinates them of a live file that fails the checker or of a
@@ -35,6 +74,9 @@ read by a credential helper in this clone's own git configuration.
 
 Known and unresolved:
 
+- Pushes to `forge` were held from 2026-12-11 for work on the server; the
+  Maintainer's own order to push everywhere ended the hold for this repository
+  on 2026-12-14.
 - The push of 0.1.1 to `main` did not start the Pages workflow, for a reason
   not found; later pushes did. After a push to `main`, check that a run
   appears, and start one with `gh workflow run pages.yml --ref main` if not.
@@ -261,6 +303,15 @@ From the questions of 2026-12-11:
   from serves it. No word was added for a state that lasts hours.
 - `starttls` is a Well Known transport, so that a program can tell it from TLS
   from the start. A service that offers both has two entries.
+- Evidence names the interfaces it proves (2026-12-14), rather than each
+  interface carrying a contract block, so one field set serves every kind of
+  proof and `verification` stays the one place for evidence.
+- A manifest may hold one command: `check` on a verification entry (2026-12-14,
+  the Maintainer, reopening "Commands: none"). Readers never run it unasked.
+- Staleness: a sample hook in the guide, and an opt-in checker note
+  (2026-12-14). Generated manifests were declined: intent cannot be generated.
+- `technology` goes under `project` (2026-12-14), as part of what the project
+  is.
 - 1.0.0 comes after a trial of 0.10.0, because `distribution.images` is new and
   a fault in it can be mended only before the format is frozen.
 - The words of `authority` stay, as standards bodies use them, and a comment
@@ -288,7 +339,7 @@ they are decisions like those above. The reasons are in `docs/rationale.md`.
 | Absence | Absent is unstated; an empty list is a statement. |
 | Extension | Unknown fields are allowed anywhere; `x-` names are reserved for projects. |
 | YAML | Plain data only: no tags, anchors, aliases or merge keys. |
-| Commands | None in a manifest. |
+| Commands | None in a manifest, except `check` on a verification entry (reopened 2026-12-14). |
 | Placement | One manifest per repository, at the root. |
 | Required | `$schema` (first key), `project.name`, `project.description`, and the opening comment. |
 | After publication | A version gains optional fields and Well Known values; nothing else changes. |
