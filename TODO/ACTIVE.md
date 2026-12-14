@@ -26,12 +26,9 @@ Next, in order, each on the Maintainer's word:
    `develop` into `main`, tag `0.11.0` (annotated, message "0.11.0"), push
    both to both remotes, confirm a Pages run appears and passes and the served
    schema matches, then move the 0.11.0 item below to `COMPLETED.md`.
-3. **Credits:** `CREDITS.md` names "Contributor NG". The Maintainer is clearing
-   the full name with that person; change it only on their word, and keep the
-   name out of every other file, `TODO/` included.
-4. **The 0.10.0/0.11.0 trial**, then ask the Maintainer about step 6, 1.0.0.
+3. **The 0.10.0/0.11.0 trial**, then ask the Maintainer about step 6, 1.0.0.
    Steps 1 to 5 are met and every suggestion and open question is ruled on.
-5. Later: the visualiser shows edges backed by verification (later work, on
+4. Later: the visualiser shows edges backed by verification (later work, on
    the Maintainer's word).
 
 **0.11.0, built and on `develop`:** contracts, a check command, staleness and
@@ -309,6 +306,8 @@ From the questions of 2026-12-11:
   (2026-12-14). Generated manifests were declined: intent cannot be generated.
 - `technology` goes under `project` (2026-12-14), as part of what the project
   is.
+- `CREDITS.md` names the outside contributor in full, linked to their GitHub
+  profile (2026-12-14, the Maintainer, once they had cleared it with them).
 - Git authorship is the Maintainer's real name and address (2026-12-14, their
   order: anonymity never meant stripping their credit in git). All 63 commits
   and the 14 tags were rewritten from the placeholder author, with the same
