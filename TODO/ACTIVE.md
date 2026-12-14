@@ -12,16 +12,16 @@ they resumed this session for one piece only, below; the rest stays stopped.
 On 2026-12-14 the Maintainer said to push `develop` everywhere, `forge`
 included.
 
-0. **0.11.0 is prepared on `develop`, not released: contracts, a check
-   command, staleness and `project.technology`**, from an outside reader's
-   suggestion (the Maintainer pasted it; do not name the person or their tools in public files). Every
-   check passed on 2026-12-14: metaschema; schema on our manifest, both
-   examples and the 20 live copies; checker on ours (also with `--stale`) and
-   the examples; 32 checker tests; visualiser typecheck, 72 tests and build.
+0. **0.11.0 is prepared on `develop`, not released: contracts, a check command,
+   staleness and `project.technology`**, from an outside reader's suggestion
+   (the Maintainer pasted it; do not name the person or their tools in public
+   files). Every check passed on 2026-12-14: metaschema; schema on our manifest,
+   both examples and the 20 live copies; checker on ours (also with `--stale`)
+   and the examples; 32 checker tests; visualiser typecheck, 72 tests and build.
    Committed as 7e3656f, with "Describe 0.11.0" after it, and `develop` pushed
    to `origin` and `forge`. To release: on the Maintainer's word, merge
-   `develop` into `main`, tag `0.11.0`, push both to both remotes, confirm
-   Pages served it, then move this item to `COMPLETED.md`. The design:
+   `develop` into `main`, tag `0.11.0`, push both to both remotes, confirm Pages
+   served it, then move this item to `COMPLETED.md`. The design:
    - `verification` entries gain `interfaces` (names of interfaces the evidence
      covers; checked like `components`), `obligations` (ids in the contract),
      `tools` (names of the tools that check it, listed under `dependencies`
