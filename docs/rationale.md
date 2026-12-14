@@ -40,9 +40,7 @@ pointer goes stale in one, and a broken path is easy to detect.
 
 This is also why a manifest stays small enough to read in one sitting, and why
 it gives no build or install commands. Those live in the documentation it
-points at. The one command it may hold says how the project checks its own
-evidence, so that a contract or a proof is tied to the interface it covers and
-to the way it is checked. A reader never runs it unasked.
+points at.
 
 Size matters more to an agent than to a person, because an agent pays for the
 whole file before it knows which part it needs. A complete list of a library's
@@ -80,7 +78,10 @@ instruction files for agents exist already and do that job. LLMS.yaml
 complements `AGENTS.md` and does not compete with it.
 
 For the same reasons, reading a manifest never requires running anything, and
-the YAML is restricted to plain data.
+the YAML is restricted to plain data. The one command a manifest may hold,
+`check`, records how the project checks its own evidence. It is a fact about the
+project like any other, and the specification forbids a reader to run it
+because it read it.
 
 ## Standards as first-class entries
 
@@ -94,6 +95,18 @@ So standards have their own section, each entry carries the URL of its
 definition as a required field, and interfaces name the standards that govern
 them. A project that merely says "speaks MQTT" in its README leaves the reader
 to find out which MQTT and how much of it.
+
+## Evidence beside the interfaces
+
+A claim that an interface behaves as described is worth more with its proof
+beside it. Tests, contracts with proof obligations and machine-checked proofs
+are listed under `verification`, and each names the interfaces it covers, the
+identifiers of what it proves, the tools that check it and the command that
+does. A reader can then go from an interface to its evidence, and a tool can
+show which links between projects are backed by something checked.
+
+All of it stays in the one section, whatever the kind of evidence, so a new
+kind of proof needs a new word and no new field.
 
 ## Intent beside description
 

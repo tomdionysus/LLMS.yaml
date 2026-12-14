@@ -24,7 +24,8 @@ manifest means, so the rules are few and strict.
    a fact that has no better home. It does not make a manifest restate its
    documentation, and it is worth what it adds to every reader's context.
 3. **The description test.** Nothing added can be read as an instruction to
-   the reader.
+   the reader. The one command a manifest holds, `check`, is a fact about how
+   the project checks itself, and section 4.1 forbids running it on reading.
 4. **The open test.** Nothing added makes a reader reject what it does not
    recognise. A word is always freeform: a new list of values
    is a list of Well Known values.

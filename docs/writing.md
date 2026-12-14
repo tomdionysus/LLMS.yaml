@@ -183,4 +183,5 @@ If you skip the comparison for a release, change `version` and leave
 `checked_against` as it was. It is still true, and it tells a reader to look
 more closely.
 
-Then [check it](checking.md).
+Then [check it](checking.md). Its `--stale` option, run by hand or from a hook,
+notes the normative documents that have changed since the manifest last did.

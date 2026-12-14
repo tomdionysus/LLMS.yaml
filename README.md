@@ -56,7 +56,8 @@ documentation:
 You can read that, and so can an agent. That is the whole idea.
 
 Add more when it helps: the ways to use the project, the protocols it speaks,
-the packages it publishes, what it will never do. See a
+the packages it publishes, what it will never do, and the tests and proofs
+behind each interface. See a
 [small example](examples/pebble/LLMS.yaml) and a
 [full one](examples/flint/LLMS.yaml).
 
@@ -95,7 +96,8 @@ Agents do not look for `LLMS.yaml` by themselves yet, so your `README.md` and
 ## Status
 
 The format is a draft, and it can still change before version 1.0.0. To suggest
-a change, see [CONTRIBUTING.md](CONTRIBUTING.md).
+a change, see [CONTRIBUTING.md](CONTRIBUTING.md). Those whose ideas shaped it
+are in [CREDITS.md](CREDITS.md).
 
 The schema, examples, checker and visualiser are under the
 [MIT License](LICENSES/MIT.txt), and the documentation is under
