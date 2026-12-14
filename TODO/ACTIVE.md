@@ -44,6 +44,9 @@ included.
      It says nothing while the manifest itself has an uncommitted change.
      Default runs stay git-free. `checking.md` gains a sample
      pre-commit hook running the checker and the project's own tools.
+   - `CREDITS.md` credits the suggestion to "Contributor NG". The Maintainer
+     is clearing the full name with that person; replace the placeholder only
+     on the Maintainer's word, and keep the name out of every other file.
    - Flint gains `technology` and a contract entry; our own `LLMS.yaml` gains
      `technology` and `check` on its two test entries. The visualiser is not
      changed now: showing proven edges is later work.
