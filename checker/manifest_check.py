@@ -41,6 +41,17 @@ class Files(Protocol):
 
 
 @dataclass(frozen=True)
+class History(Protocol):
+    """What version control knows of a repository's files."""
+
+    def changed_after(self, manifest: str, path: str) -> Optional[bool]:
+        """Whether a path changed after the manifest last did, in a later
+        commit or an uncommitted change. False while the manifest itself has
+        an uncommitted change. The path is relative to the manifest's
+        directory. None when there is no history to ask."""
+
+
+@dataclass
 class Problem:
     line: int
     level: str
@@ -230,7 +241,12 @@ def check_names(document: Document) -> list:
                 line = document.line(where + ("name",))
                 problems.append(Problem(line, MANIFEST, f'two entries under "{section}" are named "{name}"'))
             names.add(name)
-    for section, target in (("integration", "interfaces"), ("interfaces", "standards"), ("components", "interfaces")):
+    for section, target in (
+        ("integration", "interfaces"),
+        ("interfaces", "standards"),
+        ("components", "interfaces"),
+        ("verification", "interfaces"),
+    ):
         for where, entry in _entries(document.data, section):
             for at, name in _listed(entry.get(target), where + (target,)):
                 if isinstance(name, str) and name not in known[target]:
@@ -283,6 +299,29 @@ def check_paths(document: Document, files: Files, manifest: str) -> list:
             continue
         problems.append(Problem(document.line(where), MANIFEST, f"{_show(where)}: {message}"))
     return problems
+
+
+def check_stale(document: Document, history: History, manifest: str) -> list:
+    """Notes: a normative document that changed after the manifest last did."""
+    problems = []
+    for where, path in _normative(document.data, ()):
+        if path.startswith("/") or ".." in path.split("/"):
+            continue
+        if history.changed_after(manifest, path):
+            message = f'{_show(where)}: "{path}" has changed since {FILE_NAME} last did, so check that it still agrees'
+            problems.append(Problem(document.line(where), NOTE, message))
+    return problems
+
+
+def _normative(value, where: tuple):
+    if isinstance(value, dict):
+        path = value.get("path")
+        if value.get("authority") == "normative" and isinstance(path, str):
+            yield where + ("path",), path
+        for key, inner in value.items():
+            yield from _normative(inner, where + (key,))
+    for at, item in _listed(value, where):
+        yield from _normative(item, at)
 
 
 _REFERENCES = (
@@ -348,11 +387,12 @@ def _published(data: dict, kind: str):
 class Checker:
     """Checks manifests at levels 1 and 2."""
 
-    def __init__(self, files: Files, schema: dict):
+    def __init__(self, files: Files, history: History, schema: dict):
         self._files = files
+        self._history = history
         self._schema = schema
 
-    def check(self, manifest: str, paths: bool = True) -> list:
+    def check(self, manifest: str, paths: bool = True, stale: bool = False) -> list:
         document = parse(self._files.read(manifest))
         problems = list(document.problems)
         name = manifest.replace("\\", "/").rsplit("/", 1)[-1]
@@ -365,4 +405,6 @@ class Checker:
             problems += check_names(document)
             if paths:
                 problems += check_paths(document, self._files, manifest)
+            if stale:
+                problems += check_stale(document, self._history, manifest)
         return sorted(problems, key=lambda problem: problem.line)

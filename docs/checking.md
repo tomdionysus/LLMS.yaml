@@ -32,9 +32,9 @@ venv/bin/pip install -r checker/requirements.txt
 venv/bin/python checker/check.py /path/to/your/project/LLMS.yaml
 ```
 
-It opens no URL and runs nothing from your project. It ends with status 0 when
-the manifest passes and 1 when it does not, so it can run in continuous
-integration.
+It opens no URL and runs nothing from your project, not even a `check` command
+under `verification`. It ends with status 0 when the manifest passes and 1 when
+it does not, so it can run in continuous integration.
 
 It also notes each field that the schema does not define, as it may be a
 misspelling. Such a field is allowed, so the manifest still passes. Begin the
@@ -43,10 +43,35 @@ name of a field of your own with `x-`, and it is not noted.
 Without it, confirm by eye that:
 
 - every path names something that exists;
-- every name in an `interfaces` or `standards` list matches an entry of that
-  section exactly, and every `provided_by` names one dependency;
+- every name in an `interfaces` or `standards` list, under `verification` as
+  well, matches an entry of that section exactly, and every `provided_by` names
+  one dependency;
 - the opening comment is present and `$schema` is the first key;
 - the file is under 1 MB.
+
+## Keeping it current
+
+A manifest goes stale when what it points at changes and it does not. With
+`--stale`, the checker asks git which documents marked `normative` have changed,
+in a later commit or in the working tree, since the manifest last did, and
+notes each one. It only reads. The note goes away when the manifest is next
+changed, so read the document and the manifest together before you change it.
+
+A hook can run it before each commit, with whatever checks the project already
+has for its evidence. This one, saved as `.git/hooks/pre-commit` and made
+executable, runs the checker and each `check` command the project wants run
+before a commit:
+
+```
+#!/bin/sh
+set -e
+checker=$HOME/src/LLMS.yaml
+"$checker/venv/bin/python" "$checker/checker/check.py" --stale LLMS.yaml
+make contracts
+```
+
+`checker` is where the checkout of this repository is. Write the commands
+yourself: a hook should never run what a manifest says because it says it.
 
 ## The links
 

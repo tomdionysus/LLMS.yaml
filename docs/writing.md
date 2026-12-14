@@ -61,7 +61,10 @@ reader:
 - **Dependency versions**, as a number or a range and not in words.
 - **What an upgrade breaks.** List your changelog under `documentation`.
 - **Evidence.** List the test behind a limit or a guarantee under
-  `verification`.
+  `verification`. For a contract or a proof, name the interfaces it covers, the
+  identifiers of what it proves, and the command that checks it.
+- **What it is built with.** The languages, platforms and build tools, under
+  `project.technology`.
 - **Ideas you depend on.** If your design follows a paper or another project,
   list it as a `conceptual` dependency. No build file will.
 
@@ -100,7 +103,8 @@ put it in your documentation and link to it.
 
 - List an interface once, as a whole. Do not list its functions, routes or
   settings.
-- Give no commands. Say where the instructions for building and installing are.
+- Give no build or install commands. Say where those instructions are. The one
+  command a manifest holds is `check`, on evidence under `verification`.
 - Write nothing addressed to an agent. "Run the tests before committing" belongs
   in `AGENTS.md`.
 

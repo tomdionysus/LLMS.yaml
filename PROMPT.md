@@ -118,7 +118,11 @@ you include it:
   example.
 - `verification`: the tests, test vectors and conformance suites, and the test
   or measurement behind any limit or guarantee you state. Say in its
-  description what it shows.
+  description what it shows. Where a contract or a proof covers an interface,
+  give its `interfaces`, its `obligations`, the `tools` that check it, and the
+  command that does, as `check`.
+- `project.technology`: the languages, platforms, runtimes, frameworks and
+  build tools, by name.
 
 ## How to write it
 
@@ -138,8 +142,8 @@ you include it:
   out.
 - **Prefer the Well Known values** in section 10 of the specification. Every
   such word is freeform, so write your own where none of them fits.
-- **Describe, do not instruct.** Put in no commands, and nothing addressed to
-  an agent.
+- **Describe, do not instruct.** Put in no commands except `check` on evidence,
+  and nothing addressed to an agent.
 - **Include nothing private.** The file is as public as the repository. Put in
   no secrets, internal addresses or personal details.
 - **Leave out what changes with every release**, such as checksums. The

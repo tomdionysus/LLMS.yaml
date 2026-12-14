@@ -40,7 +40,9 @@ pointer goes stale in one, and a broken path is easy to detect.
 
 This is also why a manifest stays small enough to read in one sitting, and why
 it gives no build or install commands. Those live in the documentation it
-points at.
+points at. The one command it may hold says how the project checks its own
+evidence, so that a contract or a proof is tied to the interface it covers and
+to the way it is checked. A reader never runs it unasked.
 
 Size matters more to an agent than to a person, because an agent pays for the
 whole file before it knows which part it needs. A complete list of a library's

@@ -57,6 +57,10 @@ project:
       - Clocks agree to within a few seconds.
     constraints:
       - A cluster runs one minor version, or two while it is being upgraded.
+  technology:
+    languages: [C++20]
+    platforms: [linux]
+    build: [CMake]
 
 stack:
   name: Stone
@@ -240,6 +244,11 @@ dependencies:
     needed_for: [build, runtime]
     version: ">=3.0"
     url: https://www.openssl.org/
+  - name: TLC
+    kind: tool
+    needed_for: [test]
+    url: https://lamport.azurewebsites.net/tla/tools.html
+    description: The model checker that checks the delivery contract.
   - name: Slate
     kind: project
     relationship: optional
@@ -310,6 +319,14 @@ verification:
   - title: Fuzz targets for the MQTT parser
     path: flint/fuzz/
     kind: fuzzing
+  - title: Delivery contract
+    path: spec/delivery.yaml
+    kind: contract
+    interfaces: [MQTT listener, MQTT listener for browsers]
+    obligations: [DEL-1, DEL-2, DEL-3]
+    tools: [TLC]
+    check: make contracts
+    description: No acknowledged message is lost when one node fails, checked on a model of the cluster.
 
 x-stone:
   release_train: quarterly

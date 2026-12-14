@@ -3,6 +3,7 @@
 
 import ast
 import os
+import subprocess
 import tempfile
 import unittest
 
@@ -59,6 +60,16 @@ class FakeFiles:
         return self._kinds.get(path) or self._kinds.get(path + "/") or self._kinds.get(path.rstrip("/"))
 
 
+class FakeHistory:
+    def __init__(self, changed=()):
+        self._changed = set(changed)
+        self.asked = []
+
+    def changed_after(self, manifest, path):
+        self.asked.append(path)
+        return path in self._changed
+
+
 def load_schema():
     with open(os.path.join(ROOT, "schema", "v1.yaml"), "rb") as file:
         return YAML(typ="safe", pure=True).load(file.read())
@@ -69,9 +80,9 @@ class Rules(unittest.TestCase):
     def setUpClass(cls):
         cls.schema = load_schema()
 
-    def problems(self, manifest, name="LLMS.yaml", paths=True):
+    def problems(self, manifest, name="LLMS.yaml", paths=True, stale=False, changed=()):
         raw = manifest if isinstance(manifest, bytes) else manifest.encode()
-        found = Checker(FakeFiles(raw), self.schema).check(name, paths)
+        found = Checker(FakeFiles(raw), FakeHistory(changed), self.schema).check(name, paths, stale)
         return [(problem.line, problem.level, problem.message) for problem in found]
 
     def altered(self, old, new):
@@ -153,6 +164,25 @@ class Rules(unittest.TestCase):
         found = self.problems(self.altered("- name: Wire", "- name: wire"))
         self.assertEqual([line for line, _, _ in found], [10, 25])
 
+    def test_evidence_names_interfaces(self):
+        evidence = "verification:\n  - title: Wire contract\n    path: docs/wire.md\n    kind: contract\n"
+        evidence += "    obligations: [W-1]\n    tools: [TLC]\n    check: make contracts\n    interfaces: [{}]\n"
+        self.assertEqual(self.problems(GOOD + evidence.format("Wire")), [])
+        self.only(GOOD + evidence.format("Wires"), 35, "manifest", 'no entry under "interfaces" is named "Wires"')
+        self.only(GOOD + evidence.replace("make contracts", '""').format("Wire"), 34, "schema", "check")
+
+    def test_technology(self):
+        technology = "  technology:\n    languages: [C++20]\n    platforms: [linux/arm64, plan9]\n    build: [CMake]\n"
+        self.assertEqual(self.problems(self.altered("  description: A store.\n", "  description: A store.\n" + technology)), [])
+        self.only(self.altered("  description: A store.\n", "  description: A store.\n  technology: [C]\n"), 6, "schema", "technology")
+
+    def test_stale_documents_are_noted(self):
+        normative = self.altered("      path: docs/wire.md\n", "      path: docs/wire.md\n      authority: normative\n")
+        self.assertEqual(self.problems(normative, changed=["docs/wire.md"]), [])
+        self.only(normative, 16, "note", "has changed since", stale=True, changed=["docs/wire.md"])
+        self.assertEqual(self.problems(normative, stale=True), [])
+        self.assertEqual(self.problems(GOOD, stale=True, changed=["docs/wire.md"]), [])
+
     def test_name_twice(self):
         extra = "standards:\n  - name: TLS 1.3\n    url: https://example.org/\n"
         self.only(self.altered("standards:\n", extra), 21, "manifest", "two entries")
@@ -192,7 +222,7 @@ class Rules(unittest.TestCase):
 
     def test_a_path_out_of_the_repository_is_not_followed(self):
         files = FakeFiles(self.altered("  - docs/wire.md", "  - ../secret").encode())
-        found = Checker(files, self.schema).check("LLMS.yaml")
+        found = Checker(files, FakeHistory(), self.schema).check("LLMS.yaml")
         self.assertEqual([problem.level for problem in found], ["schema"])
         self.assertNotIn("../secret", files.asked)
 
@@ -215,13 +245,41 @@ class Disk(unittest.TestCase):
             self.assertIsNone(kind("docs/wire.md"))
             self.assertIsNone(kind("docs/Wire.md/more"))
 
+    def test_git_history(self):
+        with tempfile.TemporaryDirectory() as place:
+            def git(*arguments):
+                identity = ("-c", "user.name=Test", "-c", "user.email=test@example.org")
+                subprocess.run(("git", *identity, *arguments), cwd=place, check=True, capture_output=True)
+
+            def write(name, text):
+                with open(os.path.join(place, name), "w") as file:
+                    file.write(text)
+
+            manifest = os.path.join(place, "LLMS.yaml")
+            changed = lambda: check.GitHistory().changed_after(manifest, "wire.md")
+            write("LLMS.yaml", "a")
+            write("wire.md", "a")
+            git("init", "-q")
+            self.assertFalse(changed())
+            git("add", ".")
+            git("commit", "-q", "-m", "one")
+            self.assertFalse(changed())
+            write("wire.md", "b")
+            self.assertTrue(changed())
+            git("commit", "-q", "-am", "two")
+            self.assertTrue(changed())
+            write("LLMS.yaml", "b")
+            self.assertFalse(changed())
+            git("commit", "-q", "-am", "three")
+            self.assertFalse(changed())
+
 
 class Repository(unittest.TestCase):
     """This repository's own manifests pass."""
 
     def check(self, manifests, paths):
         lines = []
-        status = check.run(Checker(check.DiskFiles(), load_schema()), manifests, paths, lines.append)
+        status = check.run(Checker(check.DiskFiles(), check.GitHistory(), load_schema()), manifests, paths, lines.append)
         self.assertEqual(status, 0, lines)
         self.assertEqual(len(lines), len(manifests), lines)
 
@@ -235,9 +293,9 @@ class Repository(unittest.TestCase):
     def test_status(self):
         lines = []
         files = check.DiskFiles()
-        checker = Checker(files, load_schema())
+        checker = Checker(files, check.GitHistory(), load_schema())
         self.assertEqual(check.run(checker, [os.path.join(ROOT, "none.yaml")], True, lines.append), 2)
-        noted = check.run(Checker(FakeFiles((GOOD + "extra: 1\n").encode()), load_schema()), ["LLMS.yaml"], True, lines.append)
+        noted = check.run(Checker(FakeFiles((GOOD + "extra: 1\n").encode()), FakeHistory(), load_schema()), ["LLMS.yaml"], True, lines.append)
         self.assertEqual((noted, lines[-1]), (0, "LLMS.yaml: passes"))
         self.assertIn("note", lines[-2])
         flint = os.path.join(ROOT, "examples", "flint", "LLMS.yaml")

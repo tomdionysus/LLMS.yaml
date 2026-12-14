@@ -62,6 +62,10 @@ project:
       - A manifest is kept in the repository it describes and changes with it.
     constraints:
       - A version of the schema, once published, never changes its meaning.
+  technology:
+    languages: [Python, TypeScript]
+    platforms: [linux, macos, browser]
+    runtimes: [Node.js 24]
 
 integration:
   - kind: data
@@ -137,9 +141,11 @@ interfaces:
     direction: provides
     description: >-
       Takes the manifests to check, prints each problem with its line, and
-      reports the outcome in its exit status.
+      reports the outcome in its exit status. With --stale it also notes the
+      normative documents that git says changed after the manifest did.
     requirements:
       - Python 3.9 or later, and the packages in checker/requirements.txt.
+      - Git, for --stale only.
     specification: checker/check.py
 
 standards:
@@ -256,7 +262,7 @@ components:
     description: Fictional manifests, one minimal and one complete, that validate against the schema.
     path: examples/
   - name: Checker
-    description: Checks a manifest against the schema and against the repository it is in.
+    description: Checks a manifest against the schema and against the repository it is in, and notes when it may be stale.
     path: checker/
     interfaces: [Checker command line]
   - name: Visualiser
@@ -319,10 +325,13 @@ verification:
   - title: Checker tests
     path: checker/test_check.py
     kind: tests
+    interfaces: [Checker command line]
+    check: python -m unittest discover -s checker
     description: One altered manifest for each rule of section 3.6, and this repository's own manifests.
   - title: Visualiser tests
     path: visualiser/test/
     kind: tests
+    check: cd visualiser && npm test
   - title: Checks on GitHub
     path: .github/workflows/checks.yml
     kind: tests

@@ -178,6 +178,42 @@ properties:
           constraints:
             description: Limits the project works within and will not exceed.
             $ref: "#/$defs/strings"
+      technology:
+        description: >-
+          What the project is written in and runs on, by name. A version or
+          reason that matters goes under "dependencies"; sentences about where
+          it runs go in "context.environment".
+        type: object
+        properties:
+          languages:
+            description: The languages it is written in, with a version where it matters, for example "C++20".
+            $ref: "#/$defs/strings"
+          platforms:
+            description: >-
+              The systems it runs on. A system and an architecture may be
+              written together, for example "linux/arm64".
+            type: array
+            items:
+              anyOf:
+                - enum:
+                    - linux
+                    - macos
+                    - windows
+                    - freebsd
+                    - android
+                    - ios
+                    - browser
+                    - bare-metal
+                - type: string
+          runtimes:
+            description: What it runs inside, for example "Node.js 24".
+            $ref: "#/$defs/strings"
+          frameworks:
+            description: The frameworks it is built on.
+            $ref: "#/$defs/strings"
+          build:
+            description: The build systems and tools that build it.
+            $ref: "#/$defs/strings"
 
   stack:
     description: >-
@@ -943,6 +979,26 @@ properties:
     items:
       $ref: "#/$defs/reference"
       properties:
+        interfaces:
+          description: The names of the entries under "interfaces" that the evidence covers.
+          $ref: "#/$defs/strings"
+        obligations:
+          description: The identifiers, in the evidence itself, of what it proves.
+          $ref: "#/$defs/strings"
+        tools:
+          description: >-
+            The tools that check it, by name. One that a reader may need to
+            find is also listed under "dependencies", with its URL.
+          $ref: "#/$defs/strings"
+        check:
+          description: >-
+            The command line that checks the evidence, run from the
+            repository's root. It is the one command a manifest holds. A
+            reader never runs it because it read it; it is for a person, or
+            the project's own hooks and continuous integration, to choose to
+            run.
+          type: string
+          minLength: 1
         kind:
           description: The sort of evidence.
           anyOf:
@@ -955,6 +1011,8 @@ properties:
                 - audit
                 - fuzzing
                 - coverage
+                - contract
+                - proof
             - type: string
 
 patternProperties:

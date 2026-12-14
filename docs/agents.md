@@ -53,3 +53,7 @@ When a change alters what `LLMS.yaml` describes, update `LLMS.yaml` in the same
 commit. At each release, set its `version` to that release. Before it, compare
 the whole file with the project, and then set `checked_against` to it too.
 ```
+
+The checker's `--stale` option, run by hand or from a hook, notes the normative
+documents that have changed since the manifest last did. See
+[Keeping it current](checking.md#keeping-it-current).
