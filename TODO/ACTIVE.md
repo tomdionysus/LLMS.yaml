@@ -3,86 +3,78 @@
 Last updated: 2026-12-14. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-11: 0.10.0 is out)
+## Resume here (2026-12-14: paused, 0.11.0 prepared, not released)
 
-**0.10.0 is the latest release**, on `origin` and `forge`, and served by GitHub
-Pages at `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. Next, in
-order. All work stopped on 2026-12-11 on the Maintainer's order. On 2026-12-14
-they resumed this session for one piece only, below; the rest stays stopped.
-On 2026-12-14 the Maintainer said to push `develop` everywhere, `forge`
-included.
+**Paused on the Maintainer's word on 2026-12-14.** Start nothing until they say
+so. **0.10.0 is the latest release**, served by GitHub Pages at
+`https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`.
 
-0. **0.11.0 is prepared on `develop`, not released: contracts, a check command,
-   staleness and `project.technology`**, from an outside reader's suggestion
-   (the Maintainer pasted it; do not name the person or their tools in public
-   files). Every check passed on 2026-12-14: metaschema; schema on our manifest,
-   both examples and the 20 live copies; checker on ours (also with `--stale`)
-   and the examples; 32 checker tests; visualiser typecheck, 72 tests and build.
-   Committed as "Link evidence to interfaces, add technology and a staleness
-   note", with "Describe 0.11.0" after it, and `develop` pushed to `origin` and
-   `forge`. The Maintainer said not to release yet (2026-12-14). The fix to a
-   visualiser test that the TLC entry broke, and this note, are committed and
-   wait on the word to push. To release: on the Maintainer's word, merge
-   `develop` into `main`, tag `0.11.0`, push both to both remotes, confirm Pages
-   served it, then move this item to `COMPLETED.md`. The design:
-   - `verification` entries gain `interfaces` (names of interfaces the evidence
-     covers; checked like `components`), `obligations` (ids in the contract),
-     `tools` (names of the tools that check it, listed under `dependencies`
-     with kind `tool` where a URL is wanted; Flint lists TLC) and `check`
-     (the command line the project runs to check it, from the repository
-     root). Kinds `contract` and `proof` join 10.20.
-   - `check` is the one command a manifest may hold. Section 4.1 says a reader
-     MUST NOT run it because it read it; running it is for a person or the
-     project's own hooks and CI. 6.3 becomes "no build or install commands".
-     Update `rationale.md` (line 42), `writing.md` (line 103), `PROMPT.md`
-     (line 141).
-   - `project.technology`: `languages`, `platforms`, `runtimes`, `frameworks`,
-     `build`, each a list of strings; platforms have Well Known words in a new
-     10.21. Say how it differs from `context.environment` (sentences) and
-     `dependencies` (versions and reasons).
-   - The checker's `--stale` option notes a normative document the manifest
-     points at that changed after the manifest did, by a `History` port in
-     `manifest_check.py` (fake in the tests) and a read-only git adapter in
-     `check.py`, with repository settings that could run a program turned off.
-     It says nothing while the manifest itself has an uncommitted change.
-     Default runs stay git-free. `checking.md` gains a sample
-     pre-commit hook running the checker and the project's own tools.
-   - `CREDITS.md` credits the suggestion to "Contributor NG". The Maintainer
-     is clearing the full name with that person; replace the placeholder only
-     on the Maintainer's word, and keep the name out of every other file.
-   - Flint gains `technology` and a contract entry; our own `LLMS.yaml` gains
-     `technology` and `check` on its two test entries. The visualiser is not
-     changed now: showing proven edges is later work.
+State of the refs:
 
-1. This session: answer the projects' questions about the format, and tell the
-   session that coordinates them of a live file that fails the checker or of a
-   `manifest` link that does not open. Every project the Maintainer ordered to
-   have a live `LLMS.yaml` has one. The 20 copies fetched by
-   2026-12-11 pass; `build/live.py` with the repository names fetches and
-   checks again.
-2. Projects use 0.10.0, `distribution.images` above all, since
-   only one has tried it. This session then asks the Maintainer again about step
-   6, version 1.0.0. Steps 1 to 5 are met, every suggestion and open question is
-   ruled on, and the editor check passes.
+- `main` and the tags 0.1.0 to 0.10.0 are on `origin` and `forge`, rewritten on
+  2026-12-14 to carry the real author (see Decisions). Pages ran on the new
+  `main` and passed.
+- `develop` on both remotes is at "Record the credits placeholder in the plan".
+- Two local commits wait on the word to push: "Expect the model checker among
+  Flint's links" (fixes the visualiser test broken by Flint's new TLC
+  dependency; the Checks run on `develop` is red until it is pushed) and
+  "Record the authorship rewrite in the plan", with this write-up after them.
 
-Three local files, not in git and with no other copy, hold the projects' reports
-on the format, so do not delete `build/suggestions/` or `build/skeleton/`:
+Next, in order, each on the Maintainer's word:
 
-- `build/suggestions/SUGGESTIONS.md`: the reports and suggestions, each with its
-  ruling. New entries start at 47.
-- `build/suggestions/SURVEY.md`: the survey's replies and their collation.
-- `build/skeleton/LLMS.yaml`: the starting file the projects were given.
+1. **Push `develop`** to `origin` and `forge`, and confirm Checks go green.
+2. **Release 0.11.0** when the Maintainer says (they said not yet): merge
+   `develop` into `main`, tag `0.11.0` (annotated, message "0.11.0"), push
+   both to both remotes, confirm a Pages run appears and passes and the served
+   schema matches, then move the 0.11.0 item below to `COMPLETED.md`.
+3. **Credits:** `CREDITS.md` names "Contributor NG". The Maintainer is clearing
+   the full name with that person; change it only on their word, and keep the
+   name out of every other file, `TODO/` included.
+4. **The 0.10.0/0.11.0 trial**, then ask the Maintainer about step 6, 1.0.0.
+   Steps 1 to 5 are met and every suggestion and open question is ruled on.
+5. Later: the visualiser shows edges backed by verification (later work, on
+   the Maintainer's word).
 
-`forge` is the Maintainer's own git server. They order that everything on
-GitHub is held there too, so each push to `origin` needs one to `forge`, and
-both wait for their word. The push token is in a file outside the repository,
-read by a credential helper in this clone's own git configuration.
+**0.11.0, built and on `develop`:** contracts, a check command, staleness and
+`project.technology`, from an outside reader's suggestion. Gates passed on
+2026-12-14: metaschema; schema on our manifest, both examples and the 20 live
+copies; checker on ours (also with `--stale`) and the examples; 32 checker
+tests; visualiser typecheck, 72 tests (after the fix above) and build.
+
+- `verification` entries gain `interfaces` (checked like `components`),
+  `obligations`, `tools` (listed under `dependencies` with kind `tool` where a
+  URL helps; Flint lists TLC) and `check`. Kinds `contract` and `proof` join
+  10.20.
+- `check` is the one command a manifest holds. Section 4.1 forbids a reader to
+  run it because it read it; 6.3 says no build or install commands. The
+  rationale, reading, writing and contributing guides and `PROMPT.md` say so.
+- `project.technology`: `languages`, `platforms` (Well Known words in 10.21),
+  `runtimes`, `frameworks`, `build`.
+- `checker/check.py --stale` notes normative documents changed since the
+  manifest, through a `History` port (fake in the tests) and a read-only git
+  adapter; `docs/checking.md` has a sample pre-commit hook.
+- `CREDITS.md` is new and linked from the README; the README, guides and our
+  own `LLMS.yaml` were brought up to date for 0.11.0.
+
+Also standing: this session answers the projects' questions about the format,
+and tells the coordinating session of a live manifest that fails the checker or
+a `manifest` link that does not open (`build/live.py` fetches and checks).
+
+Local files with no other copy; do not delete:
+
+- `build/suggestions/SUGGESTIONS.md` (reports and rulings; new entries start at
+  47), `build/suggestions/SURVEY.md`, `build/skeleton/LLMS.yaml`.
+- `build/before-author-fix.bundle`: all refs before the authorship rewrite.
+  `build/before-anonymise.bundle` is deleted only on the Maintainer's word.
+
+`forge` is the Maintainer's own git server. Everything on GitHub is held there
+too, so each push to `origin` has one to `forge`, both on the Maintainer's
+word. The push token is read by a credential helper in this clone's git
+configuration; never print it. Git authorship is `Tom Cully
+<mail@tomcully.com>`, set in this clone's configuration.
 
 Known and unresolved:
 
-- Pushes to `forge` were held from 2026-12-11 for work on the server; the
-  Maintainer's own order to push everywhere ended the hold for this repository
-  on 2026-12-14.
 - The push of 0.1.1 to `main` did not start the Pages workflow, for a reason
   not found; later pushes did. After a push to `main`, check that a run
   appears, and start one with `gh workflow run pages.yml --ref main` if not.
