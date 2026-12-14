@@ -13,8 +13,8 @@ On 2026-12-14 the Maintainer said to push `develop` everywhere, `forge`
 included.
 
 0. **0.11.0 is prepared on `develop`, not released: contracts, a check
-   command, staleness and `project.technology`**, from an outside reader's suggestion (the Maintainer
-   pasted it; do not name the person or their tools in public files). Every
+   command, staleness and `project.technology`**, from an outside reader's
+   suggestion (the Maintainer pasted it; do not name the person or their tools in public files). Every
    check passed on 2026-12-14: metaschema; schema on our manifest, both
    examples and the 20 live copies; checker on ours (also with `--stale`) and
    the examples; 32 checker tests; visualiser typecheck, 72 tests and build.
