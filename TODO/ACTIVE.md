@@ -18,8 +18,11 @@ included.
    files). Every check passed on 2026-12-14: metaschema; schema on our manifest,
    both examples and the 20 live copies; checker on ours (also with `--stale`)
    and the examples; 32 checker tests; visualiser typecheck, 72 tests and build.
-   Committed as 7e3656f, with "Describe 0.11.0" after it, and `develop` pushed
-   to `origin` and `forge`. To release: on the Maintainer's word, merge
+   Committed as "Link evidence to interfaces, add technology and a staleness
+   note", with "Describe 0.11.0" after it, and `develop` pushed to `origin` and
+   `forge`. The Maintainer said not to release yet (2026-12-14). The fix to a
+   visualiser test that the TLC entry broke, and this note, are committed and
+   wait on the word to push. To release: on the Maintainer's word, merge
    `develop` into `main`, tag `0.11.0`, push both to both remotes, confirm Pages
    served it, then move this item to `COMPLETED.md`. The design:
    - `verification` entries gain `interfaces` (names of interfaces the evidence
@@ -315,6 +318,11 @@ From the questions of 2026-12-11:
   (2026-12-14). Generated manifests were declined: intent cannot be generated.
 - `technology` goes under `project` (2026-12-14), as part of what the project
   is.
+- Git authorship is the Maintainer's real name and address (2026-12-14, their
+  order: anonymity never meant stripping their credit in git). All 63 commits
+  and the 14 tags were rewritten from the placeholder author, with the same
+  trees, and force-pushed to both remotes; the old history is in
+  `build/before-author-fix.bundle`. Content stays anonymised as before.
 - 1.0.0 comes after a trial of 0.10.0, because `distribution.images` is new and
   a fault in it can be mended only before the format is frozen.
 - The words of `authority` stay, as standards bodies use them, and a comment
