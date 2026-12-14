@@ -3,10 +3,11 @@
 Last updated: 2026-12-14. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-14: paused, 0.11.0 prepared, not released)
+## Resume here (2026-12-14: closed, next is the 0.11.0 release)
 
-**Paused on the Maintainer's word on 2026-12-14.** Start nothing until they say
-so. **0.10.0 is the latest release**, served by GitHub Pages at
+**Closed on the Maintainer's word on 2026-12-14; the next session does the
+0.11.0 release (step 2 below) when they say.** Start nothing until then.
+**0.10.0 is the latest release**, served by GitHub Pages at
 `https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`.
 
 State of the refs:
@@ -14,16 +15,14 @@ State of the refs:
 - `main` and the tags 0.1.0 to 0.10.0 are on `origin` and `forge`, rewritten on
   2026-12-14 to carry the real author (see Decisions). Pages ran on the new
   `main` and passed.
-- `develop` on both remotes is at "Record the credits placeholder in the plan".
-- Two local commits wait on the word to push: "Expect the model checker among
-  Flint's links" (fixes the visualiser test broken by Flint's new TLC
-  dependency; the Checks run on `develop` is red until it is pushed) and
-  "Record the authorship rewrite in the plan", with this write-up after them.
+- `develop` on both remotes is at "Write up the pause in the plan", and the
+  Checks run there passed (both jobs). This close-out note is the one local
+  commit after it.
 
 Next, in order, each on the Maintainer's word:
 
-1. **Push `develop`** to `origin` and `forge`, and confirm Checks go green.
-2. **Release 0.11.0** when the Maintainer says (they said not yet): merge
+1. Push this close-out commit to `origin` and `forge` with the release.
+2. **Release 0.11.0** when the Maintainer says: merge
    `develop` into `main`, tag `0.11.0` (annotated, message "0.11.0"), push
    both to both remotes, confirm a Pages run appears and passes and the served
    schema matches, then move the 0.11.0 item below to `COMPLETED.md`.
@@ -39,7 +38,7 @@ Next, in order, each on the Maintainer's word:
 `project.technology`, from an outside reader's suggestion. Gates passed on
 2026-12-14: metaschema; schema on our manifest, both examples and the 20 live
 copies; checker on ours (also with `--stale`) and the examples; 32 checker
-tests; visualiser typecheck, 72 tests (after the fix above) and build.
+tests; visualiser typecheck, 72 tests and build; Checks on GitHub green.
 
 - `verification` entries gain `interfaces` (checked like `components`),
   `obligations`, `tools` (listed under `dependencies` with kind `tool` where a
