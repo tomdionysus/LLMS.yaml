@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-14: 0.11.0, evidence and technology
+
+On the Maintainer's word, from an outside contributor's suggestion (credited
+in `CREDITS.md`). `verification` entries gain `interfaces`, `obligations`,
+`tools` and `check`, with kinds `contract` and `proof`; `check` is the one
+command a manifest holds, and a reader never runs it because it read it.
+`project.technology` holds `languages`, `platforms` (Well Known words in
+10.21), `runtimes`, `frameworks` and `build`. The checker's `--stale` notes
+documents changed since the manifest, through a `History` port and a read-only
+git adapter. `CREDITS.md` is new. No manifest becomes invalid.
+
+Gate: the schema is a valid 2020-12 schema; the three manifests here pass the
+checker (ours also with `--stale`), and the 20 live copies validate; the
+checker's 32 tests and the visualiser's 72 pass; Checks on GitHub green.
+
 ## 2026-12-11: 0.10.0, hardware
 
 On the Maintainer's word. It holds every entry below, down to 0.9.0:

@@ -3,54 +3,23 @@
 Last updated: 2026-12-14. `COMPLETED.md` is the record; items move across as
 they land.
 
-## Resume here (2026-12-14: closed, next is the 0.11.0 release)
+## Resume here (2026-12-14: 0.11.0 released)
 
-**Closed on the Maintainer's word on 2026-12-14; the next session does the
-0.11.0 release (step 2 below) when they say.** Start nothing until then.
-**0.10.0 is the latest release**, served by GitHub Pages at
-`https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`.
-
-State of the refs:
-
-- `main` and the tags 0.1.0 to 0.10.0 are on `origin` and `forge`, rewritten on
-  2026-12-14 to carry the real author (see Decisions). Pages ran on the new
-  `main` and passed.
-- `develop` on both remotes is at "Write up the pause in the plan", and the
-  Checks run there passed (both jobs). This close-out note is the one local
-  commit after it.
+**0.11.0 is the latest release**, cut on the Maintainer's word on 2026-12-14
+and served by GitHub Pages at
+`https://tomdionysus.github.io/LLMS.yaml/schema/v1.yaml`. `main`, `develop`
+and the tags 0.1.0 to 0.11.0 are on `origin` and `forge`. Nothing is in
+progress.
 
 Next, in order, each on the Maintainer's word:
 
-1. Push this close-out commit to `origin` and `forge` with the release.
-2. **Release 0.11.0** when the Maintainer says: merge
-   `develop` into `main`, tag `0.11.0` (annotated, message "0.11.0"), push
-   both to both remotes, confirm a Pages run appears and passes and the served
-   schema matches, then move the 0.11.0 item below to `COMPLETED.md`.
-3. **The 0.10.0/0.11.0 trial**, then ask the Maintainer about step 6, 1.0.0.
+1. **The 0.10.0/0.11.0 trial**, then ask the Maintainer about step 6, 1.0.0.
    Steps 1 to 5 are met and every suggestion and open question is ruled on.
-4. Later: the visualiser shows edges backed by verification (later work, on
+2. Later: the visualiser shows edges backed by verification (later work, on
    the Maintainer's word).
 
-**0.11.0, built and on `develop`:** contracts, a check command, staleness and
-`project.technology`, from an outside reader's suggestion. Gates passed on
-2026-12-14: metaschema; schema on our manifest, both examples and the 20 live
-copies; checker on ours (also with `--stale`) and the examples; 32 checker
-tests; visualiser typecheck, 72 tests and build; Checks on GitHub green.
-
-- `verification` entries gain `interfaces` (checked like `components`),
-  `obligations`, `tools` (listed under `dependencies` with kind `tool` where a
-  URL helps; Flint lists TLC) and `check`. Kinds `contract` and `proof` join
-  10.20.
-- `check` is the one command a manifest holds. Section 4.1 forbids a reader to
-  run it because it read it; 6.3 says no build or install commands. The
-  rationale, reading, writing and contributing guides and `PROMPT.md` say so.
-- `project.technology`: `languages`, `platforms` (Well Known words in 10.21),
-  `runtimes`, `frameworks`, `build`.
-- `checker/check.py --stale` notes normative documents changed since the
-  manifest, through a `History` port (fake in the tests) and a read-only git
-  adapter; `docs/checking.md` has a sample pre-commit hook.
-- `CREDITS.md` is new and linked from the README; the README, guides and our
-  own `LLMS.yaml` were brought up to date for 0.11.0.
+A Reddit launch post and title image are drafted locally in `build/launch/`;
+posting them is the Maintainer's act.
 
 Also standing: this session answers the projects' questions about the format,
 and tells the coordinating session of a live manifest that fails the checker or
